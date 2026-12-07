@@ -4,7 +4,7 @@
  * Reads the admin token from localStorage and injects it as a Bearer token.
  */
 
-const API = 'http://localhost:8083';
+const API = import.meta.env.VITE_SERVER_URL || '';
 
 export function getAdminToken() {
   return localStorage.getItem('admin_token');
@@ -23,31 +23,21 @@ export function clearAdminSession() {
   localStorage.removeItem('admin_user');
 }
 
-/**
- * Authenticated fetch wrapper for admin API calls.
- * Always sends the Bearer token from localStorage.
- */
 export async function adminFetch(path, options = {}) {
   const token = getAdminToken();
+  const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
   const headers = {
-    'Content-Type': 'application/json',
+    ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
     ...(options.headers || {}),
   };
-  
+
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  const res = await fetch(`${API}${path}`, {
+  return fetch(`${API}${path}`, {
     ...options,
     headers,
     credentials: 'include',
   });
-
-  // If unauthorized, clear session
-  if (res.status === 401 || res.status === 403) {
-    // We could clear session here, but let's just let the caller handle it.
-  }
-
-  return res;
 }

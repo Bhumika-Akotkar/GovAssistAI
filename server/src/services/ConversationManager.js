@@ -13,9 +13,9 @@ const { SarvamTTSProvider } = require("../integrations/tts/sarvamTtsProvider");
 const { ToolRegistry } = require("../tools/ToolRegistry");
 const { ToolExecutor } = require("../tools/ToolExecutor");
 const {
-  buildAgentPrompt,
+  buildCollegePrompt,
   DEFAULT_ASSISTANT_NAME,
-} = require("../modules/prompt/promptBuilder");
+} = require("../modules/prompt/collegePromptBuilder");
 const { buildToolSchema } = require("../tools/WebhookToolExecutor");
 const { CallStateManager } = require("./CallStateManager");
 const {
@@ -29,23 +29,23 @@ const {
   getBaseLanguage,
   hasTTS,
 } = require("../modules/i18n/languageRegistry");
-const { EligibilityFlowManager } = require("./EligibilityFlowManager");
-const { schemeService } = require("./SchemeService");
+const { FlowEngineService } = require("./FlowEngineService");
+const { collegeService } = require("./CollegeService");
 const { toSpeechText } = require("../utils/speechText");
 
 const VOICE_GREETINGS = {
-  en: "Hello! I'm Maya, your citizen assistant. I can help you understand government schemes, check eligibility, find required documents, and learn how to apply. What would you like help with today?",
-  hi: "नमस्ते, मैं माया हूँ। मैं सरकारी योजनाओं, पात्रता, ज़रूरी दस्तावेज़ों और आवेदन की प्रक्रिया समझने में आपकी मदद करूँगी। आज आपको किस बारे में मदद चाहिए?",
-  mr: "नमस्कार, मी माया आहे. सरकारी योजना, पात्रता, आवश्यक कागदपत्रे आणि अर्जाची प्रक्रिया समजून घेण्यासाठी मी तुम्हाला टप्प्याटप्प्याने मदत करेन. आज तुम्हाला कशाबद्दल मदत हवी आहे?",
-  ta: "வணக்கம், நான் மாயா. அரசு திட்டங்கள், தகுதி, தேவையான ஆவணங்கள் மற்றும் விண்ணப்பிக்கும் முறையைப் புரிந்துகொள்ள படிப்படியாக உதவுகிறேன். இன்று உங்களுக்கு என்ன உதவி வேண்டும்?",
-  te: "నమస్కారం, నేను మాయా. ప్రభుత్వ పథకాలు, అర్హత, అవసరమైన పత్రాలు, దరఖాస్తు విధానాన్ని అర్థం చేసుకోవడంలో దశలవారీగా సహాయం చేస్తాను. మీకు ఏ సహాయం కావాలి?",
-  bn: "নমস্কার, আমি মায়া। সরকারি প্রকল্প, যোগ্যতা, প্রয়োজনীয় নথি এবং আবেদন প্রক্রিয়া বুঝতে ধাপে ধাপে সাহায্য করব। আজ কীভাবে সাহায্য করতে পারি?",
-  gu: "નમસ્તે, હું માયા છું. સરકારી યોજનાઓ, પાત્રતા, જરૂરી દસ્તાવેજો અને અરજી કરવાની રીત સમજવામાં હું તમને પગલું-દર-પગલું મદદ કરીશ. આજે તમને શેમાં મદદ જોઈએ?",
-  kn: "ನಮಸ್ಕಾರ, ನಾನು ಮಾಯಾ. ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು, ಅರ್ಹತೆ, ಅಗತ್ಯ ದಾಖಲೆಗಳು ಮತ್ತು ಅರ್ಜಿ ವಿಧಾನವನ್ನು ಅರ್ಥಮಾಡಿಕೊಳ್ಳಲು ಹಂತ ಹಂತವಾಗಿ ಸಹಾಯ ಮಾಡುತ್ತೇನೆ. ಇಂದು ನಿಮಗೆ ಯಾವ ಸಹಾಯ ಬೇಕು?",
-  ml: "നമസ്കാരം, ഞാൻ മായ. സർക്കാർ പദ്ധതികൾ, യോഗ്യത, ആവശ്യമായ രേഖകൾ, അപേക്ഷിക്കുന്ന രീതി എന്നിവ മനസ്സിലാക്കാൻ ഘട്ടംഘട്ടമായി സഹായിക്കാം. ഇന്ന് എന്തിലാണ് സഹായം വേണ്ടത്?",
-  pa: "ਸਤ ਸ੍ਰੀ ਅਕਾਲ, ਮੈਂ ਮਾਇਆ ਹਾਂ। ਸਰਕਾਰੀ ਯੋਜਨਾਵਾਂ, ਯੋਗਤਾ, ਲੋੜੀਂਦੇ ਦਸਤਾਵੇਜ਼ ਅਤੇ ਅਰਜ਼ੀ ਦੀ ਪ੍ਰਕਿਰਿਆ ਸਮਝਣ ਵਿੱਚ ਮੈਂ ਤੁਹਾਡੀ ਕਦਮ-ਦਰ-ਕਦਮ ਮਦਦ ਕਰਾਂਗੀ। ਅੱਜ ਤੁਹਾਨੂੰ ਕਿਸ ਬਾਰੇ ਮਦਦ ਚਾਹੀਦੀ ਹੈ?",
-  or: "ନମସ୍କାର, ମୁଁ ମାୟା। ସରକାରୀ ଯୋଜନା, ଯୋଗ୍ୟତା, ଆବଶ୍ୟକ କାଗଜପତ୍ର ଏବଂ ଆବେଦନ ପ୍ରକ୍ରିୟା ବୁଝିବାରେ ମୁଁ ଆପଣଙ୍କୁ ପଦକ୍ଷେପ ଅନୁସାରେ ସାହାଯ୍ୟ କରିବି। ଆଜି କେଉଁ ବିଷୟରେ ସାହାଯ୍ୟ ଦରକାର?",
-  as: "নমস্কাৰ, মই মায়া। চৰকাৰী আঁচনি, যোগ্যতা, প্ৰয়োজনীয় নথি আৰু আবেদন প্ৰক্ৰিয়া বুজিবলৈ মই আপোনাক ধাপে ধাপে সহায় কৰিম। আজি আপোনাক কিহৰ সহায় লাগে?",
+  en: "Hello! I'm Aria, your AI College Assistant. I can help you with admissions, fee calculations, scholarships, courses, hostel details, or booking a campus visit. What would you like help with today?",
+  hi: "नमस्ते, मैं आर्या हूँ, आपकी एआई कॉलेज असिस्टेंट। मैं एडमिशन, फीस की जानकारी, स्कॉलरशिप, कोर्स और हॉस्टल से जुड़े सवालों में आपकी मदद कर सकती हूँ। आज आप किस बारे में जानना चाहते हैं?",
+  mr: "नमस्कार, मी आर्या आहे, तुमची एआय कॉलेज असिस्टंट. प्रवेश प्रक्रिया, फी रचना, शिष्यवृत्ती आणि अभ्यासक्रमांबद्दल मी तुम्हाला मदत करू शकते. आज तुम्हाला कशाबद्दल माहिती हवी आहे?",
+  ta: "வணக்கம், நான் ஆர்யா, உங்கள் AI கல்லூரி உதவியாளர். சேர்க்கை, கட்டண விவரங்கள், உதவித்தொகை மற்றும் பாடப்பிரிவுகள் குறித்து நான் உங்களுக்கு உதவ முடியும். இன்று உங்களுக்கு என்ன தகவல் வேண்டும்?",
+  te: "నమస్కారం, నేను ఆర్య, మీ AI కాలేజీ అసిస్టెంట్. అడ్మిషన్లు, ఫీజు వివరాలు, స్కాలర్‌షిప్‌లు మరియు కోర్సుల గురించి నేను మీకు సహాయం చేయగలను. ఈరోజు మీకు ఏ సమాచారం కావాలి?",
+  bn: "নমস্কার, আমি আর্যা, আপনার এআই কলেজ অ্যাসিস্ট্যান্ট। ভর্তি প্রক্রিয়া, ফি, স্কলারশিপ এবং কোর্স সম্পর্কে আমি আপনাকে সাহায্য করতে পারি। আজ কীভাবে সাহায্য করতে পারি?",
+  gu: "નમસ્તે, હું આર્યા છું, તમારી AI કોલેજ આસિસ્ટન્ટ. એડમિશન, ફી, સ્કોલરશિપ અને કોર્સ અંગે હું તમને મદદ કરી શકું છું. આજે તમને કઈ માહિતી જોઈએ છે?",
+  kn: "ನಮಸ್ಕಾರ, ನಾನು ಆರ್ಯ, ನಿಮ್ಮ AI ಕಾಲೇಜು ಸಹಾಯಕಿ. ಪ್ರವೇಶ, ಶುಲ್ಕ ವಿವರಗಳು, ವಿದ್ಯಾರ್ಥಿವೇತನ ಮತ್ತು ಕೋರ್ಸ್‌ಗಳ ಬಗ್ಗೆ ನಾನು ನಿಮಗೆ ಸಹಾಯ ಮಾಡಬಲ್ಲೆ. ಇಂದು ನಿಮಗೆ ಯಾವ ಮಾಹಿತಿ ಬೇಕು?",
+  ml: "നമസ്കാരം, ഞാൻ ആര്യ, നിങ്ങളുടെ AI കോളേജ് അസിസ്റ്റന്റ്. അഡ്മിഷൻ, ഫീസ്, സ്കോളർഷിപ്പ്, കോഴ്സുകൾ എന്നിവയെക്കുറിച്ച് ഞാൻ സഹായിക്കാം. ഇന്ന് എന്തിനെക്കുറിച്ചാണ് അറിയേണ്ടത്?",
+  pa: "ਸਤ ਸ੍ਰੀ ਅਕਾਲ, ਮੈਂ ਆਰਿਆ ਹਾਂ, ਤੁਹਾਡੀ AI ਕਾਲਜ ਅਸਿਸਟੈਂਟ। ਦਾਖਲੇ, ਫੀਸਾਂ, ਸਕਾਲਰਸ਼ਿਪ ਅਤੇ ਕੋਰਸਾਂ ਬਾਰੇ ਮੈਂ ਤੁਹਾਡੀ ਮਦਦ ਕਰ ਸਕਦੀ ਹਾਂ। ਅੱਜ ਤੁਹਾਨੂੰ ਕਿਸ ਬਾਰੇ ਜਾਣਕਾਰੀ ਚਾਹੀਦੀ ਹੈ?",
+  or: "ନମସ୍କାର, ମୁଁ ଆର୍ଯ୍ୟା, ଆପଣଙ୍କ AI କଲେଜ ଆସିଷ୍ଟାଣ୍ଟ। ଆଡମିଶନ, ଫି, ସ୍କଲାରସିପ୍ ଏବଂ କୋର୍ସ ବିଷୟରେ ମୁଁ ଆପଣଙ୍କୁ ସାହାଯ୍ୟ କରିପାରିବି। ଆଜି ଆପଣଙ୍କୁ କେଉଁ ସୂଚନା ଦରକାର?",
+  as: "নমস্কাৰ, মই আৰ্যা, আপোনাৰ AI কলেজ সহায়ক। নামভৰ্তি, মাচুল, বৃত্তি আৰু পাঠ্যক্ৰমৰ বিষয়ে মই আপোনাক সহায় কৰিব পাৰোঁ। আজি আপোনাক কি সহায় লাগে?",
 };
 
 function getVoiceGreeting(language) {
@@ -71,11 +71,7 @@ class ConversationManager extends EventEmitter {
     this.transcript = [];
     this.registry = new ToolRegistry();
 
-    this.eligibilityFlow = new EligibilityFlowManager({
-      dbService: dbService,
-      schemeService: schemeService,
-      llmService: null,
-    });
+    this.flowEngine = new FlowEngineService({ channel: "web_voice" });
 
     this.stateManager = null;
 
@@ -89,7 +85,6 @@ class ConversationManager extends EventEmitter {
       usageTracker: this.usageTracker,
       getRecentTranscript: this.getRecentTranscript.bind(this),
       getStateManager: () => this.stateManager,
-      getEligibilityFlow: () => this.eligibilityFlow,
       changeLanguageFn: this.changeLanguage.bind(this),
       getChannelAdapter: () => this.channel,
     });
@@ -207,7 +202,8 @@ class ConversationManager extends EventEmitter {
     });
 
     this.stt.on("error", (err) => {
-      console.error("[ConversationManager] STT Error:", err);
+      console.error("[ConversationManager] STT Error:", err.message || err);
+      this.sendToClient({ event: "clear_processing" });
     });
 
     // Wait for the completed response so TTS and the transcript can use the
@@ -361,14 +357,31 @@ class ConversationManager extends EventEmitter {
       }
     }
 
-    const fullPrompt =
-      provider === "whatsapp" && config.systemPrompt
-        ? config.systemPrompt
-        : buildAgentPrompt({
-            agent: config,
-            timezone: config.timezone,
-            channel,
-          });
+    const flowChannel =
+      provider === "telnyx"
+        ? "toll_free_call"
+        : provider === "whatsapp"
+          ? "whatsapp"
+          : "web_voice";
+    this.flowEngine.channel = flowChannel;
+
+    let collegeConfig = {};
+    let activeFlows = [];
+    try {
+      collegeConfig = await collegeService.getConfig();
+      activeFlows = await this.flowEngine.listActiveFlows();
+    } catch (e) {
+      console.warn("[ConversationManager] Could not load college config/flows from DB:", e.message);
+    }
+
+    const fullPrompt = buildCollegePrompt({
+      collegeConfig,
+      activeFlows,
+      channel: provider === "telnyx" ? "telnyx" : channel,
+      language: this.language,
+      timezone: config.timezone || "Asia/Kolkata",
+      assistantName: config.assistantName || DEFAULT_ASSISTANT_NAME,
+    });
 
     if (
       channel !== "voice" &&
@@ -378,15 +391,11 @@ class ConversationManager extends EventEmitter {
       this.registry.injectDataCollectionTool(config.dataToCollect);
     }
 
-    // Inject CRM/sales tools (including transfer_call) for all channels
+    // Inject CRM/sales tools (including transfer_call) and College RAG + Flow tools
     this.registry.injectInternalCrmTools();
-    this.registry.injectSchemeSearchTool();
-    if (channel === "voice" || provider === "whatsapp") {
-      this.registry.injectApplicationStepsTool({ channel });
-    }
-    this.registry.injectEligibilityTools({
-      getFlowManager: () => this.eligibilityFlow,
-      getLanguage: () => this.language,
+    this.registry.injectCollegeTools({
+      getFlowEngine: () => this.flowEngine,
+      channel: flowChannel,
     });
     this.registry.injectLanguageTool();
 
@@ -399,11 +408,14 @@ class ConversationManager extends EventEmitter {
 
     if (!this.conversationId && !config.skipGreeting) {
       const assistantName = config.assistantName || DEFAULT_ASSISTANT_NAME;
+      const collegeName = collegeConfig.collegeName || "Horizon Institute";
       const greeting =
-        channel === "voice"
-          ? getVoiceGreeting(language)
-          : config.firstMessage ||
-            `Hi, thanks for calling! This is ${assistantName}, you've reached our reception desk. How can I help you today?`;
+        provider === "telnyx"
+          ? (config.firstMessage || `Hello! Welcome to ${collegeName} admissions and student helpline. I'm ${assistantName}, your AI assistant. I can help you with admissions, fee structures, scholarships, courses, or campus visits. How may I assist you today?`)
+          : channel === "voice"
+            ? getVoiceGreeting(language)
+            : config.firstMessage ||
+              `Hi, welcome to ${collegeName}! This is ${assistantName}. How can I help you today?`;
       this.transcript.push({ role: "assistant", content: greeting });
       this.sendToClient({
         event: "transcript",
@@ -523,15 +535,15 @@ class ConversationManager extends EventEmitter {
         }
       }
 
-      if (conversation.state && conversation.state.eligibilityFlow) {
+      if (conversation.state && conversation.state.flowEngine) {
         try {
-          this.eligibilityFlow.loadState(conversation.state.eligibilityFlow);
+          await this.flowEngine.restoreState(conversation.state.flowEngine);
           console.log(
-            `[ConversationManager] Rehydrated eligibility flow state`,
+            `[ConversationManager] Rehydrated flowEngine state`,
           );
         } catch (e) {
           console.error(
-            "[ConversationManager] Failed to rehydrate eligibility flow:",
+            "[ConversationManager] Failed to rehydrate flowEngine:",
             e,
           );
         }
@@ -679,19 +691,24 @@ class ConversationManager extends EventEmitter {
     );
   }
 
-  handleSpeechStop() {
+  async handleSpeechStop() {
     if (!this.isCallActive) return;
     if (this.stt && typeof this.stt.disconnect === "function") {
       console.log(
         "[ConversationManager] Frontend signaled speech stop, flushing STT...",
       );
-      this.stt.disconnect(); // Triggers transcribe
-      // Re-connect immediately for the next utterance
-      this.stt
-        .connect("browser", this.language)
-        .catch((e) =>
-          console.error("[ConversationManager] STT re-connect error:", e),
-        );
+      try {
+        await this.stt.disconnect(); // Wait for transcription to finish before resetting chunks
+      } catch (e) {
+        console.error("[ConversationManager] STT disconnect error:", e);
+      }
+      if (this.isCallActive) {
+        this.stt
+          .connect("browser", this.language)
+          .catch((e) =>
+            console.error("[ConversationManager] STT re-connect error:", e),
+          );
+      }
     }
   }
 
@@ -773,9 +790,7 @@ class ConversationManager extends EventEmitter {
     });
 
     if (this.conversationId) {
-      const eligibilityState = this.eligibilityFlow?.isActive?.()
-        ? this.eligibilityFlow.getState()
-        : this.eligibilityFlow?.state || null;
+      const flowState = this.flowEngine ? this.flowEngine.serializeState() : null;
       dbService
         .saveCitizenConversation({
           id: this.conversationId,
@@ -783,8 +798,8 @@ class ConversationManager extends EventEmitter {
           language: this.language,
           channel: "text",
           agentId: this.toolExecutor.agentId,
-          state: eligibilityState
-            ? { eligibilityFlow: eligibilityState }
+          state: flowState
+            ? { flowEngine: flowState }
             : undefined,
         })
         .catch((e) =>

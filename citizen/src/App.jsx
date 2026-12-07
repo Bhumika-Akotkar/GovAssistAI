@@ -16,6 +16,11 @@ import AdminRegisterPage from "./pages/AdminRegisterPage";
 import AdminSchemesPage from "./pages/AdminSchemesPage";
 import AdminBaileysPage from "./pages/AdminBaileysPage";
 import AdminUsersPage from "./pages/AdminUsersPage";
+import AdminCollegePage from "./pages/AdminCollegePage";
+import AdminKnowledgePage from "./pages/AdminKnowledgePage";
+import AdminFlowsPage from "./pages/AdminFlowsPage";
+import AdminCatalogPage from "./pages/AdminCatalogPage";
+import AdminInquiriesPage from "./pages/AdminInquiriesPage";
 // The chat and voice pages pull in the session hook, the outbox, and the whole
 // audio pipeline. None of that is needed to read the home page, which is the
 // one a returning citizen hits first — so keep it out of the initial bundle.
@@ -213,8 +218,14 @@ export default function App() {
           />
 
           {/* Admin Routes */}
+          <Route path="/admin" element={<Navigate to="/admin/college" replace />} />
           <Route path="/admin/register" element={<AdminRegisterPage />} />
           <Route path="/admin/login" element={<AdminLoginPage />} />
+          <Route path="/admin/college" element={<AdminCollegePage />} />
+          <Route path="/admin/knowledge" element={<AdminKnowledgePage />} />
+          <Route path="/admin/flows" element={<AdminFlowsPage />} />
+          <Route path="/admin/catalog" element={<AdminCatalogPage />} />
+          <Route path="/admin/inquiries" element={<AdminInquiriesPage />} />
           <Route path="/admin/schemes" element={<AdminSchemesPage />} />
           <Route path="/admin/baileys" element={<AdminBaileysPage />} />
           <Route path="/admin/users" element={<AdminUsersPage />} />

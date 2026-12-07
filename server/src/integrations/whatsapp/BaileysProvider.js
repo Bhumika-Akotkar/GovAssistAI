@@ -5,7 +5,7 @@
  * This provides free WhatsApp connectivity for hackathon demos.
  */
 
-const { default: makeWASocket, useMultiFileAuthState, DisconnectReason } = require('@whiskeysockets/baileys');
+const { default: makeWASocket, useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, Browsers } = require('@whiskeysockets/baileys');
 const pino = require('pino');
 const path = require('path');
 const fs = require('fs');
@@ -20,6 +20,8 @@ class BaileysProvider extends WhatsAppProvider {
     this.connectionStatus = 'disconnected';
     this.qrCode = null;
     this.phoneNumber = null;
+    this._destroyed = false;
+    this._reconnectTimer = null;
     
     // Event callbacks
     this.onQR = config.onQR || (() => {});
@@ -30,6 +32,7 @@ class BaileysProvider extends WhatsAppProvider {
   }
 
   async initialize() {
+    if (this._destroyed) return;
     try {
       // Ensure auth directory exists
       if (!fs.existsSync(this.authPath)) {
@@ -40,12 +43,21 @@ class BaileysProvider extends WhatsAppProvider {
       const { state, saveCreds } = await useMultiFileAuthState(authPath);
 
       const logger = pino({ level: 'silent' });
+      let version;
+      try {
+        const latest = await fetchLatestBaileysVersion();
+        version = latest?.version;
+      } catch (verErr) {
+        console.warn('[BaileysProvider] Could not fetch latest WA Web version, using bundled:', verErr.message);
+      }
 
       this.socket = makeWASocket({
+        ...(version ? { version } : {}),
         auth: state,
         printQRInTerminal: false,
         logger,
-        browser: ['GovAssist Bot', 'Chrome', '1.0.0'],
+        browser: Browsers?.macOS ? Browsers.macOS('Desktop') : ['CollegeAI', 'Chrome', '1.0.0'],
+        syncFullHistory: false,
       });
 
       // Store credentials update handler
@@ -53,6 +65,7 @@ class BaileysProvider extends WhatsAppProvider {
 
       // Listen for connection updates
       this.socket.ev.on('connection.update', async (update) => {
+        if (this._destroyed) return;
         const { connection, lastDisconnect, qr } = update;
 
         if (qr) {
@@ -63,23 +76,33 @@ class BaileysProvider extends WhatsAppProvider {
         }
 
         if (connection === 'close') {
-          const shouldReconnect = lastDisconnect?.error?.output?.statusCode !== DisconnectReason.loggedOut;
+          const statusCode = lastDisconnect?.error?.output?.statusCode;
+          const reasonMsg = lastDisconnect?.error?.message || '';
+          const isLoggedOut = statusCode === DisconnectReason.loggedOut || statusCode === 401;
+          const shouldReconnect = !this._destroyed && !isLoggedOut;
           this.connectionStatus = 'disconnected';
           this.onConnectionUpdate({ status: 'disconnected', shouldReconnect });
 
+          console.log(`[BaileysProvider] Connection closed (${statusCode || 'unknown'}: ${reasonMsg}), shouldReconnect=${shouldReconnect}`);
+
           if (shouldReconnect) {
-            console.log(`[BaileysProvider] Connection closed, reconnecting...`);
-            setTimeout(() => this.initialize(), 5000);
-          } else {
-            console.log(`[BaileysProvider] Connection closed permanently (logged out)`);
-            // Clean up auth files
+            clearTimeout(this._reconnectTimer);
+            this._reconnectTimer = setTimeout(() => this.initialize(), 5000);
+          } else if (isLoggedOut) {
+            console.log(`[BaileysProvider] Connection closed permanently (logged out), cleaning auth...`);
+            this.qrCode = null;
             this.cleanupAuth();
+            if (!this._destroyed) {
+              clearTimeout(this._reconnectTimer);
+              this._reconnectTimer = setTimeout(() => this.initialize(), 1500);
+            }
           }
         }
 
         if (connection === 'open') {
+          this.qrCode = null;
           this.connectionStatus = 'connected';
-          this.phoneNumber = this.socket.user.id.split(':')[0];
+          this.phoneNumber = this.socket.user?.id?.split(':')[0] || this.phoneNumber;
           this.onConnectionUpdate({ status: 'connected', phoneNumber: this.phoneNumber });
           console.log(`[BaileysProvider] Connected as ${this.phoneNumber}`);
         }
@@ -397,14 +420,18 @@ class BaileysProvider extends WhatsAppProvider {
   }
 
   async disconnect() {
+    this._destroyed = true;
+    clearTimeout(this._reconnectTimer);
     if (this.socket) {
       try {
-        await this.socket.logout();
-        this.connectionStatus = 'disconnected';
-        console.log(`[BaileysProvider] Disconnected`);
+        await this.socket.logout().catch(() => {});
+        this.socket.end?.();
       } catch (error) {
         console.error('[BaileysProvider] Error during disconnect:', error);
       }
+      this.connectionStatus = 'disconnected';
+      this.qrCode = null;
+      console.log(`[BaileysProvider] Disconnected`);
     }
   }
 

@@ -500,19 +500,19 @@ import { getDeviceId, getDeviceSecret } from '../lib/device';
 
 const COPY = {
   en: {
-    placeholder: 'Ask about any scheme, document, or office…',
-    emptyTitle: 'Ask me anything about a government scheme',
+    placeholder: 'Ask about admissions, fees, scholarships, courses, or hostel…',
+    emptyTitle: 'Ask our College AI Assistant anything',
     emptyBody:
-      'I can explain eligibility, tell you exactly which documents to carry, which office to visit, and how long it takes. Everything here works offline once loaded.',
+      'I can guide you step-by-step through Admissions, calculate exact Tuition + Hostel fees, match you to Scholarships, and answer campus policy questions from our live knowledge base.',
     showGuide: 'Show the step-by-step guide',
     connectError: 'Could not connect. Your messages will be saved and sent later.',
     untranslated: (n, langs) => `Not yet translated into ${langs}. Showing English.`,
   },
   hi: {
-    placeholder: 'किसी भी योजना, दस्तावेज़ या कार्यालय के बारे में पूछें…',
-    emptyTitle: 'किसी भी सरकारी योजना के बारे में पूछें',
+    placeholder: 'एडमिशन, फीस, स्कॉलरशिप, कोर्स या हॉस्टल के बारे में पूछें…',
+    emptyTitle: 'कॉलेज एआई असिस्टेंट से कुछ भी पूछें',
     emptyBody:
-      'मैं पात्रता बता सकता हूँ, कौन से दस्तावेज़ ले जाने हैं, किस कार्यालय जाना है, और कितना समय लगेगा। यह सब लोड होने के बाद ऑफ़लाइन भी काम करता है।',
+      'मैं एडमिशन प्रक्रिया, ट्यूशन और हॉस्टल फीस कैलकुलेशन, स्कॉलरशिप पात्रता और कैंपस से जुड़े हर सवाल में आपकी मदद कर सकती हूँ।',
     showGuide: 'चरण-दर-चरण गाइड दिखाएं',
     connectError: 'कनेक्ट नहीं हो पाया। आपके संदेश सहेजे जाएंगे और बाद में भेजे जाएंगे।',
     untranslated: (n, langs) => `${langs} में अभी अनूदित नहीं। अंग्रेज़ी दिखाई जा रही है।`,
@@ -666,16 +666,16 @@ function ImprovedComposer({ onSend, placeholder, isOnline, disabled }) {
 /* ────────────────────────────────────────────────────────────────────────── */
 function ImprovedEmptyState({ copy, onSelectSuggestion }) {
   const suggestions = [
-    { icon: '🌾', label: 'PM-Kisan eligibility', prompt: 'Am I eligible for PM-Kisan?' },
-    { icon: '📄', label: 'Documents for ration card', prompt: 'What documents do I need for a ration card?' },
-    { icon: '🏛️', label: 'Nearest CSC office', prompt: 'Where is my nearest CSC office?' },
-    { icon: '⏱️', label: 'How long does it take?', prompt: 'How long does it take to apply for a scheme?' },
+    { icon: '🎓', label: 'Start Admissions Guide', prompt: 'Start the guided admission flow for 2026-27' },
+    { icon: '💰', label: 'Calculate B.Tech / MBA Fees', prompt: 'Calculate my fees including hostel and mess' },
+    { icon: '🏆', label: 'Check Scholarship Eligibility', prompt: 'Check which college and government scholarships I am eligible for' },
+    { icon: '📅', label: 'Book Campus Visit / Counseling', prompt: 'I want to book a campus visit and counseling session' },
   ];
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col items-center px-4 text-center">
       <div className="mb-5 grid h-14 w-14 place-items-center rounded-2xl bg-forest/10 text-2xl" aria-hidden="true">
-        🙏
+        🎓
       </div>
       <h2 className="font-display text-2xl text-ink sm:text-3xl">{copy.emptyTitle}</h2>
       <p className="mt-3 max-w-md text-sm leading-relaxed text-ink-2">{copy.emptyBody}</p>
@@ -709,6 +709,8 @@ export default function ChatPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const schemeSlug = searchParams.get('scheme');
+  const flowParam = searchParams.get('flow');
+  const promptParam = searchParams.get('prompt');
 
   const { language, supportedLanguages } = useLanguage();
   const chatSession = useChatSession();
@@ -862,6 +864,21 @@ export default function ChatPage() {
     },
     [sendOrQueue, language.code],
   );
+
+  const deepLinkSentRef = useRef('');
+  useEffect(() => {
+    if (!isConnected || id) return;
+    const key = flowParam ? `flow:${flowParam}` : promptParam ? `prompt:${promptParam}` : '';
+    if (!key || deepLinkSentRef.current === key) return;
+    deepLinkSentRef.current = key;
+    const msg = flowParam
+      ? `Please start the "${flowParam}" guided flow for me.`
+      : promptParam;
+    if (msg) {
+      userSentMessageRef.current = true;
+      sendOrQueue(msg, language.code);
+    }
+  }, [isConnected, id, flowParam, promptParam, language.code, sendOrQueue]);
 
   const seeded = useRef(false);
   useEffect(() => {
@@ -1171,7 +1188,7 @@ export default function ChatPage() {
               <path d="M3 12h18M3 6h18M3 18h18" />
             </svg>
           </button>
-          <span className="font-display text-sm font-semibold text-ink">Sahayak</span>
+          <span className="font-display text-sm font-semibold text-ink">College AI Assistant</span>
         </div>
 
         {/* <SyncBanner ... /> */}

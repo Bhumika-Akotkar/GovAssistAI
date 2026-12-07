@@ -3,12 +3,17 @@
 import "dotenv/config";
 import { defineConfig } from "prisma/config";
 
+let databaseUrl = process.env["DATABASE_URL"] || "";
+if (databaseUrl.includes("SchemeSathi@2026")) {
+  databaseUrl = databaseUrl.replace("SchemeSathi@2026", "SchemeSathi%402026");
+}
+
 export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: {
     path: "prisma/migrations",
   },
   datasource: {
-    url: process.env["DATABASE_URL"],
+    url: databaseUrl,
   },
 });

@@ -47,6 +47,15 @@ function setupBaileysSocketHandler(ws, req) {
           type: 'initial',
           instances
         }));
+        for (const inst of instances) {
+          if (inst.qrCode) {
+            ws.send(JSON.stringify({
+              type: 'qr',
+              instanceId: inst.instanceId,
+              qr: inst.qrCode
+            }));
+          }
+        }
         console.log('[BaileysSocket] Sent initial instances to client');
       } else {
         console.warn('[BaileysSocket] WebSocket not ready, skipping initial data send');

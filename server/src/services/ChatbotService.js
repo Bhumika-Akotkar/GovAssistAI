@@ -1,16 +1,14 @@
-// force reload prompt builder for search schemes tool execution
 const EventEmitter = require('events');
-const { LLMService } = require('../integrations/llm/llmService');
 const { UsageTracker } = require('./UsageTracker');
 const { CostCalculator } = require('./CostCalculator');
 const { dbService } = require('./DatabaseService');
 const { ToolRegistry } = require('../tools/ToolRegistry');
 const { ToolExecutor } = require('../tools/ToolExecutor');
-const { buildChatPrompt, DEFAULT_ASSISTANT_NAME } = require('../modules/prompt/chatOnlyPromptBuilder');
+const { buildCollegePrompt, DEFAULT_ASSISTANT_NAME } = require('../modules/prompt/collegePromptBuilder');
 const { buildToolSchema } = require('../tools/WebhookToolExecutor');
 const { createLLM } = require('../integrations/ProviderFactory');
-const { EligibilityFlowManager } = require('./EligibilityFlowManager');
-const { schemeService } = require('./SchemeService');
+const { FlowEngineService } = require('./FlowEngineService');
+const { collegeService } = require('./CollegeService');
 const crypto = require('crypto');
 
 class ChatbotService extends EventEmitter {
@@ -29,11 +27,7 @@ class ChatbotService extends EventEmitter {
     this.transcript = [];
     this.registry = new ToolRegistry();
 
-    this.eligibilityFlow = new EligibilityFlowManager({
-      dbService: dbService,
-      schemeService: schemeService,
-      llmService: null
-    });
+    this.flowEngine = new FlowEngineService({ channel: 'web_chat' });
 
     this.toolExecutor = new ToolExecutor({
       registry: this.registry,
@@ -45,7 +39,7 @@ class ChatbotService extends EventEmitter {
       usageTracker: this.usageTracker,
       getRecentTranscript: this.getRecentTranscript.bind(this),
       getStateManager: () => null,
-      getEligibilityFlow: () => this.eligibilityFlow,
+      changeLanguageFn: this.changeLanguage.bind(this),
       onToolResult: async (toolName, toolCallId, result) => {
         if (!this.conversationId) return;
         try {
@@ -61,7 +55,7 @@ class ChatbotService extends EventEmitter {
               result: result
             }
           });
-          this.persistEligibilityState().catch(() => {});
+          this.persistFlowState().catch(() => {});
         } catch (err) {
           console.error('[ChatbotService] Failed to persist tool message:', err);
         }
@@ -165,9 +159,27 @@ class ChatbotService extends EventEmitter {
     }
 
     const channel = config.channel || 'chat';
-    const fullPrompt = buildChatPrompt({ agent: config, timezone: config.timezone, channel });
+    this.flowEngine.channel = channel === 'whatsapp' ? 'whatsapp' : 'web_chat';
 
-    console.log('[ChatbotService] Generated prompt length:', fullPrompt.length);
+    let collegeConfig = {};
+    let activeFlows = [];
+    try {
+      collegeConfig = await collegeService.getConfig();
+      activeFlows = await this.flowEngine.listActiveFlows();
+    } catch (e) {
+      console.warn('[ChatbotService] Could not load college config/flows from DB:', e.message);
+    }
+
+    const fullPrompt = buildCollegePrompt({
+      collegeConfig,
+      activeFlows,
+      channel,
+      language: this.language,
+      timezone: config.timezone || 'Asia/Kolkata',
+      assistantName: config.assistantName || DEFAULT_ASSISTANT_NAME,
+    });
+
+    console.log('[ChatbotService] Generated college prompt length:', fullPrompt.length);
 
     if (config.customTools && Array.isArray(config.customTools)) {
       for (const tool of config.customTools) {
@@ -187,12 +199,11 @@ class ChatbotService extends EventEmitter {
     }
 
     this.registry.injectInternalCrmTools();
-    this.registry.injectSchemeSearchTool();
-    this.registry.injectApplicationStepsTool();
-    this.registry.injectEligibilityTools({
-      getFlowManager: () => this.eligibilityFlow,
-      getLanguage: () => this.language
+    this.registry.injectCollegeTools({
+      getFlowEngine: () => this.flowEngine,
+      channel: this.flowEngine.channel,
     });
+    this.registry.injectLanguageTool();
     try {
       // Set chat-specific model if configured, otherwise use default
       if (process.env.CHAT_LLM_MODEL) {
@@ -213,7 +224,8 @@ class ChatbotService extends EventEmitter {
 
     if (!this.conversationId && !config.skipGreeting) {
       const assistantName = config.assistantName || DEFAULT_ASSISTANT_NAME;
-      const greeting = config.firstMessage || `Hi! I'm ${assistantName}, your Virtual Citizen Assistant. I can help you understand government schemes, eligibility criteria, required documents, and application procedures. How can I assist you today?`;
+      const collegeName = collegeConfig.collegeName || 'our college';
+      const greeting = config.firstMessage || `Hi! I'm ${assistantName}, your AI College Assistant for ${collegeName}. I can help you with Admissions, Fee Calculation, Scholarships, Courses, Hostel, and Campus Visits. What would you like to know today?`;
       this.transcript.push({ role: 'assistant', content: greeting });
       this.sendToClient({ event: 'message_complete', data: { text: greeting, speaker: 'assistant' } });
 
@@ -306,12 +318,12 @@ class ChatbotService extends EventEmitter {
         });
       }
 
-      if (conversation.state && conversation.state.eligibilityFlow) {
+      if (conversation.state && conversation.state.flowEngine) {
         try {
-          this.eligibilityFlow.loadState(conversation.state.eligibilityFlow);
-          console.log(`[ChatbotService] Rehydrated eligibility flow state: ${JSON.stringify(conversation.state.eligibilityFlow.status)}`);
+          await this.flowEngine.restoreState(conversation.state.flowEngine);
+          console.log(`[ChatbotService] Rehydrated flowEngine state: ${conversation.state.flowEngine.status}`);
         } catch (e) {
-          console.error('[ChatbotService] Failed to rehydrate eligibility flow state:', e);
+          console.error('[ChatbotService] Failed to rehydrate flowEngine state:', e);
         }
       }
 
@@ -495,13 +507,11 @@ class ChatbotService extends EventEmitter {
     }
   }
 
-  async persistEligibilityState() {
+  async persistFlowState() {
     if (!this.conversationId) return;
     try {
-      const eligibilityState = this.eligibilityFlow?.isActive?.()
-        ? this.eligibilityFlow.getState()
-        : (this.eligibilityFlow?.state || null);
-      if (!eligibilityState) return;
+      const flowState = this.flowEngine ? this.flowEngine.serializeState() : null;
+      if (!flowState) return;
       await dbService.prisma.citizenConversation.upsert({
         where: { id: this.conversationId },
         create: {
@@ -510,14 +520,14 @@ class ChatbotService extends EventEmitter {
           language: this.language,
           channel: 'chat',
           agentId: this.toolExecutor.agentId,
-          state: { eligibilityFlow: eligibilityState }
+          state: { flowEngine: flowState }
         },
         update: {
-          state: { eligibilityFlow: eligibilityState }
+          state: { flowEngine: flowState }
         }
       });
     } catch (e) {
-      console.error('[ChatbotService] Failed to persist eligibility state:', e.message);
+      console.error('[ChatbotService] Failed to persist flow state:', e.message);
     }
   }
 
@@ -540,16 +550,14 @@ class ChatbotService extends EventEmitter {
     });
 
     if (this.conversationId) {
-      const eligibilityState = this.eligibilityFlow?.isActive?.()
-        ? this.eligibilityFlow.getState()
-        : (this.eligibilityFlow?.state || null);
+      const flowState = this.flowEngine ? this.flowEngine.serializeState() : null;
       dbService.saveCitizenConversation({
         id: this.conversationId,
         deviceId: this.deviceId,
         language: this.language,
         channel: 'chat',
         agentId: this.toolExecutor.agentId,
-        state: eligibilityState ? { eligibilityFlow: eligibilityState } : undefined
+        state: flowState ? { flowEngine: flowState } : undefined
       }).catch(e => console.error('[ChatbotService] Failed to save conversation:', e));
     }
 

@@ -400,12 +400,12 @@ export function SessionProvider({ children }) {
                 language,
                 channel: mode,
                 assistantName:
-                  mode === "voice" ? "Maya" : config.assistantName || "Maya",
+                  mode === "voice" ? "Aria" : config.assistantName || "Aria",
                 firstMessage:
                   mode === "voice"
                     ? ""
                     : config.firstMessage ||
-                      "Hi! I'm Maya, your Virtual Citizen Assistant. I can help you understand government schemes, eligibility criteria, required documents, and application procedures. How can I assist you today?",
+                      "Hi! I'm Aria, your AI College Assistant. I can help you with Admissions, Fee Calculation, Scholarships, Courses, Hostel, and Campus Visits. How can I assist you today?",
                 timezone: config.timezone || "Asia/Kolkata",
                 deviceId: deviceRef.current.id,
               },
@@ -499,39 +499,52 @@ export function SessionProvider({ children }) {
     }
     streamRef.current = stream;
 
-    const recorder = new MediaRecorder(stream);
+    const preferredTypes = [
+      "audio/webm;codecs=opus",
+      "audio/webm",
+      "audio/ogg;codecs=opus",
+      "audio/mp4",
+    ];
+    const mimeType =
+      typeof MediaRecorder !== "undefined" &&
+      typeof MediaRecorder.isTypeSupported === "function"
+        ? preferredTypes.find((t) => MediaRecorder.isTypeSupported(t)) || ""
+        : "";
+    const recorder = mimeType
+      ? new MediaRecorder(stream, { mimeType })
+      : new MediaRecorder(stream);
     recorderRef.current = recorder;
 
-    let pendingChunks = 0;
-    let isStopped = false;
+    const sendPromises = [];
+    let speechStopSent = false;
 
-    recorder.ondataavailable = async (event) => {
-      if (event.data.size === 0 || ws.readyState !== WebSocket.OPEN) return;
-      pendingChunks++;
-      try {
-        ws.send(await event.data.arrayBuffer());
-      } catch {
-        // chunk dropped
-      } finally {
-        pendingChunks--;
-        if (
-          isStopped &&
-          pendingChunks === 0 &&
-          ws.readyState === WebSocket.OPEN
-        ) {
+    const flushSpeechStop = () => {
+      if (speechStopSent) return;
+      speechStopSent = true;
+      Promise.all(sendPromises).finally(() => {
+        if (wsRef.current?.readyState === WebSocket.OPEN) {
           setIsProcessing(true);
-          ws.send(JSON.stringify({ type: "session.speech_stop" }));
+          wsRef.current.send(JSON.stringify({ type: "session.speech_stop" }));
         }
-      }
+      });
+    };
+
+    recorder.ondataavailable = (event) => {
+      if (!event.data || event.data.size === 0) return;
+      const p = event.data
+        .arrayBuffer()
+        .then((buf) => {
+          if (wsRef.current?.readyState === WebSocket.OPEN) {
+            wsRef.current.send(buf);
+          }
+        })
+        .catch(() => {});
+      sendPromises.push(p);
     };
 
     recorder.onstop = () => {
       setIsListening(false);
-      isStopped = true;
-      if (pendingChunks === 0 && wsRef.current?.readyState === WebSocket.OPEN) {
-        setIsProcessing(true);
-        wsRef.current.send(JSON.stringify({ type: "session.speech_stop" }));
-      }
+      flushSpeechStop();
     };
     recorder.start(250);
     setIsListening(true);

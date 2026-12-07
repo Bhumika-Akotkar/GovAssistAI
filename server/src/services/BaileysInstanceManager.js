@@ -291,28 +291,33 @@ class BaileysInstanceManager extends EventEmitter {
       const adapter = new WhatsAppTextAdapter({ provider, contactWaId, jid: message.jid });
       
       let config = {
-        language: 'en-US',
+        language: 'en-IN',
         channel: 'whatsapp',
         contactWaId,
         skipGreeting: true,
       };
 
       if (agentId) {
-        const { agent, systemPrompt } = await loadAgentRuntime(agentId);
-        chatbot = new ChatbotService(adapter, agent.providers || null);
-        config = {
-          ...config,
-          ...agent,
-          systemPrompt,
-          firstMessage: agent.initialMessage,
-          language: agent.language || 'hi-IN',
-          assistantName: agent.name,
-          timezone: agent.timezone,
-          businessName: agent.name,
-          dataToCollect: agent.dataCollection || agent.tools?.dataToCollect || [],
-          agentId: agent.id,
-          workspaceId: agent.workspaceId,
-        };
+        try {
+          const { agent, systemPrompt } = await loadAgentRuntime(agentId);
+          chatbot = new ChatbotService(adapter, agent.providers || null);
+          config = {
+            ...config,
+            ...agent,
+            systemPrompt,
+            firstMessage: agent.initialMessage,
+            language: agent.language || 'en-IN',
+            assistantName: agent.name,
+            timezone: agent.timezone,
+            businessName: agent.name,
+            dataToCollect: agent.dataCollection || agent.tools?.dataToCollect || [],
+            agentId: agent.id,
+            workspaceId: agent.workspaceId,
+          };
+        } catch (err) {
+          console.warn(`[BaileysInstanceManager] Agent ${agentId} unavailable, falling back to College Assistant:`, err.message);
+          chatbot = new ChatbotService(adapter, null);
+        }
       } else {
         chatbot = new ChatbotService(adapter, null);
       }

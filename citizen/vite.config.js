@@ -64,9 +64,9 @@ function copySchemeCatalog() {
         registerType: 'autoUpdate',
         includeAssets: ['favicon.svg', 'icons.svg'],
         manifest: {
-          name: 'Sahayak Seva',
-          short_name: 'Sahayak',
-          description: 'Government services, in your language',
+          name: 'College AI Assistant',
+          short_name: 'CollegeAI',
+          description: '24x7 AI Admissions, Fees, Scholarships & Campus Assistant',
           theme_color: '#1B3A2C',
           background_color: '#FAF7F1',
           display: 'standalone',

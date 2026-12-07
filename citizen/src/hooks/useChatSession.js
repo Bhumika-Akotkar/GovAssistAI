@@ -272,10 +272,10 @@ export function useChatSession() {
                 ...config,
                 language,
                 channel: 'chat',
-                assistantName: config.assistantName || 'Maya',
+                assistantName: config.assistantName || 'Aria',
                 firstMessage:
                   config.firstMessage ||
-                  'Hi! I\'m Maya, your Virtual Citizen Assistant. I can help you understand government schemes, eligibility criteria, required documents, and application procedures. How can I assist you today?',
+                  'Hi! I\'m Aria, your AI College Assistant. I can help you with Admissions, Fee Calculation, Scholarships, Courses, Hostel, and Campus Visits. How can I assist you today?',
                 timezone: config.timezone || 'Asia/Kolkata',
                 deviceId: deviceRef.current.id,
               },

@@ -373,9 +373,9 @@ const COPY = {
     switchToTyping: "Switch to typing",
     startListening: "Start listening",
     stopListening: "Stop listening",
-    title: "Speak naturally",
+    title: "Speak with College AI Voice",
     subtitle:
-      "Tap the mic, then ask in your own words. Interrupt any time by speaking again.",
+      "Tap the mic and ask about Admissions, Fees, Scholarships, Courses, or Hostel in your own language.",
     listening: "Listening",
     startConversation: "Start Conversation",
     loadingVoice: "Loading voice capabilities…",

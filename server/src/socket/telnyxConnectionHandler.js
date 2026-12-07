@@ -1,7 +1,50 @@
 const { ConversationManager } = require('../services/ConversationManager');
 const { TelnyxChannelAdapter } = require('../channels/TelnyxChannelAdapter');
 const { dbService } = require('../services/DatabaseService');
+const { collegeService } = require('../services/CollegeService');
 const { loadAgentRuntime } = require('../modules/agent/agentRuntime');
+
+async function resolveTelnyxCallConfig(to = null, { db = dbService, college = collegeService } = {}) {
+  let config = {
+    language: process.env.DEFAULT_CALL_LANGUAGE || 'en-IN',
+    channel: 'telnyx',
+  };
+  let providerConfig = { stt: { provider: process.env.CALL_STT_PROVIDER || 'deepgram' } };
+
+  try {
+    const collegeCfg = await college.getConfig();
+    const configuredTollFree = collegeCfg?.tollFreeNumber || process.env.TOLL_FREE_NUMBER || '';
+    const normalizeNum = (n) => String(n || '').replace(/[^\d+]/g, '');
+
+    if (to && configuredTollFree && normalizeNum(to) === normalizeNum(configuredTollFree)) {
+      console.log(`[TelnyxConnectionHandler] Matched College Toll-Free number ${to}`);
+      return { config, providerConfig, matchedAs: 'college_toll_free' };
+    }
+
+    if (to) {
+      const dbPhone = await db.prisma.phoneNumber.findUnique({
+        where: { phoneNumber: to },
+      });
+      if (dbPhone && dbPhone.agentId) {
+        const { agent, systemPrompt } = await loadAgentRuntime(dbPhone.agentId);
+        config = {
+          ...agent,
+          systemPrompt,
+          firstMessage: agent.initialMessage,
+          voiceId: agent.voiceId,
+          language: agent.language || 'en-IN',
+          channel: 'telnyx',
+        };
+        providerConfig = agent.providers || providerConfig;
+        return { config, providerConfig, matchedAs: 'mapped_agent' };
+      }
+    }
+  } catch (err) {
+    console.error('[TelnyxConnectionHandler] Error resolving call config, using College AI default:', err.message);
+  }
+
+  return { config, providerConfig, matchedAs: 'college_default' };
+}
 
 function setupTelnyxConnectionHandler(ws, req, to = null) {
   console.log('[TelnyxConnectionHandler] Initializing new session...');
@@ -20,54 +63,10 @@ function setupTelnyxConnectionHandler(ws, req, to = null) {
         console.log(`[TelnyxConnectionHandler] Start event details:`, JSON.stringify(msg.start, null, 2));
         channelAdapter.streamSid = msg.stream_id;
         channelAdapter.callControlId = msg.start.call_control_id;
-        
-        let config = {
-          systemPrompt: "You are a helpful AI assistant for a business. Keep your answers concise and professional.",
-          voice: "alloy" 
-        };
 
-        let providerConfig = null;
+        const { config, providerConfig, matchedAs } = await resolveTelnyxCallConfig(to);
+        console.log(`[TelnyxConnectionHandler] Call routed as: ${matchedAs}`);
 
-        if (to) {
-          try {
-            let agentIdToUse = null;
-
-            if (to === '+18389664013') {
-              console.log(`[TelnyxConnectionHandler] Direct mapping for ${to}, bypassing Agent DB to use VoicePage functionality...`);
-              config = { language: 'hi-IN' }; // Or whatever default language you want
-              providerConfig = { stt: { provider: 'deepgram' } };
-            } else {
-              // Find if this phone number is mapped to an Agent
-              const dbPhone = await dbService.prisma.phoneNumber.findUnique({
-                where: { phoneNumber: to },
-              });
-              if (dbPhone && dbPhone.agentId) {
-                agentIdToUse = dbPhone.agentId;
-              }
-            }
-            
-            if (agentIdToUse) {
-              console.log(`[TelnyxConnectionHandler] Routing call to Agent ID: ${agentIdToUse}`);
-              
-              const { agent, registry, systemPrompt } = await loadAgentRuntime(agentIdToUse);
-              
-              config = {
-                ...agent,
-                systemPrompt,
-                firstMessage: agent.initialMessage,
-                voiceId: agent.voiceId,
-                language: agent.language
-              };
-
-              providerConfig = agent.providers || null;
-            } else if (to !== '+18389664013') {
-              console.log(`[TelnyxConnectionHandler] Dialed number ${to} has no mapped Agent. Using default config.`);
-            }
-          } catch (dbErr) {
-            console.error('[TelnyxConnectionHandler] Error fetching agent from DB:', dbErr);
-          }
-        }
-        
         conversationManager = new ConversationManager(channelAdapter, providerConfig);
         await conversationManager.startConversation(config, 'telnyx');
       } 
@@ -106,4 +105,4 @@ function setupTelnyxConnectionHandler(ws, req, to = null) {
   });
 }
 
-module.exports = { setupTelnyxConnectionHandler };
+module.exports = { setupTelnyxConnectionHandler, resolveTelnyxCallConfig };

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
+import { AdminNav } from '../components/admin/AdminNav';
 import { adminFetch } from '../lib/adminApi';
 
 export default function AdminUsersPage() {
@@ -84,15 +85,7 @@ export default function AdminUsersPage() {
 
   return (
     <div className="min-h-screen notranslate bg-paper">
-      <div className="bg-forest text-white p-4">
-        <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <h1 className="text-xl font-bold">User Management</h1>
-          <div className="flex gap-2">
-            <Button variant="secondary" size="sm" onClick={() => navigate('/admin/schemes')}>Schemes Admin</Button>
-            <Button variant="white" size="sm" onClick={() => navigate('/')}>Back to Home</Button>
-          </div>
-        </div>
-      </div>
+      <AdminNav title="User Management" subtitle="Manage student and admin accounts." />
 
       <div className="max-w-6xl mx-auto p-6">
         {error && <div className="bg-danger/10 text-danger p-4 rounded-lg mb-4">{error}</div>}

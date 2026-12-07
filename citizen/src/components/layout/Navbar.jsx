@@ -1,115 +1,48 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useLanguage } from "../../i18n/LanguageProvider";
-import { Button } from "../ui/Button";
 import { Logo } from "../ui/Logo";
-import { getSupportedLanguages } from "../../i18n/languages";
+import { fetchCollegeConfig, FALLBACK_COLLEGE_CONFIG } from "../../lib/collegeApi";
 import GoogleTranslator from "./GoogleTranslator";
 
 const NAV_ITEMS = [
   { path: "/", labelKey: "nav.home" },
   { path: "/chat", labelKey: "nav.chat" },
   { path: "/voice", labelKey: "nav.voice" },
-  { path: "/sync", labelKey: "nav.sync" },
+  { path: "/whatsapp", labelKey: "nav.whatsapp" },
   { path: "/help", labelKey: "nav.help" },
 ];
 
 const NAV_LABELS = {
   en: {
-    "nav.home": "Home",
-    "nav.chat": "AI Assistant",
-    "nav.voice": "Voice Assistant",
-    "nav.sync": "My Applications",
-    "nav.help": "Help & Support",
+    "nav.home": "Campus & Data",
+    "nav.chat": "AI Chatbot",
+    "nav.voice": "AI Voice",
+    "nav.whatsapp": "WhatsApp",
+    "nav.help": "Help & Helpline",
   },
   hi: {
-    "nav.home": "होम",
-    "nav.chat": "एआई सहायक",
-    "nav.voice": "वॉयस सहायक",
-    "nav.sync": "मेरे आवेदन",
-    "nav.help": "मदद और समर्थन",
-  },
-  mr: {
-    "nav.home": "होम",
-    "nav.chat": "एआय सहाय्यक",
-    "nav.voice": "व्हॉइस सहाय्यक",
-    "nav.sync": "माझे अर्ज",
-    "nav.help": "मदत आणि समर्थन",
-  },
-  ta: {
-    "nav.home": "முகப்பு",
-    "nav.chat": "AI உதவியாளர்",
-    "nav.voice": "குரல் உதவியாளர்",
-    "nav.sync": "எனது விண்ணப்பங்கள்",
-    "nav.help": "உதவி மற்றும் ஆதரவு",
-  },
-  te: {
-    "nav.home": "హోమ్",
-    "nav.chat": "AI సహాయకుడు",
-    "nav.voice": "వాయిస్ సహాయకుడు",
-    "nav.sync": "నా దరఖాస్తులు",
-    "nav.help": "సహాయం మరియు మద్దతు",
-  },
-  bn: {
-    "nav.home": "হোম",
-    "nav.chat": "এআই সহকারী",
-    "nav.voice": "ভয়েস সহকারী",
-    "nav.sync": "আমার আবেদন",
-    "nav.help": "সাহায্য ও সমর্থন",
-  },
-  gu: {
-    "nav.home": "હોમ",
-    "nav.chat": "AI સહાયક",
-    "nav.voice": "વૉઇસ સહાયક",
-    "nav.sync": "મારી અરજીઓ",
-    "nav.help": "મદદ અને સમર્થન",
-  },
-  kn: {
-    "nav.home": "ಹೋಮ್",
-    "nav.chat": "AI ಸಹಾಯಕ",
-    "nav.voice": "ಧ್ವನಿ ಸಹಾಯಕ",
-    "nav.sync": "ನನ್ನ ಅರ್ಜಿಗಳು",
-    "nav.help": "ಸಹಾಯ ಮತ್ತು ಬೆಂಬಲ",
-  },
-  ml: {
-    "nav.home": "ഹോം",
-    "nav.chat": "AI അസിസ്റ്റൻ്റ്",
-    "nav.voice": "വോയ്സ് അസിസ്റ്റൻ്റ്",
-    "nav.sync": "എൻ്റെ അപേക്ഷകൾ",
-    "nav.help": "സഹായവും പിന്തുണയും",
-  },
-  pa: {
-    "nav.home": "ਹੋਮ",
-    "nav.chat": "AI ਸਹਾਇਕ",
-    "nav.voice": "ਵੌਇਸ ਸਹਾਇਕ",
-    "nav.sync": "ਮੇਰੀਆਂ ਅਰਜ਼ੀਆਂ",
-    "nav.help": "ਮਦਦ ਅਤੇ ਸਹਾਇਤਾ",
-  },
-  or: {
-    "nav.home": "ହୋମ",
-    "nav.chat": "AI ସହାୟକ",
-    "nav.voice": "ଭଏସ୍ ସହାୟକ",
-    "nav.sync": "ମୋର ଆବେଦନଗୁଡ଼ିକ",
-    "nav.help": "ସାହାଯ୍ୟ ଏବଂ ସମର୍ଥନ",
-  },
-  as: {
-    "nav.home": "হোম",
-    "nav.chat": "AI সহায়ক",
-    "nav.voice": "ভয়েচ সহায়ক",
-    "nav.sync": "মোৰ আবেদনসমূহ",
-    "nav.help": "সহায় আৰু সমৰ্থন",
+    "nav.home": "कॉलेज पोर्टल",
+    "nav.chat": "एआई चैटबॉट",
+    "nav.voice": "एआई वॉयस",
+    "nav.whatsapp": "व्हाट्सएप",
+    "nav.help": "सहायता",
   },
 };
 
 export function Navbar({ hideTopBar = false }) {
   const location = useLocation();
-  const { language, setLanguage } = useLanguage();
+  const { language } = useLanguage();
   const [isScrolled, setIsScrolled] = useState(false);
-  const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [college, setCollege] = useState(FALLBACK_COLLEGE_CONFIG);
   const navigate = useNavigate();
   const token = localStorage.getItem("citizen_token");
   const isLoggedIn = !!token;
+
+  useEffect(() => {
+    fetchCollegeConfig().then(setCollege).catch(() => {});
+  }, []);
 
   const handleLogout = () => {
     localStorage.removeItem("citizen_token");
@@ -128,54 +61,39 @@ export function Navbar({ hideTopBar = false }) {
 
   return (
     <>
-      {/* ========== TOP BAR ========== */}
       {!hideTopBar && (
         <div className="topbar hidden md:block">
           <div className="topbar-inner">
             <span className="topbar-tag">
-              <span className="topbar-dot"></span> 
-              <span>Now supporting 12+ Indian languages</span>
+              <span className="topbar-dot"></span>
+              <span>
+                {college.admissionsOpen ? `Admissions ${college.academicYear || "2026-27"} Open` : "24x7 Student AI Helpdesk"} · Toll-Free AI Calling & Multilingual Support
+              </span>
             </span>
             <div className="topbar-links">
-              <a href="#">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
+              <a href={`tel:${college.tollFreeNumber || "+18389664013"}`}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
                 </svg>
-                <span>1800-11-XXXX</span>
+                <span>Toll-Free: {college.tollFreeNumber || "+18389664013"}</span>
               </a>
-              <a href="#">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <circle cx="12" cy="12" r="10" />
-                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-                  <path d="M2 12h20" />
-                </svg>
-                <span>{language.nativeLabel || language.label}</span>
-              </a>
+              <Link to="/admin/college" className="hover:underline">
+                <span>Admin Studio</span>
+              </Link>
+              <span>{language.nativeLabel || language.label}</span>
             </div>
           </div>
         </div>
       )}
 
-      {/* ========== NAV ========== */}
       <nav className={`nav ${isScrolled ? "scrolled" : ""}`} id="nav">
         <div className="nav-inner">
           <Link to="/" className="logo">
             <Logo size={40} className="rounded-[10px]" />
-            Sahayak<span className="logo-em">Seva</span>
+            <span>
+              {college.shortName || "Horizon"}
+              <span className="logo-em">AI</span>
+            </span>
           </Link>
 
           <div className="nav-links hidden md:flex">
@@ -194,16 +112,9 @@ export function Navbar({ hideTopBar = false }) {
             <GoogleTranslator />
 
             {isLoggedIn ? (
-              <div
-                style={{
-                  position: "relative",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "8px",
-                  marginLeft: "12px",
-                }}
-              >
-                <div
+              <div style={{ position: "relative", display: "flex", alignItems: "center", gap: "8px", marginLeft: "12px" }}>
+                <Link
+                  to="/admin/college"
                   style={{
                     width: "32px",
                     height: "32px",
@@ -216,18 +127,13 @@ export function Navbar({ hideTopBar = false }) {
                     fontWeight: "bold",
                     fontSize: "14px",
                   }}
+                  title="Admin Studio"
                 >
-                  U
-                </div>
+                  A
+                </Link>
                 <button
                   onClick={handleLogout}
-                  style={{
-                    fontSize: "0.85rem",
-                    color: "var(--ink-2)",
-                    background: "none",
-                    border: "none",
-                    cursor: "pointer",
-                  }}
+                  style={{ fontSize: "0.85rem", color: "var(--ink-2)", background: "none", border: "none", cursor: "pointer" }}
                   title="Logout"
                 >
                   Logout
@@ -235,15 +141,10 @@ export function Navbar({ hideTopBar = false }) {
               </div>
             ) : (
               <Link
-                to="/login"
-                style={{
-                  fontSize: "0.85rem",
-                  color: "var(--forest)",
-                  fontWeight: "bold",
-                  marginLeft: "12px",
-                }}
+                to="/admin/login"
+                style={{ fontSize: "0.85rem", color: "var(--forest)", fontWeight: "bold", marginLeft: "12px" }}
               >
-                Login
+                Admin
               </Link>
             )}
 
@@ -254,16 +155,15 @@ export function Navbar({ hideTopBar = false }) {
               onClick={() => setIsMenuOpen(!isMenuOpen)}
             >
               <div className="relative w-[18px] h-[14px]">
-                <span className={`absolute left-0 w-full h-[2px] bg-current rounded-full transition-all duration-300 ${isMenuOpen ? 'top-1/2 -translate-y-1/2 rotate-45' : 'top-0'}`}></span>
-                <span className={`absolute left-0 top-1/2 -translate-y-1/2 w-full h-[2px] bg-current rounded-full transition-all duration-300 ${isMenuOpen ? 'opacity-0' : 'opacity-100'}`}></span>
-                <span className={`absolute left-0 w-full h-[2px] bg-current rounded-full transition-all duration-300 ${isMenuOpen ? 'top-1/2 -translate-y-1/2 -rotate-45' : 'bottom-0'}`}></span>
+                <span className={`absolute left-0 w-full h-[2px] bg-current rounded-full transition-all duration-300 ${isMenuOpen ? "top-1/2 -translate-y-1/2 rotate-45" : "top-0"}`}></span>
+                <span className={`absolute left-0 top-1/2 -translate-y-1/2 w-full h-[2px] bg-current rounded-full transition-all duration-300 ${isMenuOpen ? "opacity-0" : "opacity-100"}`}></span>
+                <span className={`absolute left-0 w-full h-[2px] bg-current rounded-full transition-all duration-300 ${isMenuOpen ? "top-1/2 -translate-y-1/2 -rotate-45" : "bottom-0"}`}></span>
               </div>
             </button>
           </div>
         </div>
 
-        {/* Mobile Dropdown Menu */}
-        <div className={`md:hidden absolute top-[var(--nav-h)] left-0 w-full bg-white border-b border-[#e6dfd0] shadow-[0_10px_30px_-10px_rgba(22,19,15,0.14)] flex flex-col py-2 px-6 z-50 transition-all duration-300 origin-top ${isMenuOpen ? 'opacity-100 scale-y-100' : 'opacity-0 scale-y-0 pointer-events-none'}`}>
+        <div className={`md:hidden absolute top-[var(--nav-h)] left-0 w-full bg-white border-b border-[#e6dfd0] shadow-[0_10px_30px_-10px_rgba(22,19,15,0.14)] flex flex-col py-2 px-6 z-50 transition-all duration-300 origin-top ${isMenuOpen ? "opacity-100 scale-y-100" : "opacity-0 scale-y-0 pointer-events-none"}`}>
           {NAV_ITEMS.map((item) => (
             <Link
               key={item.path}
@@ -276,6 +176,13 @@ export function Navbar({ hideTopBar = false }) {
               {labels[item.labelKey]}
             </Link>
           ))}
+          <Link
+            to="/admin/college"
+            onClick={() => setIsMenuOpen(false)}
+            className="py-4 text-[1.05rem] font-medium text-forest"
+          >
+            Admin Studio
+          </Link>
         </div>
       </nav>
     </>

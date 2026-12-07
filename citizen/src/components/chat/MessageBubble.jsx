@@ -103,6 +103,143 @@ export function MessageBubble({ message, languageCode = 'en', onSend }) {
     }
   }
 
+  // College AI rich tool cards (Programs, Fee Calculator, Scholarships, RAG Citations, Custom Flows)
+  if (message.type === 'tool_call') {
+    const r = message.result || {};
+    const isCollegeTool = [
+      'search_programs',
+      'calculate_fees',
+      'evaluate_scholarships',
+      'search_college_knowledge',
+      'start_custom_flow',
+      'answer_flow_step',
+      'save_admission_inquiry',
+    ].includes(message.toolName);
+
+    if (isCollegeTool) {
+      if (!message.completed) {
+        return (
+          <div id={message.key ? `msg-${message.key}` : undefined} className="flex justify-start w-full my-1 pl-11">
+            <ToolCallCard entry={message} />
+          </div>
+        );
+      }
+
+      if (message.toolName === 'search_programs' && Array.isArray(r.programs) && r.programs.length > 0) {
+        return (
+          <div id={message.key ? `msg-${message.key}` : undefined} className="flex justify-start w-full my-2 pl-11 pr-4">
+            <div className="w-full max-w-2xl space-y-2">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-ink-3">Matching College Programs</div>
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                {r.programs.slice(0, 4).map((p) => (
+                  <div key={p.slug || p.id} className="rounded-xl border border-line bg-white p-3.5 shadow-sm">
+                    <div className="flex items-center justify-between text-[11px] font-semibold text-forest">
+                      <span>{p.degreeLevel} · {p.duration}</span>
+                      {p.seats && <span className="text-ink-3">{p.seats} seats</span>}
+                    </div>
+                    <div className="mt-1 text-sm font-bold text-ink">{p.name}</div>
+                    <div className="mt-1 text-xs text-ink-2">Tuition: ₹{Number(p.annualTuitionFee || 0).toLocaleString('en-IN')}/yr</div>
+                    {p.avgPackage && <div className="text-[11px] text-forest">Avg Package: {p.avgPackage}</div>}
+                    <button
+                      type="button"
+                      onClick={() => onSend?.(`Calculate full fees with hostel for ${p.name}`)}
+                      className="mt-2.5 rounded-lg bg-forest/10 px-2.5 py-1 text-[11px] font-semibold text-forest hover:bg-forest/20"
+                    >
+                      Calculate Fees →
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      const feeData = message.toolName === 'calculate_fees'
+        ? r
+        : r.actionType === 'fee_calculate'
+          ? r.actionResult
+          : null;
+
+      if (feeData && feeData.found && feeData.breakdown) {
+        const b = feeData.breakdown;
+        return (
+          <div id={message.key ? `msg-${message.key}` : undefined} className="flex justify-start w-full my-2 pl-11 pr-4">
+            <div className="w-full max-w-md rounded-xl border border-forest/25 bg-white p-4 shadow-sm text-xs">
+              <div className="flex items-center justify-between border-b border-line pb-2">
+                <span className="font-bold text-ink">{feeData.program?.name} — Fee Breakdown</span>
+                <span className="rounded-full bg-forest/10 px-2 py-0.5 text-[10px] font-semibold text-forest">{feeData.program?.duration}</span>
+              </div>
+              <div className="mt-2.5 space-y-1.5">
+                <div className="flex justify-between"><span className="text-ink-2">Annual Tuition</span><span>₹{Number(b.annualTuitionFee || 0).toLocaleString('en-IN')}</span></div>
+                {b.tuitionDiscount > 0 && (
+                  <div className="flex justify-between text-forest font-medium">
+                    <span>Waiver ({feeData.appliedScholarship?.waiverPercent}% — {feeData.appliedScholarship?.name})</span>
+                    <span>- ₹{Number(b.tuitionDiscount).toLocaleString('en-IN')}</span>
+                  </div>
+                )}
+                {b.hostelFee > 0 && <div className="flex justify-between"><span className="text-ink-2">Hostel</span><span>₹{Number(b.hostelFee).toLocaleString('en-IN')}</span></div>}
+                {b.messFee > 0 && <div className="flex justify-between"><span className="text-ink-2">Mess</span><span>₹{Number(b.messFee).toLocaleString('en-IN')}</span></div>}
+                {b.transportFee > 0 && <div className="flex justify-between"><span className="text-ink-2">Transport</span><span>₹{Number(b.transportFee).toLocaleString('en-IN')}</span></div>}
+                <div className="flex justify-between border-t border-line pt-2 font-bold text-ink">
+                  <span>Year 1 Estimated Total</span>
+                  <span className="text-forest">₹{Number(b.firstYearTotal || 0).toLocaleString('en-IN')}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      const schols = message.toolName === 'evaluate_scholarships'
+        ? (r.matched || [])
+        : r.actionType === 'scholarship_match'
+          ? (r.actionResult?.matchedScholarships || [])
+          : [];
+
+      if (schols.length > 0) {
+        return (
+          <div id={message.key ? `msg-${message.key}` : undefined} className="flex justify-start w-full my-2 pl-11 pr-4">
+            <div className="w-full max-w-2xl space-y-2">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-ink-3">Matched Scholarships</div>
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                {schols.slice(0, 4).map((s, idx) => (
+                  <div key={s.slug || s.id || idx} className="rounded-xl border border-line bg-white p-3.5 shadow-sm text-xs">
+                    <div className="font-bold text-ink">{s.name}</div>
+                    <div className="mt-0.5 font-semibold text-forest">{s.benefitAmount}</div>
+                    {s.deadline && <div className="mt-1 text-[11px] text-ink-3">Deadline: {s.deadline}</div>}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      if (message.toolName === 'search_college_knowledge' && Array.isArray(r.results) && r.results.length > 0) {
+        const titles = [...new Set(r.results.map((x) => x.title).filter(Boolean))];
+        return (
+          <div id={message.key ? `msg-${message.key}` : undefined} className="flex justify-start w-full my-1 pl-11 pr-4">
+            <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-ink-3">
+              <span className="font-semibold text-forest">RAG Sources:</span>
+              {titles.slice(0, 3).map((t) => (
+                <span key={t} className="rounded-full border border-line bg-white px-2.5 py-0.5 text-ink-2">
+                  {t}
+                </span>
+              ))}
+            </div>
+          </div>
+        );
+      }
+
+      return (
+        <div id={message.key ? `msg-${message.key}` : undefined} className="flex justify-start w-full my-1 pl-11">
+          <ToolCallCard entry={message} />
+        </div>
+      );
+    }
+  }
+
   // Regular tool calls render as a system affordance, not a chat bubble.
   if (message.type === 'tool_call' && !isStepsTool && !isSearchSchemesTool && !isEligibilityTool) {
     return (

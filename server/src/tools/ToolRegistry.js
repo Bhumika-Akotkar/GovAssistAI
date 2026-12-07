@@ -69,6 +69,30 @@ const DEFAULT_FILLERS = {
     "Let me check the standard pricing for that...",
     "One moment while I pull up the rates...",
   ],
+  search_college_knowledge: [
+    "Let me check our college knowledge base for that...",
+    "One moment while I look up the official college details...",
+  ],
+  search_programs: [
+    "Let me pull up our course and program details...",
+    "One sec, checking our programs catalog...",
+  ],
+  calculate_fees: [
+    "Let me calculate the exact fee breakdown for you...",
+    "One moment while I compute the tuition and hostel fees...",
+  ],
+  evaluate_scholarships: [
+    "Let me check which scholarships you qualify for...",
+    "One sec, reviewing scholarship eligibility...",
+  ],
+  start_custom_flow: [
+    "Sure, let's get started...",
+    "One moment while I open that guided flow...",
+  ],
+  answer_flow_step: [
+    "Got it, one sec...",
+    "Thanks, checking the next step...",
+  ],
   generic: [
     "One moment...",
     "Just a sec...",
@@ -1611,6 +1635,316 @@ class ToolRegistry {
         }
       },
       fillerKey: "generic"
+    });
+  }
+
+  /**
+   * Inject College AI Assistant tools: RAG search, program catalog,
+   * fee calculator, scholarship evaluator, admission inquiry capture,
+   * and customizable step-by-step Flow Engine tools.
+   */
+  injectCollegeTools({ getFlowEngine, channel = "chat" } = {}) {
+    this._builtIn.set("search_college_knowledge", {
+      schema: {
+        type: "function",
+        function: {
+          name: "search_college_knowledge",
+          description:
+            "Search the College RAG Knowledge Base for policies, admission dates, documents, fee/refund rules, hostel/mess details, placements, and FAQs.",
+          parameters: {
+            type: "object",
+            properties: {
+              query: {
+                type: "string",
+                description: "Natural language search query",
+              },
+              category: {
+                type: "string",
+                description:
+                  "Optional category filter: 'admissions', 'fees', 'scholarships', 'hostel', 'placements', 'courses', or 'all'",
+              },
+            },
+            required: ["query"],
+            additionalProperties: false,
+          },
+        },
+      },
+      fillerKey: "search_college_knowledge",
+      executor: async (args = {}) => {
+        const { knowledgeService } = require("../services/rag/KnowledgeService");
+        const results = await knowledgeService.searchKnowledge(args.query, {
+          category: args.category && args.category !== "all" ? args.category : null,
+          topK: 4,
+        });
+        return {
+          ok: true,
+          type: "rag_results",
+          query: args.query,
+          results: results.map((r) => ({
+            title: r.title,
+            category: r.category,
+            content: r.content,
+            score: r.score,
+          })),
+        };
+      },
+    });
+
+    this._builtIn.set("search_programs", {
+      schema: {
+        type: "function",
+        function: {
+          name: "search_programs",
+          description:
+            "Search available college courses and programs (UG, PG, Diploma) including tuition fees, hostel/mess costs, seats, eligibility, and placement stats.",
+          parameters: {
+            type: "object",
+            properties: {
+              query: { type: "string", description: "Course name or department search" },
+              degreeLevel: { type: "string", description: "Optional filter: 'UG', 'PG', or 'Diploma'" },
+              department: { type: "string", description: "Optional department filter" },
+            },
+            additionalProperties: false,
+          },
+        },
+      },
+      fillerKey: "search_programs",
+      executor: async (args = {}) => {
+        const { collegeService } = require("../services/CollegeService");
+        const programs = await collegeService.listPrograms({
+          search: args.query,
+          degreeLevel: args.degreeLevel,
+          department: args.department,
+          activeOnly: true,
+        });
+        return {
+          ok: true,
+          type: "college_programs",
+          count: programs.length,
+          programs,
+        };
+      },
+    });
+
+    this._builtIn.set("calculate_fees", {
+      schema: {
+        type: "function",
+        function: {
+          name: "calculate_fees",
+          description:
+            "Calculate exact itemized annual and first-year fees (tuition, hostel, mess, transport, one-time fees, and applicable scholarship fee waivers) for a college program.",
+          parameters: {
+            type: "object",
+            properties: {
+              programQuery: { type: "string", description: "Program name or slug, e.g. 'B.Tech CSE/AI', 'MBA', 'BCA'" },
+              includeHostel: { type: "boolean", description: "Include annual hostel fee" },
+              includeMess: { type: "boolean", description: "Include annual mess dining fee" },
+              includeTransport: { type: "boolean", description: "Include annual campus bus fee" },
+              percentage: { type: "number", description: "Optional student marks percentage to check merit waiver" },
+              annualIncome: { type: "number", description: "Optional annual family income in INR" },
+              category: { type: "string", description: "Optional category: General, EWS, OBC, SC, ST" },
+            },
+            required: ["programQuery"],
+            additionalProperties: false,
+          },
+        },
+      },
+      fillerKey: "calculate_fees",
+      executor: async (args = {}) => {
+        const { collegeService } = require("../services/CollegeService");
+        const breakdown = await collegeService.calculateProgramFees(args);
+        return {
+          type: "fee_breakdown",
+          ...breakdown,
+        };
+      },
+    });
+
+    this._builtIn.set("evaluate_scholarships", {
+      schema: {
+        type: "function",
+        function: {
+          name: "evaluate_scholarships",
+          description:
+            "Search and evaluate college and government scholarships based on marks percentage, annual family income, social category, and degree level.",
+          parameters: {
+            type: "object",
+            properties: {
+              percentage: { type: "number", description: "Qualifying exam marks percentage" },
+              annualIncome: { type: "number", description: "Annual family income in INR" },
+              category: { type: "string", description: "Category: General, EWS, OBC, SC, ST" },
+              degreeLevel: { type: "string", description: "Degree level: UG, PG, Diploma" },
+            },
+            additionalProperties: false,
+          },
+        },
+      },
+      fillerKey: "evaluate_scholarships",
+      executor: async (args = {}) => {
+        const { collegeService } = require("../services/CollegeService");
+        const result = await collegeService.evaluateScholarships(args);
+        return {
+          ok: true,
+          type: "scholarship_matches",
+          matched: result.matched.map((m) => ({
+            ...m.scholarship,
+            reasons: m.reasons,
+          })),
+          notMatchedCount: result.notMatched.length,
+        };
+      },
+    });
+
+    this._builtIn.set("save_admission_inquiry", {
+      schema: {
+        type: "function",
+        function: {
+          name: "save_admission_inquiry",
+          description:
+            "Save a prospective student's admission inquiry or callback request in the college admissions CRM.",
+          parameters: {
+            type: "object",
+            properties: {
+              studentName: { type: "string" },
+              phone: { type: "string" },
+              email: { type: "string" },
+              programInterest: { type: "string" },
+              notes: { type: "string" },
+            },
+            required: ["studentName"],
+            additionalProperties: false,
+          },
+        },
+      },
+      fillerKey: "save_collected_data",
+      executor: async (args = {}) => {
+        const { collegeService } = require("../services/CollegeService");
+        const inquiry = await collegeService.createInquiry({
+          studentName: args.studentName,
+          phone: args.phone,
+          email: args.email,
+          programInterest: args.programInterest,
+          notes: args.notes,
+          channel,
+          status: "new",
+        });
+        return {
+          ok: true,
+          type: "inquiry_saved",
+          inquiryId: inquiry.id,
+          message: "Admission inquiry saved successfully.",
+        };
+      },
+    });
+
+    this._builtIn.set("list_available_flows", {
+      schema: {
+        type: "function",
+        function: {
+          name: "list_available_flows",
+          description: "List all active customizable guided flows configured by the college admin.",
+          parameters: { type: "object", properties: {}, additionalProperties: false },
+        },
+      },
+      fillerKey: "generic",
+      executor: async () => {
+        const engine = getFlowEngine ? getFlowEngine() : null;
+        if (!engine) return { ok: false, flows: [] };
+        const flows = await engine.listActiveFlows();
+        return {
+          ok: true,
+          flows: flows.map((f) => ({
+            slug: f.slug,
+            name: f.name,
+            category: f.category,
+            description: f.description,
+            triggerKeywords: f.triggerKeywords,
+          })),
+        };
+      },
+    });
+
+    this._builtIn.set("start_custom_flow", {
+      schema: {
+        type: "function",
+        function: {
+          name: "start_custom_flow",
+          description:
+            "Start a guided customizable conversation flow (such as 'admission-guide', 'fee-calculator', 'scholarship-finder', 'campus-visit-booking', or any admin-created flow).",
+          parameters: {
+            type: "object",
+            properties: {
+              flowSlug: {
+                type: "string",
+                description: "Slug or name of the flow to start (e.g. 'admission-guide', 'fee-calculator', 'scholarship-finder')",
+              },
+              knownData: {
+                type: "object",
+                description: "Optional key-value fields already mentioned by the user (e.g. { programInterest: 'B.Tech CSE', percentage: 90 })",
+              },
+            },
+            required: ["flowSlug"],
+            additionalProperties: false,
+          },
+        },
+      },
+      fillerKey: "start_custom_flow",
+      executor: async (args = {}) => {
+        const engine = getFlowEngine ? getFlowEngine() : null;
+        if (!engine) return { ok: false, error: "FLOW_ENGINE_UNAVAILABLE" };
+        return engine.startFlow({
+          flowSlugOrId: args.flowSlug,
+          knownData: args.knownData || {},
+        });
+      },
+    });
+
+    this._builtIn.set("answer_flow_step", {
+      schema: {
+        type: "function",
+        function: {
+          name: "answer_flow_step",
+          description:
+            "Submit the user's answer to the currently active guided flow step and advance to the next step or completion action.",
+          parameters: {
+            type: "object",
+            properties: {
+              field: { type: "string", description: "Optional current step field name" },
+              rawValue: { type: "string", description: "User's exact reply text" },
+              isUnknown: { type: "boolean", description: "True if user wants to skip or doesn't know" },
+            },
+            required: ["rawValue"],
+            additionalProperties: false,
+          },
+        },
+      },
+      fillerKey: "answer_flow_step",
+      executor: async (args = {}) => {
+        const engine = getFlowEngine ? getFlowEngine() : null;
+        if (!engine) return { ok: false, error: "FLOW_ENGINE_UNAVAILABLE" };
+        return engine.answerStep({
+          field: args.field || null,
+          rawValue: args.rawValue,
+          isUnknown: Boolean(args.isUnknown),
+        });
+      },
+    });
+
+    this._builtIn.set("end_custom_flow", {
+      schema: {
+        type: "function",
+        function: {
+          name: "end_custom_flow",
+          description: "Exit the active guided flow cleanly if the user cancels or changes topic.",
+          parameters: { type: "object", properties: {}, additionalProperties: false },
+        },
+      },
+      fillerKey: "generic",
+      executor: async () => {
+        const engine = getFlowEngine ? getFlowEngine() : null;
+        if (engine) engine.reset();
+        return { ok: true, status: "ended" };
+      },
     });
   }
 }

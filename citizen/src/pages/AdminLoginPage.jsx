@@ -56,7 +56,7 @@ export default function AdminLoginPage() {
       // Persist admin session in localStorage
       localStorage.setItem("admin_token", data.token);
       localStorage.setItem("admin_user", JSON.stringify(data.user));
-      navigate("/admin/schemes");
+      navigate("/admin/college");
     } catch (err) {
       setError(err.message);
     } finally {

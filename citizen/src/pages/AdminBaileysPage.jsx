@@ -121,6 +121,13 @@ export default function AdminBaileysPage() {
                 console.log('[AdminBaileysPage] Received initial instances:', data.instances);
                 setInstances(data.instances);
                 saveInstancesToStorage(data.instances);
+                setQrCodes(prev => {
+                  const next = { ...prev };
+                  for (const inst of data.instances || []) {
+                    if (inst.qrCode) next[inst.instanceId] = inst.qrCode;
+                  }
+                  return next;
+                });
                 break;
               case 'qr':
                 console.log('[AdminBaileysPage] Received QR code for instance:', data.instanceId);
@@ -227,6 +234,13 @@ export default function AdminBaileysPage() {
         const data = await response.json();
         setInstances(data);
         saveInstancesToStorage(data);
+        setQrCodes(prev => {
+          const next = { ...prev };
+          for (const inst of data || []) {
+            if (inst.qrCode) next[inst.instanceId] = inst.qrCode;
+          }
+          return next;
+        });
       } else {
         // Fallback to localStorage if server request fails
         const storageInstances = loadInstancesFromStorage();
@@ -442,9 +456,9 @@ export default function AdminBaileysPage() {
             <Button 
               variant="secondary" 
               size="sm"
-              onClick={() => navigate('/admin/schemes')}
+              onClick={() => navigate('/admin/college')}
             >
-              Schemes
+              Admin Studio
             </Button>
             <Button 
               variant="white" 
@@ -502,7 +516,7 @@ export default function AdminBaileysPage() {
               const isInitializing = providerActive && !connected && !scanQr && statusStr !== 'connecting';
               const effectiveStatus = isInitializing ? 'initializing' : statusStr;
               const displayStatus = isInitializing ? 'Initializing...' : getDisplayStatus(rawStatus);
-              const instanceQr = qrCodes[instance.instanceId];
+              const instanceQr = qrCodes[instance.instanceId] || instance.qrCode;
 
               return (
               <Card key={instance.instanceId} className="p-6">

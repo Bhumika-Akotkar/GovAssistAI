@@ -262,3 +262,141 @@ model Scheme {
   updatedAt           DateTime @updatedAt
 }
 
+// ============================================================================
+// College AI Assistant Domain Models
+// ============================================================================
+
+model CollegeConfig {
+  id             String   @id @default("default")
+  collegeName    String   @default("Horizon Institute of Technology & Management")
+  shortName      String   @default("HITM")
+  tagline        String   @default("AI-Powered Admissions, Fees, Scholarship & Campus Guidance 24x7")
+  logoUrl        String?
+  accentColor    String   @default("#1B3A2C")
+  tollFreeNumber String   @default("+18389664013")
+  whatsappNumber String?
+  supportEmail   String   @default("admissions@horizoncollege.edu")
+  campusAddress  String   @default("Knowledge Park III, Greater Noida, UP 201306")
+  websiteUrl     String   @default("https://horizoncollege.edu")
+  admissionsOpen Boolean  @default(true)
+  academicYear   String   @default("2026-27")
+  highlights     Json?    // Array of { label, value }
+  faqs           Json?    // Array of { question, answer, category }
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model CollegeProgram {
+  id                 String   @id @default(uuid())
+  slug               String   @unique
+  name               String
+  degreeLevel        String   // 'UG' | 'PG' | 'Diploma' | 'PhD'
+  department         String
+  duration           String   // e.g. "4 Years"
+  description        String
+  eligibilitySummary String
+  entranceExams      Json?    // String[] e.g. ["JEE Main", "HITM-ET"]
+  annualTuitionFee   Float    @default(0)
+  hostelFee          Float    @default(0)
+  messFee            Float    @default(0)
+  transportFee       Float    @default(0)
+  otherFees          Json?    // Array of { label, amount, frequency }
+  seats              Int?
+  placementRate      String?  // e.g. "94%"
+  avgPackage         String?  // e.g. "₹8.5 LPA"
+  highestPackage     String?  // e.g. "₹32 LPA"
+  topRecruiters      Json?    // String[]
+  highlights         Json?    // String[]
+  applicationSteps   Json?    // Array of { step, title, description, actionLabel?, actionUrl?, tip?, warning? }
+  isActive           Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model Scholarship {
+  id                  String   @id @default(uuid())
+  slug                String   @unique
+  name                String
+  providerType        String   @default("college") // 'college' | 'state' | 'central' | 'corporate'
+  description         String
+  benefitAmount       String   // e.g. "Up to 100% Tuition Waiver"
+  feeWaiverPercent    Float?   // Optional numeric percentage (0-100) for fee calculator
+  minPercentage       Float?   // Minimum 12th/UG marks %
+  maxIncome           Float?   // Max annual family income in INR
+  categories          Json?    // String[] e.g. ["General","OBC","SC","ST","EWS"]
+  eligibleDegrees     Json?    // String[] e.g. ["UG","PG"]
+  requiredDocuments   String?
+  deadline            String?
+  siteUrl             String?
+  qualifyingQuestions Json?    // Array of { id, question, type, options? }
+  applicationSteps    Json?    // Array of { step, title, description, actionLabel?, actionUrl?, tip?, warning? }
+  isActive            Boolean  @default(true)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+model KnowledgeDocument {
+  id          String           @id @default(uuid())
+  title       String
+  category    String           @default("general") // 'admissions' | 'fees' | 'scholarships' | 'hostel' | 'placements' | 'courses' | 'general'
+  sourceType  String           @default("manual")  // 'pdf' | 'docx' | 'txt' | 'csv' | 'json' | 'url' | 'manual'
+  sourceUrl   String?
+  fileName    String?
+  rawContent  String
+  status      String           @default("indexed") // 'processing' | 'indexed' | 'failed'
+  chunkCount  Int              @default(0)
+  metadata    Json?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  chunks      KnowledgeChunk[]
+
+  @@index([category, status])
+}
+
+model KnowledgeChunk {
+  id         String            @id @default(uuid())
+  documentId String
+  chunkIndex Int
+  content    String
+  metadata   Json?
+  embedding  Float[]           @default([])
+  createdAt  DateTime          @default(now())
+  document   KnowledgeDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([documentId, chunkIndex])
+}
+
+model ConversationFlow {
+  id               String   @id @default(uuid())
+  slug             String   @unique
+  name             String
+  category         String   @default("custom") // 'admission' | 'fees' | 'scholarship' | 'hostel' | 'custom'
+  description      String
+  triggerKeywords  Json?    // String[]
+  triggerIntent    String?
+  isActive         Boolean  @default(true)
+  priority         Int      @default(10)
+  steps            Json     // Array of { id, field, label, prompt, type, options?, required?, skipIfKnown? }
+  completionAction Json?    // { type: 'fee_calculate'|'scholarship_match'|'save_inquiry'|'rag_answer'|'book_counseling'|'send_whatsapp', ragCategory?, messageTemplate? }
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model AdmissionInquiry {
+  id              String   @id @default(uuid())
+  studentName     String?
+  phone           String?
+  email           String?
+  programInterest String?
+  flowSlug        String?
+  collectedData   Json?
+  channel         String   @default("web_chat") // 'web_chat' | 'web_voice' | 'whatsapp' | 'toll_free_call'
+  status          String   @default("new")      // 'new' | 'contacted' | 'counseling_booked' | 'admitted' | 'closed'
+  notes           String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([status, createdAt])
+}
+
+

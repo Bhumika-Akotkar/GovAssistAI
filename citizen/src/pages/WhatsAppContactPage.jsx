@@ -305,11 +305,11 @@ export default function WhatsAppContactPage({ onClose, returnFocusRef }) {
             id="whatsapp-dialog-title"
             className="font-display text-2xl text-ink sm:text-3xl"
           >
-            Get scheme assistance on WhatsApp
+            Chat with College AI on WhatsApp
           </h1>
           <p className="mt-1.5 text-sm text-ink-2">
-            Scan the QR code or tap the number to get step-by-step guidance for
-            government schemes.
+            Scan the QR code or tap the number to ask about Admissions, Fees,
+            Scholarships, Courses, or Campus Visits on WhatsApp.
           </p>
 
           {/* Error */}
@@ -383,21 +383,21 @@ export default function WhatsAppContactPage({ onClose, returnFocusRef }) {
                 className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#20BD5A] hover:shadow-md active:scale-[.98]"
               >
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                Ask about a scheme
+                Chat with Admissions AI
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
 
               {/* Guidelines */}
               <div className="mt-8 w-full border-t border-line pt-6 text-left">
                 <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-ink-3">
-                  How to get scheme help
+                  How to get college help on WhatsApp
                 </h3>
                 <ol className="space-y-2.5">
                   {[
                     "Open your phone camera or WhatsApp scanner.",
                     "Point it at the QR code above.",
                     "Tap the link to open the chat.",
-                    "Ask about PM-KISAN, Ration Card, Ayushman Bharat or any scheme.",
+                    "Ask about B.Tech / MBA admissions, fee breakdowns, scholarships, or hostel.",
                   ].map((step, i) => (
                     <li key={i} className="flex items-start gap-2.5">
                       <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-forest/10 text-[10px] font-bold text-forest">

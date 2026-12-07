@@ -71,6 +71,15 @@ app.use('/api/baileys', baileysRouter);
 const usersRouter = require('./src/routes/users');
 app.use('/api/users', usersRouter);
 
+const collegeRouter = require('./src/routes/college');
+app.use('/api/college', collegeRouter);
+
+const knowledgeRouter = require('./src/routes/knowledge');
+app.use('/api/knowledge', knowledgeRouter);
+
+const flowsRouter = require('./src/routes/flows');
+app.use('/api/flows', flowsRouter);
+
 // WhatsApp webhooks. Mounted as :instanceId so a single server can serve
 // many businesses. The router handles both GET (handshake) and POST (events).
 app.all('/api/whatsapp/webhook', (req, res) => WhatsAppInboundRouter.handle(req, res));
@@ -80,8 +89,8 @@ app.get('/health', (req, res) => {
   res.json({ status: 'ok', service: 'realtime-voice-service' });
 });
 
-// Telnyx TeXML Webhook to Answer Call and Start Stream
-app.post('/api/telnyx/webhook', (req, res) => {
+// Telnyx TeXML (and Twilio TwiML-compatible) Webhook to Answer Call and Start Stream
+app.post(['/api/telnyx/webhook', '/api/voice/twiml'], (req, res) => {
   // In production, set SERVER_URL in your .env file
   // For local testing, it should be your ngrok domain (e.g. your-id.ngrok-free.app)
   const serverUrl = process.env.SERVER_URL || req.get('host');
@@ -130,6 +139,11 @@ wss.on('connection', (ws, req) => {
 
 const PORT = process.env.VOICE_PORT || 8083;
 server.listen(PORT, () => {
-  console.log(`Realtime Voice Service running on http://localhost:${PORT}`);
+  console.log(`College AI Assistant Service running on http://localhost:${PORT}`);
   console.log(`WebSocket server listening on ws://localhost:${PORT}`);
+  const { ensureCollegeSeeded } = require('./src/seed/seedCollege');
+  const { knowledgeService } = require('./src/services/rag/KnowledgeService');
+  ensureCollegeSeeded({ knowledgeService }).catch((err) => {
+    console.warn('[Server] Startup seed skipped/failed:', err.message);
+  });
 });
