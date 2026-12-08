@@ -9,10 +9,10 @@ export function SchemeCardsCarousel({ schemes = [], title, onSelectScheme }) {
   return (
     <div className="w-full my-2">
       <div className="flex items-center justify-between mb-2 px-1">
-        <span className="text-xs font-semibold text-emerald-800 uppercase tracking-wider flex items-center gap-1.5">
+        <span className="text-xs font-semibold text-[#0C357A] uppercase tracking-wider flex items-center gap-1.5">
            {headerTitle}
         </span>
-        <span className="text-[11px] text-gray-400">Scroll sideways ➔</span>
+        <span className="text-[11px] text-ink-3">Scroll sideways ➔</span>
       </div>
 
       {/* Horizontal Scroll Container */}
@@ -23,12 +23,12 @@ export function SchemeCardsCarousel({ schemes = [], title, onSelectScheme }) {
           return (
             <div
               key={scheme.id || idx}
-              className="snap-start shrink-0 w-64 sm:w-72 bg-white rounded-2xl border border-gray-200/80 shadow-sm hover:shadow-md hover:border-emerald-300 transition-all duration-200 flex flex-col justify-between overflow-hidden group"
+              className="snap-start shrink-0 w-64 sm:w-72 bg-white rounded-2xl border border-line shadow-sm hover:shadow-md hover:border-[#9BB3DB] transition-all duration-200 flex flex-col justify-between overflow-hidden group"
             >
-              {/* Header Image or Gradient Banner */}
+              {/* Header Image or Banner */}
               <div
                 onClick={() => onSelectScheme && onSelectScheme(`Give me an overview and documents needed for ${scheme.name}`)}
-                className="relative h-28 w-full bg-gradient-to-r from-emerald-600 to-teal-700 overflow-hidden shrink-0 cursor-pointer"
+                className="relative h-28 w-full bg-[#123163] overflow-hidden shrink-0 cursor-pointer"
               >
                 {mainImage ? (
                   <img
@@ -55,30 +55,30 @@ export function SchemeCardsCarousel({ schemes = [], title, onSelectScheme }) {
                   onClick={() => onSelectScheme && onSelectScheme(`Give me an overview and documents needed for ${scheme.name}`)}
                   className="cursor-pointer"
                 >
-                  <h4 className="font-semibold text-gray-900 text-sm leading-snug group-hover:text-emerald-700 transition-colors line-clamp-2">
+                  <h4 className="font-semibold text-ink text-sm leading-snug group-hover:text-[#0C357A] transition-colors line-clamp-2">
                     {scheme.name}
                   </h4>
-                  <p className="text-xs text-gray-500 mt-1.5 line-clamp-2 leading-relaxed">
+                  <p className="text-xs text-ink-3 mt-1.5 line-clamp-2 leading-relaxed">
                     {scheme.description}
                   </p>
 
                   {scheme.benefits && (
-                    <div className="mt-2.5 p-2 bg-emerald-50/60 rounded-lg border border-emerald-100/60 flex items-start gap-1.5 text-[11px] text-emerald-800">
-                      <CheckCircle2 size={13} className="text-emerald-600 shrink-0 mt-0.5" />
+                    <div className="mt-2.5 p-2 bg-[#EBF1FA] rounded-lg border border-[#C3D2EA] flex items-start gap-1.5 text-[11px] text-[#0C357A]">
+                      <CheckCircle2 size={13} className="text-[#0C357A] shrink-0 mt-0.5" />
                       <span className="line-clamp-2">{scheme.benefits}</span>
                     </div>
                   )}
                 </div>
 
                 {/* Explicit Action Buttons */}
-                <div className="mt-3 pt-2.5 border-t border-gray-100 flex items-center gap-1.5">
+                <div className="mt-3 pt-2.5 border-t border-line flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       onSelectScheme && onSelectScheme(`Give me an overview and documents needed for ${scheme.name}`);
                     }}
-                    className="flex-1 py-1.5 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11.5px] font-medium transition-colors flex items-center justify-center gap-1 cursor-pointer"
+                    className="flex-1 py-1.5 px-2 bg-paper-2 hover:bg-paper-3 text-ink-2 rounded-lg text-[11.5px] font-medium transition-colors flex items-center justify-center gap-1 cursor-pointer"
                   >
                     <FileText size={12} /> Overview & Docs
                   </button>
@@ -89,7 +89,7 @@ export function SchemeCardsCarousel({ schemes = [], title, onSelectScheme }) {
                       e.stopPropagation();
                       onSelectScheme && onSelectScheme(`Check my eligibility for ${scheme.name}`);
                     }}
-                    className="flex-1 py-1.5 px-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11.5px] font-semibold transition-colors flex items-center justify-center gap-1 cursor-pointer shadow-xs"
+                    className="flex-1 py-1.5 px-2 bg-[#0C357A] hover:bg-[#164BAE] text-white rounded-lg text-[11.5px] font-semibold transition-colors flex items-center justify-center gap-1 cursor-pointer shadow-xs"
                   >
                     <Check size={12} /> Check Eligibility
                   </button>

@@ -636,67 +636,52 @@ export default function VoicePage() {
   /* ── Idle / landing state ─────────────────────────────────────────────── */
   if (status === "idle") {
     return (
-      <div className="relative flex h-[calc(100vh-var(--nav-h))] flex-col items-center justify-center overflow-hidden bg-paper px-4">
-        {/* ambient background */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-60"
-          style={{
-            background:
-              "radial-gradient(600px 300px at 50% 30%, rgba(34,84,61,0.08), transparent 70%), radial-gradient(400px 200px at 50% 80%, rgba(192,138,42,0.06), transparent 70%)",
-          }}
-        />
-
+      <div className="relative flex h-[calc(100vh-var(--nav-h))] flex-col items-center justify-center overflow-hidden bg-[#0D2349] px-4 text-white">
         <div className="relative flex flex-col items-center">
-          <div className="relative mb-8 grid h-24 w-24 place-items-center">
-            <span
-              className="absolute inset-0 rounded-full bg-forest/15 blur-xl"
-              aria-hidden="true"
-            />
-            <span
-              className="absolute inset-0 rounded-full border border-forest/20 animate-[pulse_3s_ease-in-out_infinite]"
-              aria-hidden="true"
-            />
-            <div className="relative grid h-20 w-20 place-items-center rounded-full bg-forest text-white shadow-lg shadow-forest/25">
-              <svg
-                width="32"
-                height="32"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <path
-                  d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </div>
+          <div className="relative mb-7 grid h-20 w-20 place-items-center rounded-full bg-[#C2410C] text-white shadow-lg">
+            <svg
+              width="30"
+              height="30"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <path
+                d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
           </div>
 
-          <h1 className="font-display text-3xl sm:text-4xl text-ink mb-3 text-center">
+          <span className="mb-3 rounded-md border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-amber-300">
+            Multilingual Voice Helpdesk
+          </span>
+
+          <h1 className="font-display text-3xl sm:text-4xl font-bold text-white mb-3 text-center">
             {copy.title}
           </h1>
-          <p className="mb-10 max-w-md text-center text-sm sm:text-base leading-relaxed text-ink-2">
+          <p className="mb-9 max-w-md text-center text-sm sm:text-base leading-relaxed text-slate-300">
             {copy.subtitle}
           </p>
 
-          <Button
+          <button
+            type="button"
             onClick={onToggle}
             disabled={!micUsable}
-            className="px-8 py-4 text-[17px] font-medium rounded-full shadow-lg shadow-forest/20 transition hover:-translate-y-0.5"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#C2410C] px-8 py-3.5 text-base font-semibold text-white shadow-md transition hover:bg-[#9A3412] disabled:opacity-50"
           >
             {copy.startConversation}
-          </Button>
+          </button>
 
           {!micUsable && isOnline && (
-            <p className="mt-4 max-w-sm text-center text-xs text-mustard-2">
+            <p className="mt-4 max-w-sm text-center text-xs text-amber-200">
               {capabilitiesLoaded && !voiceAvailable
                 ? copy.noVoiceTitle
                 : copy.loadingVoice}
@@ -709,19 +694,32 @@ export default function VoicePage() {
 
   /* ── Active conversation ──────────────────────────────────────────────── */
   const transcriptEntries = Array.isArray(transcript) ? transcript : [];
+  const isHindi = language.code.startsWith("hi");
 
   const quickActions = [
-    { icon: Search, title: "योजना खोजें", caption: "अपने लिए सही योजना चुनें" },
+    {
+      icon: Search,
+      flow: "admission-guide",
+      title: isHindi ? "एडमिशन गाइड" : "Admissions Guide",
+      caption: isHindi ? "पात्रता और तारीखें देखें" : "Eligibility & seat steps",
+    },
     {
       icon: CheckCircle2,
-      title: "पात्रता जांचें",
-      caption: "आवेदन के लिए पात्रता देखें",
+      flow: "fee-calculator",
+      title: isHindi ? "फीस कैलकुलेटर" : "Fee Calculator",
+      caption: isHindi ? "ट्यूशन और हॉस्टल फीस" : "Tuition, hostel & waivers",
     },
-    { icon: FileText, title: "आवेदन सहायता", caption: "आवेदन में मदद पाएं" },
+    {
+      icon: FileText,
+      flow: "scholarship-finder",
+      title: isHindi ? "स्कॉलरशिप जांच" : "Scholarships",
+      caption: isHindi ? "मेधावी व सरकारी छूट" : "Check merit & EWS grants",
+    },
     {
       icon: CircleHelp,
-      title: "दस्तावेज़ सहायता",
-      caption: "आवश्यक दस्तावेज़ जानें",
+      flow: "campus-visit-booking",
+      title: isHindi ? "कैंपस विजिट" : "Campus Visit",
+      caption: isHindi ? "काउंसलर से कॉल बुक करें" : "Book advisor counseling",
     },
   ];
 
@@ -736,12 +734,12 @@ export default function VoicePage() {
       <div className="flex-1 overflow-y-auto">
         <div className="mx-auto h-full max-w-[1600px] px-3 py-3 sm:px-4 xl:px-6">
           <div className="grid h-full gap-3 lg:grid-cols-[400px_minmax(0,1fr)]">
-            <aside className="flex min-h-0 flex-col rounded-2xl border border-line bg-[#f9f7f5] p-2 shadow-sm">
+            <aside className="flex min-h-0 flex-col rounded-2xl border border-line bg-white p-3 shadow-sm">
               <div className="mb-2 flex items-center justify-between px-1.5">
-                <span className="text-lg font-medium text-ink">
-                  {language.code.startsWith("hi") ? "बातचीत" : "Conversation"}
+                <span className="font-display text-base font-bold text-ink">
+                  {isHindi ? "बातचीत" : "Live Transcript"}
                 </span>
-                <span className="rounded-full border border-line bg-white px-2.5 py-1 text-[11px] font-medium text-ink-3">
+                <span className="rounded-full border border-[#C3D2EA] bg-[#EBF1FA] px-2.5 py-0.5 text-[11px] font-bold text-[#0C357A]">
                   {
                     transcriptEntries.filter(
                       (entry) => entry.type !== "tool_call",
@@ -758,19 +756,22 @@ export default function VoicePage() {
               </div>
             </aside>
 
-            <main className="rounded-2xl border border-line/80 bg-[#f7f3ef] px-3 py-3 sm:px-4 sm:py-3">
+            <main className="rounded-2xl border border-[#C3D2EA] bg-white px-4 py-4 shadow-sm sm:px-6">
               <div className="flex h-full flex-col justify-between">
                 <div className="flex flex-col items-center text-center">
                   <div className="mb-2 flex justify-center">
                     <StatusPill status={statusLabel} copy={copy} />
                   </div>
 
-                  <h1 className="font-display text-[1.65rem] leading-tight text-ink sm:text-[1.9rem]">
-                    नमस्ते! मैं आपका सहायक हूँ
+                  <h1 className="font-display text-[1.6rem] font-extrabold leading-tight text-ink sm:text-[1.95rem]">
+                    {isHindi
+                      ? "नमस्ते! मैं आर्या हूँ — कॉलेज एआई वॉयस"
+                      : "Hello! I'm Aria, College AI Voice"}
                   </h1>
                   <p className="mt-1 max-w-xl text-xs leading-snug text-ink-2 sm:text-sm">
-                    मैं आपकी सरकारी योजनाओं, पात्रता, और प्रक्रियाओं में मदद
-                    करने के लिए यहाँ हूँ।
+                    {isHindi
+                      ? "एडमिशन, कोर्स, फीस, स्कॉलरशिप और हॉस्टल के बारे में अपनी भाषा में पूछें।"
+                      : "Ask naturally about Admissions, Programs, Exact Fees, Scholarships, or Campus Visits."}
                   </p>
 
                   <div className="relative mt-2 flex w-full justify-center">
@@ -853,19 +854,19 @@ export default function VoicePage() {
                 </div>
 
                 <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
-                  {quickActions.map(({ icon: Icon, title, caption }) => (
+                  {quickActions.map(({ icon: Icon, flow, title, caption }) => (
                     <Link
                       key={title}
-                      to="/chat"
-                      className="group rounded-xl border border-line bg-white p-2 text-center shadow-sm transition-transform hover:-translate-y-0.5 hover:shadow-md"
+                      to={`/chat?flow=${encodeURIComponent(flow)}`}
+                      className="group rounded-xl border border-line bg-paper p-2.5 text-center shadow-2xs transition-all hover:-translate-y-0.5 hover:border-[#0C357A] hover:bg-[#EBF1FA] hover:shadow-md"
                     >
-                      <div className="mx-auto mb-1 grid h-7 w-7 place-items-center rounded-lg bg-forest/10 text-forest">
+                      <div className="mx-auto mb-1.5 grid h-8 w-8 place-items-center rounded-lg bg-[#0C357A]/10 text-[#0C357A] group-hover:bg-[#0C357A] group-hover:text-white transition-colors">
                         <Icon size={15} strokeWidth={2.2} />
                       </div>
-                      <div className="text-xs font-semibold text-ink">
+                      <div className="text-xs font-bold text-ink">
                         {title}
                       </div>
-                      <div className="mt-0.5 text-[10px] leading-snug text-ink-2">
+                      <div className="mt-0.5 text-[10px] leading-snug text-ink-3">
                         {caption}
                       </div>
                     </Link>

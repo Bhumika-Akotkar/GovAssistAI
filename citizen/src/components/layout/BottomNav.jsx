@@ -39,8 +39,8 @@ export function BottomNav() {
 
   return (
     <div style={{ display: location.pathname === "/" ? "contents" : "none" }}>
-      <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 md:hidden w-[90%] max-w-sm">
-        <div className="flex items-center justify-between bg-ink text-paper px-14 py-3 rounded-full shadow-xl border border-white/10">
+      <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 md:hidden w-[92%] max-w-sm">
+        <div className="flex items-center justify-between bg-[#061433]/95 backdrop-blur-md text-white px-8 py-3 rounded-full shadow-2xl border border-white/15">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = location.pathname === item.path;
@@ -49,10 +49,10 @@ export function BottomNav() {
                 key={item.path}
                 to={item.path}
                 className={`flex flex-col items-center gap-1 transition-colors ${
-                  isActive ? "text-mustard" : "text-paper-3 hover:text-white"
+                  isActive ? "text-amber-400" : "text-blue-100/80 hover:text-white"
                 }`}
               >
-                <Icon size={20} className={isActive ? "fill-mustard/20" : ""} />
+                <Icon size={20} className={isActive ? "fill-amber-400/20" : ""} />
                 <span className="text-[10px] font-medium">{item.label}</span>
               </Link>
             );
@@ -61,7 +61,7 @@ export function BottomNav() {
           <button
             ref={whatsappButtonRef}
             onClick={() => setIsWhatsAppOpen(true)}
-            className="flex flex-col items-center gap-1 transition-colors text-paper-3 hover:text-white"
+            className="flex flex-col items-center gap-1 transition-colors text-blue-100/80 hover:text-white"
           >
             <MessageCircle size={20} />
             <span className="text-[10px] font-medium">{labels.wp}</span>
@@ -70,7 +70,7 @@ export function BottomNav() {
           <button
             ref={callButtonRef}
             onClick={() => setIsCallOpen(true)}
-            className="flex flex-col items-center gap-1 transition-colors text-paper-3 hover:text-white"
+            className="flex flex-col items-center gap-1 transition-colors text-blue-100/80 hover:text-white"
           >
             <PhoneCall size={20} />
             <span className="text-[10px] font-medium">{labels.call}</span>

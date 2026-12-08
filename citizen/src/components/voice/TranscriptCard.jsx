@@ -3,28 +3,28 @@ import { useEffect, useRef } from "react";
 const COPY = {
   en: {
     you: "You",
-    assistant: "Maya",
+    assistant: "Aria AI",
     empty: "Your conversation will appear here.",
     tool: "Working",
     listening: "Listening…",
     partial: "Live transcript",
-    schemeSearch: "Checking scheme information",
-    eligibility: "Checking eligibility",
-    application: "Preparing application steps",
-    genericTool: "Checking information",
+    schemeSearch: "Searching programs & information",
+    eligibility: "Checking scholarship eligibility",
+    application: "Preparing admission steps",
+    genericTool: "Checking college knowledge base",
     failed: "Could not complete that lookup",
   },
   hi: {
     you: "आप",
-    assistant: "माया",
+    assistant: "आर्या एआई",
     empty: "आपकी बातचीत यहाँ दिखाई देगी।",
     tool: "काम जारी है",
     listening: "सुन रही हूँ…",
     partial: "लाइव ट्रांसक्रिप्ट",
-    schemeSearch: "योजना की जानकारी खोज रही हूँ",
-    eligibility: "पात्रता जाँच रही हूँ",
-    application: "आवेदन के चरण तैयार कर रही हूँ",
-    genericTool: "जानकारी जाँच रही हूँ",
+    schemeSearch: "प्रोग्राम और जानकारी खोज रही हूँ",
+    eligibility: "स्कॉलरशिप पात्रता जाँच रही हूँ",
+    application: "एडमिशन के चरण तैयार कर रही हूँ",
+    genericTool: "कॉलेज जानकारी जाँच रही हूँ",
     failed: "यह जानकारी अभी नहीं मिल सकी",
   },
 };
@@ -122,13 +122,13 @@ export function TranscriptCard({ entries = [], languageCode = "en" }) {
               <article
                 className={`max-w-[92%] rounded-2xl border px-3.5 py-2.5 shadow-sm sm:max-w-[84%] ${
                   isUser
-                    ? "rounded-br-md border-forest/20 bg-white text-black"
-                    : "rounded-bl-md border-line bg-paper-2 text-ink"
+                    ? "rounded-br-md border-[#0C357A] bg-gradient-to-br from-[#0C357A] to-[#164BAE] text-white"
+                    : "rounded-bl-md border-line bg-white text-ink"
                 }`}
                 lang={languageCode}
               >
                 <header
-                  className={`mb-1 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-wide ${isUser ? "text-black" : "text-ink-3"}`}
+                  className={`mb-1 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-wide ${isUser ? "text-blue-100" : "text-ink-3"}`}
                 >
                   <span>{isUser ? copy.you : copy.assistant}</span>
                   {!entry.isFinal && (

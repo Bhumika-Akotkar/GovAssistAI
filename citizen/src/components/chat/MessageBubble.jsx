@@ -5,7 +5,14 @@ import { MarkdownRenderer } from './MarkdownRenderer';
 import { StepGuideCard } from './StepGuideCard';
 import { SchemeCardsCarousel } from './SchemeCardsCarousel';
 import { DocumentListCard } from './DocumentListCard';
-import { User, Bot, Volume2, Copy, Check } from 'lucide-react';
+import {
+  FeeBreakdownCard,
+  ProgramShowcaseGrid,
+  ScholarshipEligibilityGrid,
+  GuidedFlowStepCard,
+  RagKnowledgeCard,
+} from './GenerativeCards';
+import { User, GraduationCap, Volume2, Copy, Check } from 'lucide-react';
 
 function ToolCallCard({ entry }) {
   return (
@@ -23,7 +30,7 @@ function ToolCallCard({ entry }) {
   );
 }
 
-export function MessageBubble({ message, languageCode = 'en', onSend }) {
+export function MessageBubble({ message, languageCode = 'en', onSend, compact = false }) {
   const { playAudioChunks } = useSession();
   const [copied, setCopied] = useState(false);
   const [stepData, setStepData] = useState(null);
@@ -103,7 +110,7 @@ export function MessageBubble({ message, languageCode = 'en', onSend }) {
     }
   }
 
-  // College AI rich tool cards (Programs, Fee Calculator, Scholarships, RAG Citations, Custom Flows)
+  // College AI rich Generative UI tool cards (Programs, Fee Calculator, Scholarships, RAG Citations, Custom Flows)
   if (message.type === 'tool_call') {
     const r = message.result || {};
     const isCollegeTool = [
@@ -116,10 +123,12 @@ export function MessageBubble({ message, languageCode = 'en', onSend }) {
       'save_admission_inquiry',
     ].includes(message.toolName);
 
+    const indentCls = compact ? 'pl-0 pr-0' : 'pl-11 pr-4';
+
     if (isCollegeTool) {
       if (!message.completed) {
         return (
-          <div id={message.key ? `msg-${message.key}` : undefined} className="flex justify-start w-full my-1 pl-11">
+          <div id={message.key ? `msg-${message.key}` : undefined} className={`flex justify-start w-full my-1 ${compact ? '' : 'pl-11'}`}>
             <ToolCallCard entry={message} />
           </div>
         );
@@ -127,30 +136,8 @@ export function MessageBubble({ message, languageCode = 'en', onSend }) {
 
       if (message.toolName === 'search_programs' && Array.isArray(r.programs) && r.programs.length > 0) {
         return (
-          <div id={message.key ? `msg-${message.key}` : undefined} className="flex justify-start w-full my-2 pl-11 pr-4">
-            <div className="w-full max-w-2xl space-y-2">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-ink-3">Matching College Programs</div>
-              <div className="grid gap-2.5 sm:grid-cols-2">
-                {r.programs.slice(0, 4).map((p) => (
-                  <div key={p.slug || p.id} className="rounded-xl border border-line bg-white p-3.5 shadow-sm">
-                    <div className="flex items-center justify-between text-[11px] font-semibold text-forest">
-                      <span>{p.degreeLevel} · {p.duration}</span>
-                      {p.seats && <span className="text-ink-3">{p.seats} seats</span>}
-                    </div>
-                    <div className="mt-1 text-sm font-bold text-ink">{p.name}</div>
-                    <div className="mt-1 text-xs text-ink-2">Tuition: ₹{Number(p.annualTuitionFee || 0).toLocaleString('en-IN')}/yr</div>
-                    {p.avgPackage && <div className="text-[11px] text-forest">Avg Package: {p.avgPackage}</div>}
-                    <button
-                      type="button"
-                      onClick={() => onSend?.(`Calculate full fees with hostel for ${p.name}`)}
-                      className="mt-2.5 rounded-lg bg-forest/10 px-2.5 py-1 text-[11px] font-semibold text-forest hover:bg-forest/20"
-                    >
-                      Calculate Fees →
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
+          <div id={message.key ? `msg-${message.key}` : undefined} className={`flex justify-start w-full my-2 ${indentCls}`}>
+            <ProgramShowcaseGrid programs={r.programs} onSend={onSend} compact={compact} />
           </div>
         );
       }
@@ -162,31 +149,9 @@ export function MessageBubble({ message, languageCode = 'en', onSend }) {
           : null;
 
       if (feeData && feeData.found && feeData.breakdown) {
-        const b = feeData.breakdown;
         return (
-          <div id={message.key ? `msg-${message.key}` : undefined} className="flex justify-start w-full my-2 pl-11 pr-4">
-            <div className="w-full max-w-md rounded-xl border border-forest/25 bg-white p-4 shadow-sm text-xs">
-              <div className="flex items-center justify-between border-b border-line pb-2">
-                <span className="font-bold text-ink">{feeData.program?.name} — Fee Breakdown</span>
-                <span className="rounded-full bg-forest/10 px-2 py-0.5 text-[10px] font-semibold text-forest">{feeData.program?.duration}</span>
-              </div>
-              <div className="mt-2.5 space-y-1.5">
-                <div className="flex justify-between"><span className="text-ink-2">Annual Tuition</span><span>₹{Number(b.annualTuitionFee || 0).toLocaleString('en-IN')}</span></div>
-                {b.tuitionDiscount > 0 && (
-                  <div className="flex justify-between text-forest font-medium">
-                    <span>Waiver ({feeData.appliedScholarship?.waiverPercent}% — {feeData.appliedScholarship?.name})</span>
-                    <span>- ₹{Number(b.tuitionDiscount).toLocaleString('en-IN')}</span>
-                  </div>
-                )}
-                {b.hostelFee > 0 && <div className="flex justify-between"><span className="text-ink-2">Hostel</span><span>₹{Number(b.hostelFee).toLocaleString('en-IN')}</span></div>}
-                {b.messFee > 0 && <div className="flex justify-between"><span className="text-ink-2">Mess</span><span>₹{Number(b.messFee).toLocaleString('en-IN')}</span></div>}
-                {b.transportFee > 0 && <div className="flex justify-between"><span className="text-ink-2">Transport</span><span>₹{Number(b.transportFee).toLocaleString('en-IN')}</span></div>}
-                <div className="flex justify-between border-t border-line pt-2 font-bold text-ink">
-                  <span>Year 1 Estimated Total</span>
-                  <span className="text-forest">₹{Number(b.firstYearTotal || 0).toLocaleString('en-IN')}</span>
-                </div>
-              </div>
-            </div>
+          <div id={message.key ? `msg-${message.key}` : undefined} className={`flex justify-start w-full my-2 ${indentCls}`}>
+            <FeeBreakdownCard feeData={feeData} onSend={onSend} compact={compact} />
           </div>
         );
       }
@@ -199,41 +164,45 @@ export function MessageBubble({ message, languageCode = 'en', onSend }) {
 
       if (schols.length > 0) {
         return (
-          <div id={message.key ? `msg-${message.key}` : undefined} className="flex justify-start w-full my-2 pl-11 pr-4">
-            <div className="w-full max-w-2xl space-y-2">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-ink-3">Matched Scholarships</div>
-              <div className="grid gap-2.5 sm:grid-cols-2">
-                {schols.slice(0, 4).map((s, idx) => (
-                  <div key={s.slug || s.id || idx} className="rounded-xl border border-line bg-white p-3.5 shadow-sm text-xs">
-                    <div className="font-bold text-ink">{s.name}</div>
-                    <div className="mt-0.5 font-semibold text-forest">{s.benefitAmount}</div>
-                    {s.deadline && <div className="mt-1 text-[11px] text-ink-3">Deadline: {s.deadline}</div>}
-                  </div>
-                ))}
-              </div>
-            </div>
+          <div id={message.key ? `msg-${message.key}` : undefined} className={`flex justify-start w-full my-2 ${indentCls}`}>
+            <ScholarshipEligibilityGrid scholarships={schols} onSend={onSend} compact={compact} />
           </div>
         );
       }
 
+      if ((message.toolName === 'start_custom_flow' || message.toolName === 'answer_flow_step') && r.ok) {
+        const flowCard = <GuidedFlowStepCard flowResult={r} onSend={onSend} compact={compact} />;
+        if (r.status === 'collecting' || r.actionType === 'save_inquiry' || r.actionType === 'book_counseling') {
+          return (
+            <div id={message.key ? `msg-${message.key}` : undefined} className={`flex justify-start w-full my-2 ${indentCls}`}>
+              <GuidedFlowStepCard flowResult={r} onSend={onSend} compact={compact} />
+            </div>
+          );
+        }
+        void flowCard;
+      }
+
       if (message.toolName === 'search_college_knowledge' && Array.isArray(r.results) && r.results.length > 0) {
-        const titles = [...new Set(r.results.map((x) => x.title).filter(Boolean))];
         return (
-          <div id={message.key ? `msg-${message.key}` : undefined} className="flex justify-start w-full my-1 pl-11 pr-4">
-            <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-ink-3">
-              <span className="font-semibold text-forest">RAG Sources:</span>
-              {titles.slice(0, 3).map((t) => (
-                <span key={t} className="rounded-full border border-line bg-white px-2.5 py-0.5 text-ink-2">
-                  {t}
-                </span>
-              ))}
+          <div id={message.key ? `msg-${message.key}` : undefined} className={`flex justify-start w-full my-1 ${indentCls}`}>
+            <RagKnowledgeCard results={r.results} />
+          </div>
+        );
+      }
+
+      if (message.toolName === 'save_admission_inquiry' && r.ok) {
+        return (
+          <div id={message.key ? `msg-${message.key}` : undefined} className={`flex justify-start w-full my-1 ${indentCls}`}>
+            <div className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800">
+              <Check size={14} className="text-emerald-600" />
+              <span>Admission inquiry saved (#{String(r.inquiryId || 'SAVED').slice(-6).toUpperCase()})</span>
             </div>
           </div>
         );
       }
 
       return (
-        <div id={message.key ? `msg-${message.key}` : undefined} className="flex justify-start w-full my-1 pl-11">
+        <div id={message.key ? `msg-${message.key}` : undefined} className={`flex justify-start w-full my-1 ${compact ? '' : 'pl-11'}`}>
           <ToolCallCard entry={message} />
         </div>
       );
@@ -340,19 +309,19 @@ export function MessageBubble({ message, languageCode = 'en', onSend }) {
     : new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
   return (
-    <div id={message.key ? `msg-${message.key}` : undefined} className={`flex w-full ${isUser ? 'justify-end' : 'justify-start'} gap-3 my-3`}>
+    <div id={message.key ? `msg-${message.key}` : undefined} className={`flex w-full ${isUser ? 'justify-end' : 'justify-start'} ${compact ? 'gap-2 my-1.5' : 'gap-3 my-3'}`}>
       
       {/* Agent Avatar */}
-      {!isUser && (
-        <div className="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center shrink-0 mt-5 shadow-sm border border-emerald-200">
-          <Bot size={18} className="text-emerald-700" />
+      {!isUser && !compact && (
+        <div className="w-8 h-8 rounded-lg bg-[#123163] flex items-center justify-center shrink-0 mt-5">
+          <GraduationCap size={15} className="text-amber-300" />
         </div>
       )}
 
-      <div className={`max-w-[85%] sm:max-w-[75%] flex flex-col gap-1 ${isUser ? 'items-end' : 'items-start'}`}>
+      <div className={`${compact ? 'max-w-[92%]' : 'max-w-[85%] sm:max-w-[75%]'} flex flex-col gap-1 ${isUser ? 'items-end' : 'items-start'}`}>
         
-        {/* Meta Row: Time (Now at the top) */}
-        <div className={`flex items-center gap-3 px-1 mb-0.5 text-[11px] text-ink-3 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}>
+        {/* Meta Row: Time */}
+        <div className={`flex items-center gap-3 px-1 mb-0.5 text-[10px] text-ink-3 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}>
           <span>{timestamp}</span>
           {!isFinal && (
             <span className="italic">typing…</span>
@@ -368,10 +337,10 @@ export function MessageBubble({ message, languageCode = 'en', onSend }) {
 
         {/* The Message Bubble */}
         <div
-          className={`px-4 py-3 text-[15px] leading-relaxed break-words w-full ${
+          className={`${compact ? 'px-3.5 py-2.5 text-[13.5px]' : 'px-4 py-3 text-[15px]'} leading-relaxed break-words w-full ${
             isUser
-              ? 'bg-forest text-white rounded-2xl rounded-tr-sm shadow-sm'
-              : 'bg-white text-ink border border-line rounded-2xl rounded-tl-sm shadow-sm'
+              ? 'bg-[#123163] text-white rounded-2xl rounded-tr-sm shadow-xs'
+              : 'bg-white text-ink border border-line rounded-2xl rounded-tl-sm shadow-xs'
           }`}
           lang={languageCode}
         >
@@ -380,7 +349,7 @@ export function MessageBubble({ message, languageCode = 'en', onSend }) {
               <span className="whitespace-pre-wrap">{text}</span>
             ) : (
               <>
-                <MarkdownRenderer content={text} languageCode={languageCode} />
+                <MarkdownRenderer content={text} languageCode={languageCode} onSend={onSend} />
                 {mapData && (
                   <div className="mt-2 w-full h-48 sm:h-64 rounded-xl overflow-hidden border border-line">
                     <iframe
@@ -395,25 +364,22 @@ export function MessageBubble({ message, languageCode = 'en', onSend }) {
                   </div>
                 )}
 
-
-
-
                 {/* Actions Inside Bubble (Listen & Copy) */}
                 {isFinal && (
-                  <div className="flex justify-end gap-1 mt-1 pt-2 border-t border-line/40 w-full">
+                  <div className="flex justify-end gap-1 mt-1 pt-1.5 border-t border-line/50 w-full">
                     <button 
                       onClick={handleSpeak} 
-                      className="hover:bg-emerald-50 text-ink-3 hover:text-emerald-600 transition-colors p-1.5 rounded-full" 
+                      className="hover:bg-[#EBF1FA] text-ink-3 hover:text-[#0C357A] transition-colors p-1.5 rounded-full" 
                       title="Listen to message"
                     >
-                      <Volume2 size={15} />
+                      <Volume2 size={14} />
                     </button>
                     <button 
                       onClick={handleCopy} 
-                      className="hover:bg-emerald-50 text-ink-3 hover:text-emerald-600 transition-colors p-1.5 rounded-full" 
+                      className="hover:bg-[#EBF1FA] text-ink-3 hover:text-[#0C357A] transition-colors p-1.5 rounded-full" 
                       title="Copy message"
                     >
-                      {copied ? <Check size={15} className="text-emerald-600" /> : <Copy size={15} />}
+                      {copied ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
                     </button>
                   </div>
                 )}
@@ -431,14 +397,13 @@ export function MessageBubble({ message, languageCode = 'en', onSend }) {
         
         {/* Poll Options (Outside Bubble) */}
         {pollOptions && pollOptions.length > 0 && (
-          <div className="mt-1 flex flex-wrap gap-2 w-full pt-1">
+          <div className="mt-1 flex flex-wrap gap-1.5 w-full pt-1">
             {pollOptions.map((opt, i) => {
               const colors = [
-                'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100 hover:border-blue-300',
-                'bg-purple-50 text-purple-700 border-purple-200 hover:bg-purple-100 hover:border-purple-300',
-                'bg-orange-50 text-orange-700 border-orange-200 hover:bg-orange-100 hover:border-orange-300',
-                'bg-pink-50 text-pink-700 border-pink-200 hover:bg-pink-100 hover:border-pink-300',
-                'bg-teal-50 text-teal-700 border-teal-200 hover:bg-teal-100 hover:border-teal-300',
+                'bg-[#EBF1FA] text-[#0C357A] border-[#C3D2EA] hover:bg-[#0C357A] hover:text-white hover:border-[#0C357A]',
+                'bg-amber-50 text-amber-900 border-amber-200 hover:bg-amber-500 hover:text-white hover:border-amber-500',
+                'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-600 hover:text-white hover:border-emerald-600',
+                'bg-sky-50 text-sky-800 border-sky-200 hover:bg-sky-600 hover:text-white hover:border-sky-600',
               ];
               const colorClass = colors[i % colors.length];
 
@@ -446,7 +411,7 @@ export function MessageBubble({ message, languageCode = 'en', onSend }) {
                 <button
                   key={i}
                   onClick={() => onSend && onSend(opt)}
-                  className={`px-4 py-2 border rounded-full text-[13.5px] font-medium transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5 cursor-pointer flex items-center justify-center ${colorClass}`}
+                  className={`px-3.5 py-1.5 border rounded-full ${compact ? 'text-xs' : 'text-[13px]'} font-semibold transition-all shadow-xs hover:shadow-md hover:-translate-y-0.5 cursor-pointer flex items-center justify-center ${colorClass}`}
                 >
                   {opt}
                 </button>
@@ -458,9 +423,9 @@ export function MessageBubble({ message, languageCode = 'en', onSend }) {
       </div>
 
       {/* User Avatar */}
-      {isUser && (
-        <div className="w-8 h-8 rounded-full bg-forest flex items-center justify-center shrink-0 mt-5 shadow-sm">
-          <User size={18} className="text-white" />
+      {isUser && !compact && (
+        <div className="w-8 h-8 rounded-lg bg-[#334155] flex items-center justify-center shrink-0 mt-5">
+          <User size={16} className="text-white" />
         </div>
       )}
     </div>

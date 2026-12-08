@@ -107,7 +107,7 @@ export function ConnectionBadge({ languageCode = 'en' }) {
 
   return (
     <div
-      className="fixed bottom-4 right-4 z-40 flex items-center gap-2 px-3 py-2 rounded-pill bg-white border border-line shadow-lg animate-slide-up"
+      className="fixed bottom-4 left-4 z-40 flex items-center gap-2 px-3 py-2 rounded-pill bg-white border border-line shadow-lg animate-slide-up"
       role="status"
       aria-live="polite"
     >

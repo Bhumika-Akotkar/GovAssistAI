@@ -3,36 +3,38 @@
 @tailwind utilities;
 
 :root {
-  --paper: #faf7f1;
-  --paper-2: #f3eee4;
-  --paper-3: #eae3d3;
-  --ink: #16130f;
-  --ink-2: #3d3830;
-  --ink-3: #6e665a;
-  --ink-4: #a39b8b;
+  --paper: #f8fafc;
+  --paper-2: #f1f5f9;
+  --paper-3: #e2e8f0;
+  --ink: #0f172a;
+  --ink-2: #334155;
+  --ink-3: #64748b;
+  --ink-4: #94a3b8;
   --white: #ffffff;
 
-  --forest: #1b3a2c;
-  --forest-2: #24523e;
-  --forest-3: #2e6b52;
-  --forest-4: #4a8a6e;
-  --terra: #c65d3b;
-  --terra-2: #a8472a;
-  --terra-3: #e07a58;
-  --mustard: #d9a441;
-  --mustard-2: #b8872e;
-  --clay: #8b6b4a;
-  --sky: #5b8fb9;
-  --plum: #7a4e7a;
+  --forest: #123163;
+  --forest-2: #1b458b;
+  --forest-3: #2563eb;
+  --forest-4: #60a5fa;
+  --navy-950: #0a1b38;
+  --navy-900: #0d2349;
+  --terra: #c2410c;
+  --terra-2: #9a3412;
+  --terra-3: #ea580c;
+  --mustard: #d97706;
+  --mustard-2: #b45309;
+  --clay: #64748b;
+  --sky: #0284c7;
+  --plum: #4f46e5;
 
-  --success: #2e6b52;
-  --warning: #d9a441;
-  --danger: #c65d3b;
-  --info: #5b8fb9;
+  --success: #0d9488;
+  --warning: #d97706;
+  --danger: #dc2626;
+  --info: #2563eb;
 
-  --border: #e6dfd0;
-  --border-2: #d5ccba;
-  --border-3: #b8ae99;
+  --border: #e2e8f0;
+  --border-2: #cbd5e1;
+  --border-3: #94a3b8;
 
   --radius-xs: 6px;
   --radius-sm: 10px;
@@ -43,7 +45,7 @@
   --radius-pill: 999px;
 
   --font-body: "Inter", system-ui, -apple-system, sans-serif;
-  --font-display: "Instrument Serif", Georgia, serif;
+  --font-display: "DM Sans", "Inter", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", monospace;
 
   --nav-h: 68px;

@@ -3,12 +3,14 @@ import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 
 import { SessionProvider } from "./hooks/SessionProvider";
 import { useSession } from "./hooks/useSession";
+import { ChatWidgetProvider } from "./hooks/ChatWidgetContext";
 import { LanguageProvider } from "./i18n/LanguageProvider";
 import { useFontScale } from "./hooks/useFontScale";
 import { Navbar } from "./components/layout/Navbar";
 import { Footer } from "./components/layout/Footer";
 import { ConnectionBadge } from "./components/layout/ConnectionBadge";
 import { BottomNav } from "./components/layout/BottomNav";
+import { FloatingChatWidget } from "./components/chat/FloatingChatWidget";
 
 import HomePage from "./pages/HomePage";
 import AdminLoginPage from "./pages/AdminLoginPage";
@@ -121,6 +123,7 @@ function Layout({ children, hideFooter = false, hideTopBar = false }) {
       </main>
       {!hideFooter && <Footer />}
       <BottomNav />
+      <FloatingChatWidget />
       <ConnectionBadge />
     </div>
   );
@@ -130,9 +133,10 @@ export default function App() {
   return (
     <LanguageProvider>
       <SessionProvider>
-        <ScrollToTop />
-        <AccessibilityControls />
-        <Routes>
+        <ChatWidgetProvider>
+          <ScrollToTop />
+          <AccessibilityControls />
+          <Routes>
           <Route
             path="/"
             element={
@@ -232,6 +236,7 @@ export default function App() {
 
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </ChatWidgetProvider>
       </SessionProvider>
     </LanguageProvider>
   );

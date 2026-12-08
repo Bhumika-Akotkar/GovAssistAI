@@ -34,9 +34,9 @@ export function StepGuideCard({ schemeId, schemeName, siteUrl, steps = [] }) {
   const stepNum = currentStep.step || activeStep + 1;
 
   return (
-    <div className="mt-2 w-full rounded-2xl border border-indigo-100 bg-white shadow-md overflow-hidden transition-all">
+    <div className="mt-2 w-full rounded-xl border border-line bg-white shadow-xs overflow-hidden transition-all">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-indigo-600 to-indigo-800 text-white shadow-sm">
+      <div className="flex items-center justify-between px-4 py-3 bg-[#123163] text-white">
         <div>
           <div className="flex items-center gap-2">
             <span className="text-xs font-semibold uppercase tracking-wider bg-white/20 text-white px-2 py-0.5 rounded-full">
@@ -61,7 +61,7 @@ export function StepGuideCard({ schemeId, schemeName, siteUrl, steps = [] }) {
       </div>
 
       {/* Step Navigation Tabs/Pills */}
-      <div className="flex items-center gap-1.5 px-4 py-2.5 bg-indigo-50/60 border-b border-indigo-100 overflow-x-auto scrollbar-none">
+      <div className="flex items-center gap-1.5 px-4 py-2.5 bg-[#EBF1FA] border-b border-line overflow-x-auto scrollbar-none">
         {steps.map((s, idx) => {
           const isActive = idx === activeStep;
           return (
@@ -70,12 +70,12 @@ export function StepGuideCard({ schemeId, schemeName, siteUrl, steps = [] }) {
               onClick={() => setActiveStep(idx)}
               className={`shrink-0 flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition-all ${
                 isActive
-                  ? 'bg-indigo-600 text-white shadow-sm font-semibold'
-                  : 'bg-white text-indigo-700 hover:bg-indigo-100/80 border border-indigo-100'
+                  ? 'bg-[#0C357A] text-white shadow-sm font-semibold'
+                  : 'bg-white text-[#0C357A] hover:bg-[#DCE6F7] border border-line'
               }`}
             >
               <span className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] ${
-                isActive ? 'bg-white/20 text-white' : 'bg-indigo-100 text-indigo-700'
+                isActive ? 'bg-white/20 text-white' : 'bg-[#EBF1FA] text-[#0C357A]'
               }`}>
                 {idx + 1}
               </span>
@@ -89,7 +89,7 @@ export function StepGuideCard({ schemeId, schemeName, siteUrl, steps = [] }) {
       <div className="p-4 sm:p-5 space-y-4">
         {/* Step Title Header */}
         <div className="flex items-start gap-3">
-          <div className="shrink-0 w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow-sm">
+          <div className="shrink-0 w-8 h-8 rounded-xl bg-[#0C357A] text-amber-300 flex items-center justify-center font-bold text-sm shadow-sm">
             {stepNum}
           </div>
           <div>
@@ -146,7 +146,7 @@ export function StepGuideCard({ schemeId, schemeName, siteUrl, steps = [] }) {
               href={currentStep.actionUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl transition-all shadow-sm hover:shadow"
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0C357A] hover:bg-[#164BAE] text-white text-xs font-semibold rounded-xl transition-all shadow-sm hover:shadow"
             >
               {currentStep.actionLabel || 'Proceed to Step Portal'} <ExternalLink size={12} />
             </a>
@@ -155,21 +155,21 @@ export function StepGuideCard({ schemeId, schemeName, siteUrl, steps = [] }) {
       </div>
 
       {/* Footer Navigation Bar (Next & Back Buttons) */}
-      <div className="px-4 py-3 bg-slate-50 border-t border-gray-100 flex items-center justify-between">
+      <div className="px-4 py-3 bg-[#F5F8FD] border-t border-line flex items-center justify-between">
         <button
           onClick={() => setActiveStep(prev => Math.max(0, prev - 1))}
           disabled={isFirst}
           className={`flex items-center gap-1 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
             isFirst
               ? 'bg-gray-100 text-gray-400 cursor-not-allowed border border-gray-200'
-              : 'bg-white text-gray-700 hover:bg-indigo-50 hover:text-indigo-700 border border-gray-300 shadow-sm cursor-pointer'
+              : 'bg-white text-ink-2 hover:bg-[#EBF1FA] hover:text-[#0C357A] border border-line shadow-sm cursor-pointer'
           }`}
         >
           <ChevronLeft size={15} /> Back
         </button>
 
-        <span className="text-xs font-medium text-gray-500">
-          Step <strong className="text-indigo-700 font-bold">{activeStep + 1}</strong> of {totalSteps}
+        <span className="text-xs font-medium text-ink-3">
+          Step <strong className="text-[#0C357A] font-bold">{activeStep + 1}</strong> of {totalSteps}
         </span>
 
         <button
@@ -178,7 +178,7 @@ export function StepGuideCard({ schemeId, schemeName, siteUrl, steps = [] }) {
           className={`flex items-center gap-1 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
             isLast
               ? 'bg-emerald-600 text-white shadow-sm cursor-default'
-              : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm cursor-pointer'
+              : 'bg-[#0C357A] hover:bg-[#164BAE] text-white shadow-sm cursor-pointer'
           }`}
         >
           {isLast ? (

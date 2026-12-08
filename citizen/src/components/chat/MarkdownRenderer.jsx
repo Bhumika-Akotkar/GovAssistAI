@@ -2,8 +2,9 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { SchemeCard } from './SchemeCard';
 import { StepWalkthrough } from './StepWalkthrough';
+import { FeeBreakdownCard, ProgramShowcaseGrid, ScholarshipEligibilityGrid } from './GenerativeCards';
 
-export function MarkdownRenderer({ content, languageCode = 'en' }) {
+export function MarkdownRenderer({ content, languageCode = 'en', onSend }) {
   const components = {
     // Custom renderer for code blocks to handle artifacts
     code({ node, inline, className, children, ...props }) {
@@ -31,13 +32,42 @@ export function MarkdownRenderer({ content, languageCode = 'en' }) {
             return <div className="text-red-500 text-xs p-2 bg-red-50 rounded">Failed to render Walkthrough</div>;
           }
         }
+
+        if (codeContent.startsWith('artifact-fee-card') || language === 'fee-card') {
+          try {
+            const jsonStr = codeContent.replace(/^artifact-fee-card\n?/, '');
+            return <FeeBreakdownCard feeData={JSON.parse(jsonStr)} onSend={onSend} />;
+          } catch {
+            return null;
+          }
+        }
+
+        if (codeContent.startsWith('artifact-program-card') || language === 'program-card') {
+          try {
+            const jsonStr = codeContent.replace(/^artifact-program-card\n?/, '');
+            const parsed = JSON.parse(jsonStr);
+            return <ProgramShowcaseGrid programs={Array.isArray(parsed) ? parsed : [parsed]} onSend={onSend} />;
+          } catch {
+            return null;
+          }
+        }
+
+        if (codeContent.startsWith('artifact-scholarship-card') || language === 'scholarship-card') {
+          try {
+            const jsonStr = codeContent.replace(/^artifact-scholarship-card\n?/, '');
+            const parsed = JSON.parse(jsonStr);
+            return <ScholarshipEligibilityGrid scholarships={Array.isArray(parsed) ? parsed : [parsed]} onSend={onSend} />;
+          } catch {
+            return null;
+          }
+        }
       }
 
       // Regular code blocks
       if (!inline) {
         return (
           <code
-            className={`block bg-sand px-3 py-2 rounded text-sm font-mono overflow-x-auto ${className || ''}`}
+            className={`block bg-paper-2 border border-line px-3 py-2 rounded-lg text-xs font-mono overflow-x-auto ${className || ''}`}
             {...props}
           >
             {children}
@@ -48,7 +78,7 @@ export function MarkdownRenderer({ content, languageCode = 'en' }) {
       // Inline code
       return (
         <code
-          className={`bg-sand px-1.5 py-0.5 rounded text-sm font-mono ${className || ''}`}
+          className={`bg-paper-2 px-1.5 py-0.5 rounded text-xs font-mono text-[#0C357A] ${className || ''}`}
           {...props}
         >
           {children}
@@ -98,7 +128,7 @@ export function MarkdownRenderer({ content, languageCode = 'en' }) {
     // Custom renderer for blockquotes
     blockquote({ children }) {
       return (
-        <blockquote className="border-l-4 border-forest pl-4 py-2 my-3 bg-sand/50 rounded-r">
+        <blockquote className="border-l-4 border-[#0C357A] pl-4 py-2 my-3 bg-paper-2 rounded-r">
           {children}
         </blockquote>
       );

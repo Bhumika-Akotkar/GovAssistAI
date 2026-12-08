@@ -62,23 +62,23 @@ export default function CallContactPage({ onClose, returnFocusRef }) {
         </button>
 
         <div className="mx-auto flex max-w-md flex-col items-center text-center">
-          <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-full bg-[#1B3A2C]/10 text-[#1B3A2C]">
+          <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-full bg-[#0C357A]/10 text-[#0C357A]">
             <PhoneCall className="h-7 w-7" aria-hidden="true" />
           </div>
-          <h1 id="call-dialog-title" className="font-display text-2xl text-ink sm:text-3xl">
+          <h1 id="call-dialog-title" className="font-display text-2xl font-bold text-ink sm:text-3xl">
             Call {college.shortName || "College"} Toll-Free AI
           </h1>
           <p className="mt-1.5 text-sm text-ink-2">
             Speak directly with our AI calling agent for Admissions, Fee breakdowns, Scholarships, and Campus Visit bookings.
           </p>
 
-          <div className="mt-8 w-full rounded-xl border border-line bg-white p-6 shadow-sm">
+          <div className="mt-8 w-full rounded-xl border border-[#C3D2EA] bg-[#F5F8FD] p-6 shadow-sm">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-3">
               24x7 Toll-Free AI Helpline
             </p>
             <a
               href={`tel:${helplineNumber}`}
-              className="mt-2 inline-flex items-center gap-2 text-2xl font-bold text-[#1B3A2C] hover:underline sm:text-3xl"
+              className="mt-2 inline-flex items-center gap-2 text-2xl font-bold text-[#0C357A] hover:underline sm:text-3xl"
             >
               <Phone className="h-6 w-6" aria-hidden="true" />
               {helplineNumber}
@@ -87,7 +87,7 @@ export default function CallContactPage({ onClose, returnFocusRef }) {
 
           <a
             href={`tel:${helplineNumber}`}
-            className="mt-6 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#1B3A2C] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-all hover:bg-[#24523E]"
+            className="mt-6 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#123163] px-5 py-2.5 text-sm font-semibold text-white transition-all hover:bg-[#1B458B]"
           >
             <PhoneCall className="h-4 w-4" aria-hidden="true" />
             Call Now

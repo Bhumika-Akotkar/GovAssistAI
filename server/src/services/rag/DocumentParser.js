@@ -1,7 +1,12 @@
 const axios = require('axios');
-const cheerio = require('cheerio');
-const mammoth = require('mammoth');
-const pdfParseModule = require('pdf-parse');
+
+function loadOptional(name) {
+  try {
+    return require(name);
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Extract plain readable text from uploaded files (PDF, DOCX, TXT/MD, CSV, JSON) or URLs.
@@ -11,6 +16,8 @@ async function extractTextFromBuffer(buffer, { fileName = '', mimeType = '' } = 
   const mime = String(mimeType || '').toLowerCase();
 
   if (lower.endsWith('.pdf') || mime.includes('pdf')) {
+    const pdfParseModule = loadOptional('pdf-parse');
+    if (!pdfParseModule) throw new Error('PDF parser (pdf-parse) is not installed');
     if (typeof pdfParseModule === 'function') {
       const parsed = await pdfParseModule(buffer);
       return cleanText(parsed?.text || '');
@@ -30,6 +37,8 @@ async function extractTextFromBuffer(buffer, { fileName = '', mimeType = '' } = 
   }
 
   if (lower.endsWith('.docx') || mime.includes('wordprocessingml')) {
+    const mammoth = loadOptional('mammoth');
+    if (!mammoth) throw new Error('DOCX parser (mammoth) is not installed');
     const result = await mammoth.extractRawText({ buffer });
     return cleanText(result?.value || '');
   }
@@ -58,13 +67,24 @@ async function extractTextFromUrl(url) {
     headers: { 'User-Agent': 'CollegeAIAssistant-KnowledgeBot/1.0' },
   });
   const html = typeof response.data === 'string' ? response.data : JSON.stringify(response.data);
-  const $ = cheerio.load(html);
-  $('script, style, nav, footer, noscript, iframe, svg').remove();
-  const title = $('title').text().trim();
-  const bodyText = $('main, article, body').first().text() || $.text();
+  const cheerio = loadOptional('cheerio');
+  if (cheerio) {
+    const $ = cheerio.load(html);
+    $('script, style, nav, footer, noscript, iframe, svg').remove();
+    const title = $('title').text().trim();
+    const bodyText = $('main, article, body').first().text() || $.text();
+    return {
+      title: title || url,
+      text: cleanText(bodyText),
+    };
+  }
+  const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+  const stripped = html
+    .replace(/<(script|style|nav|footer|noscript|iframe|svg)[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ');
   return {
-    title: title || url,
-    text: cleanText(bodyText),
+    title: titleMatch ? titleMatch[1].trim() : url,
+    text: cleanText(stripped),
   };
 }
 

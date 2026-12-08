@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { useSession } from '../hooks/useSession';
 import { useLanguage } from '../i18n/LanguageProvider';
@@ -21,7 +21,7 @@ const COPY = {
     lastSync: 'Last successful sync',
     never: 'Never',
     justNow: 'Just now',
-    installTitle: 'Add Sahayak Seva to your home screen',
+    installTitle: 'Add College AI Portal to your home screen',
     installBody: 'Install it for faster access and use it even without a network connection.',
     install: 'Install app',
     installed: 'Installed',
@@ -264,9 +264,12 @@ export default function SyncStatusPage() {
       <SyncBanner isOnline={isOnline} syncStatus={outbox} languageCode={language.code} />
 
       <div className="max-w-3xl mx-auto px-4 py-10 space-y-6">
-        <header>
-          <h1 className="font-display text-3xl text-ink mb-2">{copy.title}</h1>
-          <p className="text-ink-2 text-sm">{copy.subtitle}</p>
+        <header className="rounded-2xl bg-[#0D2349] p-6 text-white">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+            Offline &amp; Sync Queue
+          </span>
+          <h1 className="mt-1 font-display text-3xl font-bold text-white mb-2">{copy.title}</h1>
+          <p className="text-slate-300 text-sm">{copy.subtitle}</p>
         </header>
 
         <Card className="p-5">

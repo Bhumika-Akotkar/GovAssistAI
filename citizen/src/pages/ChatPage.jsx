@@ -602,12 +602,12 @@ function ImprovedComposer({ onSend, placeholder, isOnline, disabled }) {
   const canSend = value.trim().length > 0 && !disabled;
 
   return (
-    <div className="border-t border-line bg-paper/95 backdrop-blur supports-[backdrop-filter]:bg-paper/80">
+    <div className="border-t border-line bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
       <div className="mx-auto w-full max-w-3xl px-4 py-3 sm:px-6">
         <div
-          className="flex items-end gap-2 rounded-2xl border border-line bg-paper-2 p-1.5 pl-3
-                     shadow-[0_1px_2px_rgba(0,0,0,0.04),0_4px_12px_-4px_rgba(0,0,0,0.06)]
-                     transition focus-within:border-forest/40 focus-within:ring-2 focus-within:ring-forest/15"
+          className="flex items-end gap-2 rounded-2xl border border-line bg-[#F5F8FD] p-1.5 pl-3.5
+                     shadow-[0_1px_2px_rgba(11,23,54,0.04),0_4px_12px_-4px_rgba(12,53,122,0.08)]
+                     transition focus-within:border-[#0C357A]/60 focus-within:bg-white focus-within:ring-2 focus-within:ring-[#0C357A]/15"
         >
           <textarea
             ref={textareaRef}
@@ -626,10 +626,10 @@ function ImprovedComposer({ onSend, placeholder, isOnline, disabled }) {
             onClick={submit}
             disabled={!canSend}
             aria-label="Send message"
-            className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl transition
+            className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg transition
                         ${
                           canSend
-                            ? 'bg-forest text-paper hover:bg-forest/90 active:scale-95 shadow-sm'
+                            ? 'bg-[#123163] text-white hover:bg-[#1B458B] active:scale-95 shadow-xs'
                             : 'bg-paper-3 text-ink-3 cursor-not-allowed'
                         }`}
           >
@@ -666,32 +666,37 @@ function ImprovedComposer({ onSend, placeholder, isOnline, disabled }) {
 /* ────────────────────────────────────────────────────────────────────────── */
 function ImprovedEmptyState({ copy, onSelectSuggestion }) {
   const suggestions = [
-    { icon: '🎓', label: 'Start Admissions Guide', prompt: 'Start the guided admission flow for 2026-27' },
-    { icon: '💰', label: 'Calculate B.Tech / MBA Fees', prompt: 'Calculate my fees including hostel and mess' },
-    { icon: '🏆', label: 'Check Scholarship Eligibility', prompt: 'Check which college and government scholarships I am eligible for' },
-    { icon: '📅', label: 'Book Campus Visit / Counseling', prompt: 'I want to book a campus visit and counseling session' },
+    { label: 'Start Admissions Guide', prompt: 'Start the guided admission flow for 2026-27' },
+    { label: 'Calculate B.Tech / MBA Fees', prompt: 'Calculate my fees including hostel and mess' },
+    { label: 'Check Scholarship Eligibility', prompt: 'Check which college and government scholarships I am eligible for' },
+    { label: 'Book Campus Visit / Counseling', prompt: 'I want to book a campus visit and counseling session' },
   ];
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col items-center px-4 text-center">
-      <div className="mb-5 grid h-14 w-14 place-items-center rounded-2xl bg-forest/10 text-2xl" aria-hidden="true">
-        🎓
+      <div className="mb-4 grid h-12 w-12 place-items-center rounded-xl bg-[#123163] text-amber-300 shadow-xs" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+          <path d="M6 12v5c3 3 9 3 12 0v-5" />
+        </svg>
       </div>
-      <h2 className="font-display text-2xl text-ink sm:text-3xl">{copy.emptyTitle}</h2>
-      <p className="mt-3 max-w-md text-sm leading-relaxed text-ink-2">{copy.emptyBody}</p>
+      <span className="mb-2 rounded-md border border-line bg-[#EEF4FF] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#123163]">
+        Admissions &amp; Fee Helpdesk
+      </span>
+      <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl">{copy.emptyTitle}</h2>
+      <p className="mt-2.5 max-w-md text-sm leading-relaxed text-ink-2">{copy.emptyBody}</p>
 
-      <div className="mt-8 grid w-full grid-cols-1 gap-2 sm:grid-cols-2">
+      <div className="mt-7 grid w-full grid-cols-1 gap-2.5 sm:grid-cols-2">
         {suggestions.map((s) => (
           <button
             key={s.label}
             type="button"
             onClick={() => onSelectSuggestion?.(s.prompt)}
-            className="group flex items-center gap-3 rounded-xl border border-line bg-paper-2 px-4 py-3 text-left
-                       transition hover:border-forest/40 hover:bg-forest/5 active:scale-[0.98]"
+            className="group flex items-center justify-between gap-3 rounded-xl border border-line bg-white px-4 py-3.5 text-left
+                       transition hover:border-[#123163] hover:bg-paper active:scale-[0.99]"
           >
-            <span className="text-lg" aria-hidden="true">{s.icon}</span>
-            <span className="text-xs font-medium text-ink-2 group-hover:text-ink">{s.label}</span>
-            <svg className="ml-auto text-ink-3 transition group-hover:translate-x-0.5 group-hover:text-forest" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <span className="text-xs font-semibold text-ink-2 group-hover:text-[#123163]">{s.label}</span>
+            <svg className="shrink-0 text-ink-3 transition group-hover:translate-x-0.5 group-hover:text-[#123163]" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               <path d="m9 18 6-6-6-6" />
             </svg>
           </button>
@@ -1177,18 +1182,27 @@ export default function ChatPage() {
       {/* ── Main column ─────────────────────────────────────────────────── */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Mobile top bar with sidebar trigger */}
-        <div className="flex items-center gap-3 border-b border-line px-4 py-3 lg:hidden">
+        <div className="flex items-center justify-between gap-3 border-b border-line bg-white px-4 py-3 lg:hidden">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(true)}
+              className="grid h-9 w-9 place-items-center rounded-lg border border-line text-ink-2 hover:bg-paper-2"
+              aria-label="Open chat history"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <path d="M3 12h18M3 6h18M3 18h18" />
+              </svg>
+            </button>
+            <span className="font-display text-sm font-bold text-ink">Aria · College AI Assistant</span>
+          </div>
           <button
             type="button"
-            onClick={() => setSidebarOpen(true)}
-            className="grid h-9 w-9 place-items-center rounded-lg border border-line text-ink-2 hover:bg-paper-2"
-            aria-label="Open chat history"
+            onClick={handleNewChat}
+            className="rounded-lg bg-[#EEF4FF] px-3 py-1 text-xs font-semibold text-[#123163]"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <path d="M3 12h18M3 6h18M3 18h18" />
-            </svg>
+            + New
           </button>
-          <span className="font-display text-sm font-semibold text-ink">College AI Assistant</span>
         </div>
 
         {/* <SyncBanner ... /> */}

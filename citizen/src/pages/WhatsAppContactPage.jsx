@@ -353,7 +353,7 @@ export default function WhatsAppContactPage({ onClose, returnFocusRef }) {
               <div className="mt-3 rounded-xl border border-line bg-white p-2 shadow-sm">
                 <img
                   src={`https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=${encodeURIComponent(`https://wa.me/${primary.digits}`)}`}
-                  alt={`QR code to get government scheme assistance on WhatsApp with ${primary.phoneNumber}`}
+                  alt={`QR code to chat with College AI Assistant on WhatsApp (${primary.phoneNumber})`}
                   width="200"
                   height="200"
                   className="h-48 w-48 rounded-lg sm:h-52 sm:w-52"

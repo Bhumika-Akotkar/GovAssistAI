@@ -137,20 +137,20 @@ export default function ChatSidebar({
       />
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-[280px] sm:w-[300px] flex-col border-r border-line bg-paper-2
+        className={`fixed inset-y-0 left-0 z-40 flex w-[280px] sm:w-[300px] flex-col border-r border-line bg-white
                     transition-transform duration-300 ease-out
                     lg:relative lg:z-0 lg:translate-x-0
                     ${open ? 'translate-x-0' : '-translate-x-full'}`}
       >
         {/* Sidebar header */}
         <div className="flex items-center justify-between px-4 pt-5 pb-3">
-          <div className="flex items-center gap-2">
-            <div className="grid h-9 w-9 place-items-center rounded-xl bg-forest text-paper text-sm font-bold shadow-sm">
-              स
+          <div className="flex items-center gap-2.5">
+            <div className="grid h-9 w-9 place-items-center rounded-lg bg-[#123163] text-amber-300 text-xs font-bold">
+              H
             </div>
             <div className="flex flex-col">
-              <span className="font-display text-sm font-semibold text-ink leading-tight">Sahayak</span>
-              <span className="text-[10px] text-ink-3 leading-tight">Citizen Assistant</span>
+              <span className="font-display text-sm font-bold text-ink leading-tight">HITM Helpdesk</span>
+              <span className="text-[10px] text-ink-3 leading-tight">Admissions &amp; Campus</span>
             </div>
           </div>
           <button
@@ -176,9 +176,9 @@ export default function ChatSidebar({
                 onNavigate?.('/chat');
               }
             }}
-            className="flex w-full items-center gap-2 rounded-xl border border-line bg-paper px-3 py-2.5
-                       text-sm font-medium text-ink transition
-                       hover:border-forest/40 hover:bg-forest/5 active:scale-[0.98] shadow-sm"
+            className="flex w-full items-center gap-2 rounded-xl border border-[#C3D2EA] bg-[#EBF1FA] px-3 py-2.5
+                       text-sm font-semibold text-[#0C357A] transition
+                       hover:bg-[#0C357A] hover:text-white active:scale-[0.98] shadow-xs"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               <path d="M12 5v14M5 12h14" />
