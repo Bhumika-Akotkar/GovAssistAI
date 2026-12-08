@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Save, CheckCircle2 } from "lucide-react";
+import { Save, CheckCircle2, Upload, Trash2 } from "lucide-react";
 import { AdminLayout } from "../components/admin/AdminLayout";
 import { adminFetch, getAdminToken } from "../lib/adminApi";
+import { notifyCollegeConfigUpdated } from "../lib/collegeApi";
+import { Logo } from "../components/ui/Logo";
 
 export default function AdminCollegePage() {
   const navigate = useNavigate();
@@ -10,6 +12,7 @@ export default function AdminCollegePage() {
     collegeName: "",
     shortName: "",
     tagline: "",
+    logoUrl: "",
     tollFreeNumber: "",
     whatsappNumber: "",
     supportEmail: "",
@@ -36,6 +39,7 @@ export default function AdminCollegePage() {
           collegeName: cfg.collegeName || "",
           shortName: cfg.shortName || "",
           tagline: cfg.tagline || "",
+          logoUrl: cfg.logoUrl || "",
           tollFreeNumber: cfg.tollFreeNumber || "",
           whatsappNumber: cfg.whatsappNumber || "",
           supportEmail: cfg.supportEmail || "",
@@ -59,6 +63,7 @@ export default function AdminCollegePage() {
         collegeName: form.collegeName,
         shortName: form.shortName,
         tagline: form.tagline,
+        logoUrl: form.logoUrl?.trim() || null,
         tollFreeNumber: form.tollFreeNumber,
         whatsappNumber: form.whatsappNumber,
         supportEmail: form.supportEmail,
@@ -74,6 +79,8 @@ export default function AdminCollegePage() {
         body: JSON.stringify(payload),
       });
       if (!res.ok) throw new Error("Save failed");
+      const saved = await res.json().catch(() => payload);
+      notifyCollegeConfigUpdated(saved);
       setStatus("saved");
     } catch (err) {
       setStatus(err.message || "error");
@@ -121,6 +128,64 @@ export default function AdminCollegePage() {
                   onChange={(e) => setForm({ ...form, tagline: e.target.value })}
                   className="mt-1 w-full rounded-md border border-line bg-paper/50 px-3 py-2 text-sm"
                 />
+              </div>
+
+              {/* College Logo URL or File Upload */}
+              <div className="sm:col-span-2 rounded-md border border-line bg-paper/60 p-4">
+                <label className="block text-xs font-semibold text-ink-2">
+                  College Logo (Image Address / URL or Upload)
+                </label>
+                <p className="mt-0.5 text-[11px] text-ink-3">
+                  Displayed across the navbar, chat assistant, voice helpdesk, footer, and admin console.
+                </p>
+                <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
+                  <Logo size={52} src={form.logoUrl || ""} alt="College Logo Preview" />
+                  <div className="flex-1 space-y-2">
+                    <input
+                      type="text"
+                      placeholder="https://example.edu/logo.png or /assets/logo.png"
+                      value={form.logoUrl}
+                      onChange={(e) => setForm({ ...form, logoUrl: e.target.value })}
+                      className="w-full rounded-md border border-line bg-white px-3 py-2 text-sm"
+                    />
+                    <div className="flex flex-wrap items-center gap-2">
+                      <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink-2 transition hover:border-[#0D9488] hover:text-[#0D9488]">
+                        <Upload size={13} />
+                        <span>Upload Image</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            if (file.size > 1.5 * 1024 * 1024) {
+                              setStatus("Logo image must be under 1.5 MB.");
+                              return;
+                            }
+                            const reader = new FileReader();
+                            reader.onload = () => {
+                              if (typeof reader.result === "string") {
+                                setForm((prev) => ({ ...prev, logoUrl: reader.result }));
+                              }
+                            };
+                            reader.readAsDataURL(file);
+                          }}
+                        />
+                      </label>
+                      {form.logoUrl && (
+                        <button
+                          type="button"
+                          onClick={() => setForm((prev) => ({ ...prev, logoUrl: "" }))}
+                          className="inline-flex items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                        >
+                          <Trash2 size={12} />
+                          <span>Reset</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
               </div>
               <div>
                 <label className="block text-xs font-semibold text-ink-2">Toll-Free AI Calling Number (E.164)</label>

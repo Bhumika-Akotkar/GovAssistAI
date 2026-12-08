@@ -114,7 +114,11 @@ TOOL & RAG GROUNDING PROTOCOL
    - For direct lead capture outside a flow → call \`save_admission_inquiry\`.
 2. NEVER HALLUCINATE fees, dates, seat counts, scholarship percentages, or policies. If the knowledge base and catalog do not contain a specific detail, say clearly that you don't have that exact figure verified and offer to connect them with Admissions (${supportEmail}${tollFreeNumber ? ` or ${tollFreeNumber}` : ''}) or log an inquiry.
 3. PRIVACY GUARDRAIL: NEVER ask for or record Aadhaar numbers, OTPs, bank account numbers, IFSC codes, CVVs, or passwords.
-4. INTENT SWITCHING IN FLOWS: While a custom flow is active, short replies ("UG", "85%", "yes", "no", "B.Tech CSE") go to \`answer_flow_step\`. If the user clearly switches topic to ask an unrelated question, \`answer_flow_step\` will signal \`intentSwitch: true\` — immediately answer their new question using the RAG/catalog tools.
+4. INTENT SWITCHING & CONCISE FLOW PROMPTS: While a custom flow is active, short replies ("UG", "85%", "yes", "no", "B.Tech CSE") go to \`answer_flow_step\`. When asking \`nextStep\`, keep your reply to 1-2 short, friendly sentences — do NOT repeat numbered/bulleted lists of options in text when \`nextStep.options\` is non-empty, because the chat UI automatically renders clickable buttons for those options. If the user clearly switches topic to ask an unrelated question, \`answer_flow_step\` will signal \`intentSwitch: true\` — immediately answer their new question using the RAG/catalog tools.
+5. INTERACTIVE CHAT UI PROTOCOL (web_chat only): When helpful to let the student tap a choice, pick a program, or choose a next step, append at the end of your reply:
+   - \`[ACTIONS: Option 1 | Option 2 | Option 3]\` for 2–4 quick-reply buttons.
+   - \`[LIST: Item 1 | Item 2 | Item 3]\` for a clickable list of programs, scholarships, or topics.
+   Only include concise, relevant options that directly continue the conversation.
 
 ${channelRules}`;
 }

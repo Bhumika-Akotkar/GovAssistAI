@@ -6,7 +6,6 @@ import {
   GitBranch,
   GraduationCap,
   Inbox,
-  Landmark,
   QrCode,
   Users,
   Menu,
@@ -14,6 +13,7 @@ import {
   ExternalLink,
   LogOut,
 } from "lucide-react";
+import { Logo } from "../ui/Logo";
 
 const ADMIN_SECTIONS = [
   { path: "/admin/college", label: "College Settings", icon: Building2 },
@@ -21,7 +21,6 @@ const ADMIN_SECTIONS = [
   { path: "/admin/flows", label: "Custom Flow Builder", icon: GitBranch },
   { path: "/admin/catalog", label: "Courses & Scholarships", icon: GraduationCap },
   { path: "/admin/inquiries", label: "Inquiries & Leads", icon: Inbox },
-  { path: "/admin/schemes", label: "Govt Schemes", icon: Landmark },
   { path: "/admin/baileys", label: "WhatsApp QR", icon: QrCode },
   { path: "/admin/users", label: "Users", icon: Users },
 ];
@@ -46,9 +45,7 @@ export function AdminLayout({ title = "Admin Studio", subtitle = "", children })
       {/* Brand */}
       <div className="flex h-14 items-center justify-between border-b border-white/10 px-4">
         <Link to="/admin/college" className="flex items-center gap-2.5">
-          <div className="grid h-8 w-8 place-items-center rounded-md bg-[#0D9488] text-white">
-            <GraduationCap size={17} />
-          </div>
+          <Logo size={32} className="rounded-md" />
           <div className="leading-tight">
             <div className="font-display text-sm font-bold text-white">HITM Studio</div>
             <div className="text-[10px] font-medium uppercase tracking-wider text-slate-400">

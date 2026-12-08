@@ -249,8 +249,56 @@ async function safeJsonFetch(url, fallback) {
   }
 }
 
-export async function fetchCollegeConfig() {
-  return safeJsonFetch('/api/college/config', FALLBACK_COLLEGE_CONFIG);
+const CONFIG_CACHE_KEY = 'hitm_college_config_cache';
+let _cachedConfig = null;
+let _configPromise = null;
+
+export function getCachedCollegeConfig() {
+  if (_cachedConfig) return _cachedConfig;
+  try {
+    if (typeof localStorage !== 'undefined') {
+      const raw = localStorage.getItem(CONFIG_CACHE_KEY);
+      if (raw) {
+        _cachedConfig = { ...FALLBACK_COLLEGE_CONFIG, ...JSON.parse(raw) };
+        return _cachedConfig;
+      }
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return FALLBACK_COLLEGE_CONFIG;
+}
+
+export function notifyCollegeConfigUpdated(config) {
+  if (!config || typeof config !== 'object') return;
+  _cachedConfig = { ...FALLBACK_COLLEGE_CONFIG, ...config };
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(CONFIG_CACHE_KEY, JSON.stringify(_cachedConfig));
+    }
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('college-config-updated', { detail: _cachedConfig }));
+    }
+  } catch {
+    // ignore
+  }
+}
+
+export async function fetchCollegeConfig(forceRefresh = false) {
+  if (!forceRefresh && _configPromise) return _configPromise;
+  _configPromise = safeJsonFetch('/api/college/config', FALLBACK_COLLEGE_CONFIG).then((data) => {
+    const merged = { ...FALLBACK_COLLEGE_CONFIG, ...(data || {}) };
+    _cachedConfig = merged;
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(CONFIG_CACHE_KEY, JSON.stringify(merged));
+      }
+    } catch {
+      // ignore
+    }
+    return merged;
+  });
+  return _configPromise;
 }
 
 export async function fetchCollegePrograms() {

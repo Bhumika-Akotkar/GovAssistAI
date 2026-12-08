@@ -353,6 +353,7 @@ import { useLanguage } from "../i18n/LanguageProvider";
 import { fetchLanguages } from "../lib/api";
 
 import { VoiceStage } from "../components/voice/VoiceStage";
+import { Logo } from "../components/ui/Logo";
 import { Orb } from "orb-ui";
 import { VoiceWaves } from "../components/voice/VoiceWaves";
 import { TranscriptCard } from "../components/voice/TranscriptCard";
@@ -638,26 +639,8 @@ export default function VoicePage() {
     return (
       <div className="flex h-[calc(100vh-var(--nav-h))] flex-col items-center justify-center bg-paper px-4">
         <div className="w-full max-w-md rounded-md border border-line bg-white p-8 text-center shadow-sm">
-          <div className="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-md bg-[#0D9488] text-white shadow-sm">
-            <svg
-              width="26"
-              height="26"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <path
-                d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+          <div className="mx-auto mb-5 flex justify-center">
+            <Logo size={56} className="rounded-md" />
           </div>
 
           <span className="mb-2.5 inline-block rounded-sm bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#0F766E]">

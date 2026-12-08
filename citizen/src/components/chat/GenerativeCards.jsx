@@ -181,19 +181,19 @@ export function FeeBreakdownCard({ feeData, onSend, compact = false }) {
           </div>
         </div>
 
-        {onSend && !compact && (
+        {onSend && (
           <div className="flex flex-wrap gap-1.5 pt-2">
             <button
               type="button"
               onClick={() => onSend(`Check scholarships I can apply to reduce fees for ${program.name || "this program"}`)}
-              className="inline-flex items-center gap-1 rounded-full border border-[#C3D2EA] bg-[#EBF1FA] px-3 py-1 text-[11px] font-semibold text-[#0C357A] transition hover:bg-[#0C357A] hover:text-white"
+              className="inline-flex items-center gap-1 rounded-md border border-[#0D9488]/60 bg-teal-50/50 px-3 py-1 text-[11px] font-semibold text-[#0F766E] transition hover:bg-[#0D9488] hover:text-white"
             >
               <Award size={12} /> Check Scholarships
             </button>
             <button
               type="button"
               onClick={() => onSend("Explain semester installments and education loan options")}
-              className="inline-flex items-center gap-1 rounded-full border border-line bg-white px-3 py-1 text-[11px] font-medium text-ink-2 transition hover:border-[#0C357A] hover:text-[#0C357A]"
+              className="inline-flex items-center gap-1 rounded-md border border-line bg-white px-3 py-1 text-[11px] font-medium text-ink-2 transition hover:border-[#0D9488] hover:text-[#0F766E]"
             >
               Loan & Installments
             </button>
@@ -460,16 +460,27 @@ export function GuidedFlowStepCard({ flowResult, onSend, compact = false }) {
 
     return (
       <div className="w-full max-w-md overflow-hidden rounded-md border border-[#C3D2EA] bg-white shadow-sm">
-        <div className="border-b border-line bg-[#EBF1FA] px-3.5 py-2.5">
-          <div className="flex items-center justify-between text-[11px] font-bold text-[#0C357A]">
+        <div className="border-b border-line bg-teal-50/70 px-3.5 py-2.5">
+          <div className="flex items-center justify-between gap-2 text-[11px] font-bold text-[#0F766E]">
             <span className="truncate">{flowResult.flow?.name || "Guided Flow"}</span>
-            <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[10px]">
-              Step {stepNum} of {total}
-            </span>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <span className="rounded-sm bg-white px-2 py-0.5 text-[10px] border border-teal-200">
+                Step {stepNum} of {total}
+              </span>
+              {onSend && (
+                <button
+                  type="button"
+                  onClick={() => onSend("cancel")}
+                  className="rounded-sm border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-medium text-slate-500 hover:border-rose-300 hover:text-rose-600"
+                >
+                  Cancel
+                </button>
+              )}
+            </div>
           </div>
-          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white">
+          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-sm bg-white">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-[#0C357A] to-[#2364DC] transition-all duration-300"
+              className="h-full rounded-sm bg-[#0D9488] transition-all duration-300"
               style={{ width: `${pct}%` }}
             />
           </div>
@@ -481,7 +492,7 @@ export function GuidedFlowStepCard({ flowResult, onSend, compact = false }) {
               {collectedEntries.map(([k, v]) => (
                 <span
                   key={k}
-                  className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-800"
+                  className="inline-flex items-center gap-1 rounded-sm border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-800"
                 >
                   <Check size={10} />
                   {String(v)}
@@ -494,18 +505,32 @@ export function GuidedFlowStepCard({ flowResult, onSend, compact = false }) {
             {step.label}
           </div>
 
-          {Array.isArray(step.options) && step.options.length > 0 && onSend && (
+          {onSend && (
             <div className="mt-2.5 flex flex-wrap gap-1.5">
-              {step.options.map((opt) => (
+              {(Array.isArray(step.options) && step.options.length > 0
+                ? step.options
+                : step.type === "boolean"
+                  ? ["Yes", "No"]
+                  : []
+              ).map((opt) => (
                 <button
                   key={opt}
                   type="button"
                   onClick={() => onSend(opt)}
-                  className="rounded-full border border-[#9BB3DB] bg-[#F5F8FD] px-3 py-1.5 text-xs font-semibold text-[#0C357A] transition hover:bg-[#0C357A] hover:text-white"
+                  className="rounded-md border border-[#0D9488]/60 bg-white px-3 py-1.5 text-xs font-semibold text-[#0F766E] transition hover:bg-[#0D9488] hover:text-white"
                 >
                   {opt}
                 </button>
               ))}
+              {step.required === false && (
+                <button
+                  type="button"
+                  onClick={() => onSend("skip")}
+                  className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:border-slate-300 hover:bg-slate-100"
+                >
+                  Skip
+                </button>
+              )}
             </div>
           )}
         </div>

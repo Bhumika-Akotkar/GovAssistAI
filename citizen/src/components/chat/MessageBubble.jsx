@@ -12,7 +12,8 @@ import {
   GuidedFlowStepCard,
   RagKnowledgeCard,
 } from './GenerativeCards';
-import { User, GraduationCap, Volume2, Copy, Check } from 'lucide-react';
+import { User, Volume2, Copy, Check } from 'lucide-react';
+import { Logo } from '../ui/Logo';
 
 function ToolCallCard({ entry }) {
   return (
@@ -30,7 +31,7 @@ function ToolCallCard({ entry }) {
   );
 }
 
-export function MessageBubble({ message, languageCode = 'en', onSend, compact = false }) {
+export function MessageBubble({ message, languageCode = 'en', onSend, compact = false, flowStep = null }) {
   const { playAudioChunks } = useSession();
   const [copied, setCopied] = useState(false);
   const [stepData, setStepData] = useState(null);
@@ -171,15 +172,17 @@ export function MessageBubble({ message, languageCode = 'en', onSend, compact = 
       }
 
       if ((message.toolName === 'start_custom_flow' || message.toolName === 'answer_flow_step') && r.ok) {
-        const flowCard = <GuidedFlowStepCard flowResult={r} onSend={onSend} compact={compact} />;
-        if (r.status === 'collecting' || r.actionType === 'save_inquiry' || r.actionType === 'book_counseling') {
+        // Collecting steps are rendered cleanly inside the single WhatsApp-style assistant bubble (no progress bar or duplicate card)
+        if (r.status === 'collecting') {
+          return null;
+        }
+        if (r.actionType === 'save_inquiry' || r.actionType === 'book_counseling') {
           return (
             <div id={message.key ? `msg-${message.key}` : undefined} className={`flex justify-start w-full my-2 ${indentCls}`}>
               <GuidedFlowStepCard flowResult={r} onSend={onSend} compact={compact} />
             </div>
           );
         }
-        void flowCard;
       }
 
       if (message.toolName === 'search_college_knowledge' && Array.isArray(r.results) && r.results.length > 0) {
@@ -251,14 +254,28 @@ export function MessageBubble({ message, languageCode = 'en', onSend, compact = 
 
   let text = message.text || '';
   let pollOptions = null;
+  let actionButtons = null;
+  let interactiveList = null;
   let mapData = null;
   let docData = null;
   
   if (!isUser) {
     const pollMatch = text.match(/\[POLL:\s*(.+?)\]/);
     if (pollMatch) {
-      pollOptions = pollMatch[1].split('|').map(o => o.trim()).filter(Boolean);
+      pollOptions = pollMatch[1].split('|').map(o => o.trim().replace(/^["']|["']$/g, '')).filter(Boolean);
       text = text.replace(pollMatch[0], '').trim();
+    }
+
+    const actionsMatch = text.match(/\[ACTIONS:\s*(.+?)\]/);
+    if (actionsMatch) {
+      actionButtons = actionsMatch[1].split('|').map(o => o.trim().replace(/^["']|["']$/g, '')).filter(Boolean);
+      text = text.replace(actionsMatch[0], '').trim();
+    }
+
+    const listMatch = text.match(/\[LIST:\s*(.+?)\]/);
+    if (listMatch) {
+      interactiveList = listMatch[1].split('|').map(o => o.trim().replace(/^["']|["']$/g, '')).filter(Boolean);
+      text = text.replace(listMatch[0], '').trim();
     }
 
     const docMatch = text.match(/\[DOCUMENTS:\s*(.+?)\]/);
@@ -313,8 +330,8 @@ export function MessageBubble({ message, languageCode = 'en', onSend, compact = 
       
       {/* Agent Avatar */}
       {!isUser && !compact && (
-        <div className="w-8 h-8 rounded-md bg-[#123163] flex items-center justify-center shrink-0 mt-5">
-          <GraduationCap size={15} className="text-amber-300" />
+        <div className="shrink-0 mt-5">
+          <Logo size={32} className="rounded-md" />
         </div>
       )}
 
@@ -364,6 +381,84 @@ export function MessageBubble({ message, languageCode = 'en', onSend, compact = 
                   </div>
                 )}
 
+                {/* Interactive Selectable List Inside Bubble */}
+                {interactiveList && interactiveList.length > 0 && isFinal && (
+                  <div className="mt-1 overflow-hidden rounded-md border border-slate-200 bg-slate-50/70 divide-y divide-slate-200">
+                    {interactiveList.map((item, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => onSend && onSend(item)}
+                        className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs font-medium text-slate-700 transition hover:bg-teal-50/70 hover:text-[#0F766E]"
+                      >
+                        <span>{item}</span>
+                        <span className="shrink-0 text-[#0D9488]">→</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {/* Interactive Flow Options / Actions Inside Bubble (WhatsApp-style) */}
+                {(() => {
+                  const flowOpts = flowStep
+                    ? (Array.isArray(flowStep.options) && flowStep.options.length > 0
+                        ? flowStep.options
+                        : flowStep.type === 'boolean'
+                          ? ['Yes', 'No']
+                          : [])
+                    : [];
+                  const combinedBtns = flowOpts.length > 0 ? flowOpts : (actionButtons || []);
+                  const showSkip = Boolean(flowStep && flowStep.required === false);
+
+                  if (combinedBtns.length === 0 && !showSkip) return null;
+
+                  // If there are 4+ longer options (e.g. program names), render a crisp interactive list; otherwise render buttons
+                  const useList = combinedBtns.length >= 4 || combinedBtns.some((b) => b.length > 26);
+                  return (
+                    <div className="mt-1 space-y-1.5">
+                      {useList && combinedBtns.length > 0 ? (
+                        <div className="overflow-hidden rounded-md border border-slate-200 bg-slate-50/70 divide-y divide-slate-200">
+                          {combinedBtns.map((btn, idx) => (
+                            <button
+                              key={idx}
+                              type="button"
+                              onClick={() => onSend && onSend(btn)}
+                              className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs font-medium text-slate-700 transition hover:bg-teal-50/70 hover:text-[#0F766E]"
+                            >
+                              <span>{btn}</span>
+                              <span className="shrink-0 text-[#0D9488]">→</span>
+                            </button>
+                          ))}
+                        </div>
+                      ) : combinedBtns.length > 0 ? (
+                        <div className="flex flex-wrap gap-1.5">
+                          {combinedBtns.map((btn, idx) => (
+                            <button
+                              key={idx}
+                              type="button"
+                              onClick={() => onSend && onSend(btn)}
+                              className="rounded-md border border-[#0D9488]/60 bg-white px-3 py-1.5 text-xs font-semibold text-[#0F766E] transition hover:bg-[#0D9488] hover:text-white"
+                            >
+                              {btn}
+                            </button>
+                          ))}
+                        </div>
+                      ) : null}
+                      {showSkip && (
+                        <div>
+                          <button
+                            type="button"
+                            onClick={() => onSend && onSend('skip')}
+                            className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-500 transition hover:border-slate-300 hover:text-slate-700"
+                          >
+                            Skip
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
+
                 {/* Actions Inside Bubble (Listen & Copy) */}
                 {isFinal && (
                   <div className="flex justify-end gap-1 mt-1 pt-1.5 border-t border-line/50 w-full">
@@ -400,18 +495,18 @@ export function MessageBubble({ message, languageCode = 'en', onSend, compact = 
           <div className="mt-1 flex flex-wrap gap-1.5 w-full pt-1">
             {pollOptions.map((opt, i) => {
               const colors = [
-                'bg-[#EBF1FA] text-[#0C357A] border-[#C3D2EA] hover:bg-[#0C357A] hover:text-white hover:border-[#0C357A]',
-                'bg-amber-50 text-amber-900 border-amber-200 hover:bg-amber-500 hover:text-white hover:border-amber-500',
-                'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-600 hover:text-white hover:border-emerald-600',
-                'bg-sky-50 text-sky-800 border-sky-200 hover:bg-sky-600 hover:text-white hover:border-sky-600',
+                'bg-teal-50 text-[#0F766E] border-[#0D9488]/50 hover:bg-[#0D9488] hover:text-white hover:border-[#0D9488]',
+                'bg-slate-50 text-slate-800 border-slate-300 hover:bg-[#123163] hover:text-white hover:border-[#123163]',
+                'bg-amber-50 text-amber-900 border-amber-200 hover:bg-amber-600 hover:text-white hover:border-amber-600',
               ];
               const colorClass = colors[i % colors.length];
 
               return (
                 <button
                   key={i}
+                  type="button"
                   onClick={() => onSend && onSend(opt)}
-                  className={`px-3.5 py-1.5 border rounded-full ${compact ? 'text-xs' : 'text-[13px]'} font-semibold transition-all shadow-xs hover:shadow-md hover:-translate-y-0.5 cursor-pointer flex items-center justify-center ${colorClass}`}
+                  className={`px-3 py-1.5 border rounded-md ${compact ? 'text-xs' : 'text-[13px]'} font-semibold transition-all shadow-xs cursor-pointer flex items-center justify-center ${colorClass}`}
                 >
                   {opt}
                 </button>

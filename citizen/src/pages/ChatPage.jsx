@@ -479,6 +479,7 @@ function playReceiveSound() {
 import ChatSidebar from '../components/chat/ChatSidebar';
 import { ArtifactModal } from '../components/chat/ArtifactModal';
 import { MessageThread } from '../components/chat/MessageThread';
+import { Logo } from '../components/ui/Logo';
 import { Composer } from '../components/chat/Composer';
 import { ChatRail } from '../components/chat/ChatRail';
 import { SchemePanel } from '../components/chat/StepWalkthrough';
@@ -674,11 +675,8 @@ function ImprovedEmptyState({ copy, onSelectSuggestion }) {
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col items-center px-4 text-center">
-      <div className="mb-4 grid h-12 w-12 place-items-center rounded-md bg-[#123163] text-amber-300 shadow-xs" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
-          <path d="M6 12v5c3 3 9 3 12 0v-5" />
-        </svg>
+      <div className="mb-4">
+        <Logo size={48} className="rounded-md" />
       </div>
       <span className="mb-2 rounded-md border border-line bg-[#EEF4FF] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#123163]">
         Admissions &amp; Fee Helpdesk

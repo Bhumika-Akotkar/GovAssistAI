@@ -8,6 +8,13 @@ const STOP_WORDS = new Set([
   'my', 'tell', 'about', 'please', 'college', 'are', 'you', 'your', 'this', 'that',
 ]);
 
+function normalizeStem(word) {
+  return String(word || '')
+    .toLowerCase()
+    .replace(/(ies)$/i, 'y')
+    .replace(/(ing|ed|es|s)$/i, '');
+}
+
 function tokenize(text) {
   return String(text || '')
     .toLowerCase()
@@ -16,14 +23,20 @@ function tokenize(text) {
     .filter((w) => w.length > 1 && !STOP_WORDS.has(w));
 }
 
-function keywordScore(queryTokens, content, title = '') {
+function keywordScore(queryTokens, content, title = '', rawQuery = '') {
   if (queryTokens.length === 0) return 0;
   const hay = `${title} ${content}`.toLowerCase();
+  const titleLower = String(title || '').toLowerCase();
   let hits = 0;
   for (const token of queryTokens) {
-    if (hay.includes(token)) hits += 1;
+    const stem = normalizeStem(token);
+    if (hay.includes(token) || (stem.length >= 3 && hay.includes(stem))) {
+      hits += titleLower.includes(token) ? 1.25 : 1;
+    }
   }
-  return hits / queryTokens.length;
+  const base = Math.min(1, hits / queryTokens.length);
+  const phraseBonus = rawQuery && rawQuery.length >= 4 && hay.includes(rawQuery.toLowerCase()) ? 0.2 : 0;
+  return Math.min(1, base + phraseBonus);
 }
 
 class KnowledgeService {
@@ -146,27 +159,43 @@ class KnowledgeService {
     if (!cleanQuery) return [];
 
     const queryTokens = tokenize(cleanQuery);
-    const queryEmbedding = await embeddingService.embedQuery(cleanQuery);
-
     const whereDoc = { status: 'indexed' };
     if (category && category !== 'all') {
       whereDoc.category = category;
     }
 
-    const chunks = await dbService.prisma.knowledgeChunk.findMany({
-      where: { document: whereDoc },
-      include: {
-        document: {
-          select: { id: true, title: true, category: true, sourceType: true, sourceUrl: true },
+    let chunks = [];
+    try {
+      chunks = await dbService.prisma.knowledgeChunk.findMany({
+        where: { document: whereDoc },
+        include: {
+          document: {
+            select: { id: true, title: true, category: true, sourceType: true, sourceUrl: true },
+          },
         },
-      },
-      take: 600,
-    });
+        take: 600,
+      });
+    } catch (err) {
+      console.error('[KnowledgeService] searchKnowledge query failed:', err.message);
+      return [];
+    }
 
     if (chunks.length === 0) return [];
 
+    const hasAnyEmbeddings = chunks.some(
+      (c) => Array.isArray(c.embedding) && c.embedding.length > 0
+    );
+    const queryEmbedding = hasAnyEmbeddings
+      ? await embeddingService.embedQuery(cleanQuery)
+      : [];
+
     const scored = chunks.map((chunk) => {
-      const kw = keywordScore(queryTokens, chunk.content, chunk.document?.title || '');
+      const kw = keywordScore(
+        queryTokens,
+        chunk.content,
+        chunk.document?.title || '',
+        cleanQuery
+      );
       const vec =
         queryEmbedding.length > 0 && Array.isArray(chunk.embedding) && chunk.embedding.length > 0
           ? Math.max(0, cosineSimilarity(queryEmbedding, chunk.embedding))

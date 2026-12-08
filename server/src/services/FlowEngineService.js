@@ -172,8 +172,25 @@ class FlowEngineService {
     return -1;
   }
 
-  _formatStepPrompt(step) {
-    const options = Array.isArray(step.options) ? step.options : [];
+  async _formatStepPrompt(step) {
+    let options = Array.isArray(step.options) ? step.options : [];
+    if (
+      options.length === 0 &&
+      /^(program|programName|programInterest|course|degreeProgram)$/i.test(String(step.field || ''))
+    ) {
+      try {
+        const deg = this.collectedData?.degreeLevel;
+        const programs = await collegeService.listPrograms({
+          activeOnly: true,
+          ...(deg && /^(UG|PG|Diploma|PhD)$/i.test(String(deg).trim()) ? { degreeLevel: String(deg).trim().toUpperCase() } : {}),
+        });
+        if (Array.isArray(programs) && programs.length > 0) {
+          options = programs.slice(0, 6).map((p) => p.name);
+        }
+      } catch {
+        // ignore fallback
+      }
+    }
     return {
       stepId: step.id || step.field,
       field: step.field,
@@ -217,7 +234,7 @@ class FlowEngineService {
       status: 'collecting',
       flow: { slug: flow.slug, name: flow.name, category: flow.category },
       collectedData: this.collectedData,
-      nextStep: this._formatStepPrompt(step),
+      nextStep: await this._formatStepPrompt(step),
       totalSteps: this._getSteps().length,
       currentStepNumber: nextIdx + 1,
     };
@@ -228,6 +245,15 @@ class FlowEngineService {
       return {
         ok: false,
         error: 'No active guided flow is currently running.',
+      };
+    }
+
+    if (/^(cancel|stop|exit|quit|cancel flow|stop flow)$/i.test(String(rawValue || '').trim())) {
+      this.reset();
+      return {
+        ok: true,
+        status: 'cancelled',
+        message: 'Guided flow cancelled. How else can I assist you?',
       };
     }
 
@@ -248,7 +274,7 @@ class FlowEngineService {
         status: 'collecting',
         validationError: 'SENSITIVE_DATA_DETECTED',
         message: 'For your privacy, please do not share Aadhaar numbers, OTPs, bank account details, or passwords.',
-        nextStep: this._formatStepPrompt(currentStep),
+        nextStep: await this._formatStepPrompt(currentStep),
       };
     }
 
@@ -280,7 +306,7 @@ class FlowEngineService {
             status: 'collecting',
             validationError: 'INVALID_VALUE',
             message: `Please provide a valid number for ${currentStep.label || currentStep.field}.`,
-            nextStep: this._formatStepPrompt(currentStep),
+            nextStep: await this._formatStepPrompt(currentStep),
           };
         }
         parsedValue = num;
@@ -292,7 +318,7 @@ class FlowEngineService {
             status: 'collecting',
             validationError: 'INVALID_VALUE',
             message: `Please answer Yes or No for ${currentStep.label || currentStep.field}.`,
-            nextStep: this._formatStepPrompt(currentStep),
+            nextStep: await this._formatStepPrompt(currentStep),
           };
         }
         parsedValue = boolVal;
@@ -304,7 +330,7 @@ class FlowEngineService {
             status: 'collecting',
             validationError: 'INVALID_VALUE',
             message: `Please choose one of: ${currentStep.options.join(', ')}.`,
-            nextStep: this._formatStepPrompt(currentStep),
+            nextStep: await this._formatStepPrompt(currentStep),
           };
         }
         parsedValue = matched;
@@ -316,7 +342,7 @@ class FlowEngineService {
             status: 'collecting',
             validationError: 'INVALID_VALUE',
             message: 'Please provide a valid 10-digit phone or WhatsApp number.',
-            nextStep: this._formatStepPrompt(currentStep),
+            nextStep: await this._formatStepPrompt(currentStep),
           };
         }
         parsedValue = digits;
@@ -327,7 +353,7 @@ class FlowEngineService {
             status: 'collecting',
             validationError: 'INVALID_VALUE',
             message: 'Please provide a valid email address.',
-            nextStep: this._formatStepPrompt(currentStep),
+            nextStep: await this._formatStepPrompt(currentStep),
           };
         }
       }
@@ -338,7 +364,7 @@ class FlowEngineService {
           status: 'collecting',
           validationError: 'INVALID_VALUE',
           message: `Please provide ${currentStep.label || currentStep.field}.`,
-          nextStep: this._formatStepPrompt(currentStep),
+          nextStep: await this._formatStepPrompt(currentStep),
         };
       }
 
@@ -357,7 +383,7 @@ class FlowEngineService {
       status: 'collecting',
       flow: { slug: this.activeFlow.slug, name: this.activeFlow.name, category: this.activeFlow.category },
       collectedData: this.collectedData,
-      nextStep: this._formatStepPrompt(nextStep),
+      nextStep: await this._formatStepPrompt(nextStep),
       totalSteps: steps.length,
       currentStepNumber: nextIdx + 1,
     };

@@ -19,6 +19,7 @@ import { MessageThread } from "./MessageThread";
 import { updateConversation } from "../../lib/api";
 import { getDeviceId, getDeviceSecret } from "../../lib/device";
 import { fetchCollegeConfig, FALLBACK_COLLEGE_CONFIG } from "../../lib/collegeApi";
+import { Logo } from "../ui/Logo";
 
 const QUICK_FLOWS = [
   { label: "Admissions", icon: GraduationCap, prompt: 'Please start the "admission-guide" guided flow for me.' },
@@ -241,7 +242,7 @@ export default function FloatingChatPanel() {
         </div>
 
         <div className="mx-auto flex items-center justify-center gap-2">
-          <GraduationCap size={20} className="text-white" />
+          <Logo size={28} src={college.logoUrl} className="rounded-sm" />
           <span className="font-display text-lg font-bold tracking-tight">
             {college.shortName || "HITM"} Assistant
           </span>

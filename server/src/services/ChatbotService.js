@@ -9,6 +9,7 @@ const { buildToolSchema } = require('../tools/WebhookToolExecutor');
 const { createLLM } = require('../integrations/ProviderFactory');
 const { FlowEngineService } = require('./FlowEngineService');
 const { collegeService } = require('./CollegeService');
+const { knowledgeService } = require('./rag/KnowledgeService');
 const crypto = require('crypto');
 
 class ChatbotService extends EventEmitter {
@@ -108,7 +109,11 @@ class ChatbotService extends EventEmitter {
 
     this.llm.on('llm_error', (err) => {
       console.error('[ChatbotService] LLM Error:', err);
-      this.sendToClient({ event: 'error', data: { message: 'Failed to generate response' } });
+      const detail = err?.message ? ` (${err.message})` : '';
+      this.sendToClient({
+        event: 'error',
+        data: { message: `Unable to generate response right now${detail}. Please try again.` }
+      });
     });
 
     this.llm.on('tool_calls', async (toolCallEntries, fullReply) => {
@@ -428,6 +433,28 @@ class ChatbotService extends EventEmitter {
     this.persistMessage('user', text, this.language).catch(e =>
       console.error('[ChatbotService] Failed to persist user message:', e)
     );
+
+    // Proactive RAG grounding: attach top relevant college knowledge chunks when available
+    if (String(text || '').trim().length >= 8 && !String(text).includes('guided flow')) {
+      try {
+        const ragHits = await Promise.race([
+          knowledgeService.searchKnowledge(text, { topK: 3 }),
+          new Promise((resolve) => setTimeout(() => resolve([]), 700)),
+        ]);
+        const strongHits = (ragHits || []).filter((h) => h.score >= 0.2);
+        if (strongHits.length > 0) {
+          const contextBlock = strongHits
+            .map((h, idx) => `[${idx + 1}] (${h.title} · ${h.category}): ${h.content}`)
+            .join('\n');
+          this.transcript.push({
+            role: 'system',
+            content: `[RETRIEVED COLLEGE KNOWLEDGE FOR THIS TURN]\n${contextBlock}\nUse these verified facts if relevant to answer accurately.`,
+          });
+        }
+      } catch (ragErr) {
+        console.warn('[ChatbotService] Proactive RAG lookup skipped:', ragErr.message);
+      }
+    }
 
     console.log('[ChatbotService] Calling LLM with transcript length:', this.getRecentTranscript().length);
     try {

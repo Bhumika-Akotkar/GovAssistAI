@@ -230,7 +230,6 @@ export default function App() {
           <Route path="/admin/flows" element={<AdminFlowsPage />} />
           <Route path="/admin/catalog" element={<AdminCatalogPage />} />
           <Route path="/admin/inquiries" element={<AdminInquiriesPage />} />
-          <Route path="/admin/schemes" element={<AdminSchemesPage />} />
           <Route path="/admin/baileys" element={<AdminBaileysPage />} />
           <Route path="/admin/users" element={<AdminUsersPage />} />
 
