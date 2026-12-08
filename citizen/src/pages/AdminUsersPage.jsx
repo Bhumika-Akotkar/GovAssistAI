@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
-import { AdminNav } from '../components/admin/AdminNav';
+import { AdminLayout } from "../components/admin/AdminLayout";
 import { adminFetch } from '../lib/adminApi';
 
 export default function AdminUsersPage() {
@@ -84,19 +84,18 @@ export default function AdminUsersPage() {
   }
 
   return (
-    <div className="min-h-screen notranslate bg-paper">
-      <AdminNav title="User Management" subtitle="Manage student and admin accounts." />
+    <AdminLayout title="User Management" subtitle="Manage student and admin accounts." >
 
       <div className="max-w-6xl mx-auto p-6">
-        {error && <div className="bg-danger/10 text-danger p-4 rounded-lg mb-4">{error}</div>}
-        {success && <div className="bg-forest/10 text-forest p-4 rounded-lg mb-4">{success}</div>}
+        {error && <div className="bg-danger/10 text-danger p-4 rounded-md mb-4">{error}</div>}
+        {success && <div className="bg-forest/10 text-forest p-4 rounded-md mb-4">{success}</div>}
 
         <div className="mb-6">
           <h2 className="text-2xl font-bold text-ink">Manage Users</h2>
           <p className="text-ink-2">Total Users: {users.length}</p>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
+        <div className="bg-white rounded-md shadow-sm border border-line overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
@@ -178,6 +177,6 @@ export default function AdminUsersPage() {
           </div>
         </div>
       </div>
-    </div>
+    </AdminLayout>
   );
 }

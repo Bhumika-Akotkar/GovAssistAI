@@ -23,7 +23,7 @@ export function SchemeCardsCarousel({ schemes = [], title, onSelectScheme }) {
           return (
             <div
               key={scheme.id || idx}
-              className="snap-start shrink-0 w-64 sm:w-72 bg-white rounded-2xl border border-line shadow-sm hover:shadow-md hover:border-[#9BB3DB] transition-all duration-200 flex flex-col justify-between overflow-hidden group"
+              className="snap-start shrink-0 w-64 sm:w-72 bg-white rounded-md border border-line shadow-sm hover:shadow-md hover:border-[#9BB3DB] transition-all duration-200 flex flex-col justify-between overflow-hidden group"
             >
               {/* Header Image or Banner */}
               <div
@@ -63,7 +63,7 @@ export function SchemeCardsCarousel({ schemes = [], title, onSelectScheme }) {
                   </p>
 
                   {scheme.benefits && (
-                    <div className="mt-2.5 p-2 bg-[#EBF1FA] rounded-lg border border-[#C3D2EA] flex items-start gap-1.5 text-[11px] text-[#0C357A]">
+                    <div className="mt-2.5 p-2 bg-[#EBF1FA] rounded-md border border-[#C3D2EA] flex items-start gap-1.5 text-[11px] text-[#0C357A]">
                       <CheckCircle2 size={13} className="text-[#0C357A] shrink-0 mt-0.5" />
                       <span className="line-clamp-2">{scheme.benefits}</span>
                     </div>
@@ -78,7 +78,7 @@ export function SchemeCardsCarousel({ schemes = [], title, onSelectScheme }) {
                       e.stopPropagation();
                       onSelectScheme && onSelectScheme(`Give me an overview and documents needed for ${scheme.name}`);
                     }}
-                    className="flex-1 py-1.5 px-2 bg-paper-2 hover:bg-paper-3 text-ink-2 rounded-lg text-[11.5px] font-medium transition-colors flex items-center justify-center gap-1 cursor-pointer"
+                    className="flex-1 py-1.5 px-2 bg-paper-2 hover:bg-paper-3 text-ink-2 rounded-md text-[11.5px] font-medium transition-colors flex items-center justify-center gap-1 cursor-pointer"
                   >
                     <FileText size={12} /> Overview & Docs
                   </button>
@@ -89,7 +89,7 @@ export function SchemeCardsCarousel({ schemes = [], title, onSelectScheme }) {
                       e.stopPropagation();
                       onSelectScheme && onSelectScheme(`Check my eligibility for ${scheme.name}`);
                     }}
-                    className="flex-1 py-1.5 px-2 bg-[#0C357A] hover:bg-[#164BAE] text-white rounded-lg text-[11.5px] font-semibold transition-colors flex items-center justify-center gap-1 cursor-pointer shadow-xs"
+                    className="flex-1 py-1.5 px-2 bg-[#0C357A] hover:bg-[#164BAE] text-white rounded-md text-[11.5px] font-semibold transition-colors flex items-center justify-center gap-1 cursor-pointer shadow-xs"
                   >
                     <Check size={12} /> Check Eligibility
                   </button>

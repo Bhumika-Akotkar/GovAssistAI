@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
+import { AdminLayout } from '../components/admin/AdminLayout';
 
 export default function AdminBaileysPage() {
   const [instances, setInstances] = useState([]);
@@ -426,60 +427,23 @@ export default function AdminBaileysPage() {
   }
 
   return (
-    <div className="min-h-screen bg-paper">
-      {/* Header */}
-      <div className="bg-forest text-white p-4">
-        <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <h1 className="text-xl font-bold">WhatsApp (Baileys) Admin</h1>
-            <div className="flex items-center gap-2">
-              <div className={`w-3 h-3 rounded-full ${
-                connectionStatus === 'connected' ? 'bg-green-400' :
-                connectionStatus === 'connecting' ? 'bg-yellow-400' :
-                'bg-red-400'
-              }`}></div>
-              <span className="text-sm opacity-75">
-                {connectionStatus === 'connected' ? 'Connected' :
-                 connectionStatus === 'connecting' ? 'Connecting...' :
-                 'Disconnected'}
-              </span>
-            </div>
-          </div>
-          <div className="flex gap-2">
-            <Button 
-              variant="secondary" 
-              size="sm"
-              onClick={() => navigate('/admin/users')}
-            >
-              Users
-            </Button>
-            <Button 
-              variant="secondary" 
-              size="sm"
-              onClick={() => navigate('/admin/college')}
-            >
-              Admin Studio
-            </Button>
-            <Button 
-              variant="white" 
-              size="sm"
-              onClick={() => navigate('/')}
-            >
-              Back to Home
-            </Button>
-          </div>
-        </div>
-      </div>
-
+    <AdminLayout
+      title="WhatsApp (Baileys) Setup"
+      subtitle={`Connection status: ${
+        connectionStatus === 'connected' ? 'Connected' :
+        connectionStatus === 'connecting' ? 'Connecting...' :
+        'Disconnected'
+      }`}
+    >
       <div className="max-w-6xl mx-auto p-6">
         {/* Messages */}
         {error && (
-          <div className="bg-danger/10 text-danger p-4 rounded-lg mb-4">
+          <div className="bg-danger/10 text-danger p-4 rounded-md mb-4">
             {error}
           </div>
         )}
         {success && (
-          <div className="bg-forest/10 text-forest p-4 rounded-lg mb-4">
+          <div className="bg-forest/10 text-forest p-4 rounded-md mb-4">
             {success}
           </div>
         )}
@@ -582,7 +546,7 @@ export default function AdminBaileysPage() {
                       <img
                         src={`https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(instanceQr)}`}
                         alt={`QR Code for ${instance.instanceId}`}
-                        className="border-4 border-white rounded-lg shadow"
+                        className="border-4 border-white rounded-md shadow"
                       />
                     </div>
                     <p className="text-center text-ink-2 mt-3 text-xs">
@@ -609,7 +573,7 @@ export default function AdminBaileysPage() {
                   type="text"
                   value={newInstanceId}
                   onChange={(e) => setNewInstanceId(e.target.value)}
-                  className="w-full px-3 py-2 border border-line rounded-lg"
+                  className="w-full px-3 py-2 border border-line rounded-md"
                   placeholder="e.g., demo-instance-1"
                 />
                 <p className="text-xs text-ink-2 mt-1">A unique identifier for this WhatsApp instance</p>
@@ -630,6 +594,6 @@ export default function AdminBaileysPage() {
           </Card>
         </div>
       )}
-    </div>
+    </AdminLayout>
   );
 }

@@ -149,11 +149,12 @@ describe('Citizen Landing Page & Floating Chatbot Launcher', () => {
       </MemoryRouter>
     );
 
-    expect(html).toContain('Horizon Institute of Technology &amp; Management');
+    expect(html).toContain('/assets/corosol/home-slider-zarthi.jpg');
+    expect(html).toContain('Industry-Integrated Engineering &amp; Cloud Labs');
     expect(html).toContain('Why Choose HITM');
     expect(html).toContain('Interactive College Fee Calculator');
     expect(html).toContain('Scholarships Guide');
-    expect(html).toContain('Chat with Admissions');
+    expect(html).toContain('Open Chat');
   });
 
   test('renders HelpPage with quick chat trigger and AI channels', () => {

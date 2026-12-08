@@ -49,7 +49,7 @@ export function FeeBreakdownCard({ feeData, onSend, compact = false }) {
   const pctOther = Math.max(0, 100 - pctTuition - pctLiving);
 
   return (
-    <div className="w-full max-w-lg overflow-hidden rounded-xl border border-line bg-white shadow-sm">
+    <div className="w-full max-w-lg overflow-hidden rounded-md border border-line bg-white shadow-sm">
       {/* Header */}
       <div className="bg-[#123163] px-4 py-3.5 text-white">
         <div className="flex items-start justify-between gap-2">
@@ -123,7 +123,7 @@ export function FeeBreakdownCard({ feeData, onSend, compact = false }) {
         </div>
 
         {discount > 0 && (
-          <div className="flex items-center justify-between rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-emerald-800">
+          <div className="flex items-center justify-between rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-emerald-800">
             <span className="flex items-center gap-1.5 font-medium">
               <Award size={13} className="shrink-0 text-emerald-600" />
               <span>
@@ -135,7 +135,7 @@ export function FeeBreakdownCard({ feeData, onSend, compact = false }) {
         )}
 
         {(hostel > 0 || mess > 0 || transport > 0) && (
-          <div className="space-y-1.5 rounded-xl border border-line bg-paper p-2.5">
+          <div className="space-y-1.5 rounded-md border border-line bg-paper p-2.5">
             {hostel > 0 && (
               <div className="flex justify-between text-ink-2">
                 <span>On-Campus Hostel (Annual)</span>
@@ -169,7 +169,7 @@ export function FeeBreakdownCard({ feeData, onSend, compact = false }) {
           </div>
         )}
 
-        <div className="mt-1 flex items-center justify-between rounded-lg border border-line bg-[#EEF4FF] px-3.5 py-2.5">
+        <div className="mt-1 flex items-center justify-between rounded-md border border-line bg-[#EEF4FF] px-3.5 py-2.5">
           <div>
             <div className="text-[10px] font-bold uppercase tracking-wider text-[#123163]">
               Estimated Year 1 Total
@@ -223,7 +223,7 @@ export function ProgramShowcaseGrid({ programs = [], onSend, compact = false }) 
         {programs.slice(0, 4).map((p) => (
           <div
             key={p.slug || p.id}
-            className="group flex flex-col justify-between rounded-xl border border-line bg-white p-4 shadow-xs transition hover:border-[#94A3B8] hover:shadow-sm"
+            className="group flex flex-col justify-between rounded-md border border-line bg-white p-4 shadow-xs transition hover:border-[#94A3B8] hover:shadow-sm"
           >
             <div>
               <div className="flex items-center justify-between gap-2 text-[11px]">
@@ -242,7 +242,7 @@ export function ProgramShowcaseGrid({ programs = [], onSend, compact = false }) 
               </h4>
               {p.department && <p className="mt-0.5 text-[11px] font-medium text-ink-3">{p.department}</p>}
 
-              <div className="mt-3 space-y-1.5 rounded-xl border border-line bg-paper p-2.5 text-xs">
+              <div className="mt-3 space-y-1.5 rounded-md border border-line bg-paper p-2.5 text-xs">
                 <div className="flex justify-between">
                   <span className="text-ink-3">Annual Tuition</span>
                   <span className="font-bold text-ink tabular-nums">{formatINR(p.annualTuitionFee)}</span>
@@ -274,14 +274,14 @@ export function ProgramShowcaseGrid({ programs = [], onSend, compact = false }) 
                 <button
                   type="button"
                   onClick={() => onSend(`Calculate full fees with hostel for ${p.name}`)}
-                  className="flex-1 rounded-xl bg-[#0C357A] px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#164BAE]"
+                  className="flex-1 rounded-md bg-[#0C357A] px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#164BAE]"
                 >
                   Calculate Fee
                 </button>
                 <button
                   type="button"
                   onClick={() => onSend(`Tell me admission steps and eligibility for ${p.name}`)}
-                  className="flex-1 rounded-xl border border-line bg-paper px-2.5 py-1.5 text-[11px] font-semibold text-ink-2 transition hover:border-[#0C357A] hover:text-[#0C357A]"
+                  className="flex-1 rounded-md border border-line bg-paper px-2.5 py-1.5 text-[11px] font-semibold text-ink-2 transition hover:border-[#0C357A] hover:text-[#0C357A]"
                 >
                   Admission Steps
                 </button>
@@ -318,7 +318,7 @@ export function ScholarshipEligibilityGrid({ scholarships = [], onSend, compact 
           return (
             <div
               key={id}
-              className="flex flex-col justify-between rounded-2xl border border-amber-200/80 bg-white p-4 shadow-sm"
+              className="flex flex-col justify-between rounded-md border border-amber-200/80 bg-white p-4 shadow-sm"
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
@@ -331,7 +331,7 @@ export function ScholarshipEligibilityGrid({ scholarships = [], onSend, compact 
                 </div>
 
                 <h4 className="mt-2 font-display text-sm font-bold text-ink">{s.name}</h4>
-                <div className="mt-1 inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-700">
+                <div className="mt-1 inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-700">
                   <Sparkles size={11} />
                   {s.benefitAmount}
                 </div>
@@ -359,7 +359,7 @@ export function ScholarshipEligibilityGrid({ scholarships = [], onSend, compact 
                       {isDocsOpen ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
                     </button>
                     {isDocsOpen && (
-                      <p className="mt-1.5 rounded-xl border border-line bg-paper p-2 text-[11px] leading-relaxed text-ink-2">
+                      <p className="mt-1.5 rounded-md border border-line bg-paper p-2 text-[11px] leading-relaxed text-ink-2">
                         {s.requiredDocuments}
                       </p>
                     )}
@@ -371,7 +371,7 @@ export function ScholarshipEligibilityGrid({ scholarships = [], onSend, compact 
                 <button
                   type="button"
                   onClick={() => onSend(`How do I apply for ${s.name}?`)}
-                  className="mt-3 w-full rounded-xl bg-[#0C357A] px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#164BAE]"
+                  className="mt-3 w-full rounded-md bg-[#0C357A] px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#164BAE]"
                 >
                   Apply & Claim Steps →
                 </button>
@@ -416,9 +416,9 @@ export function GuidedFlowStepCard({ flowResult, onSend, compact = false }) {
     ) {
       const data = flowResult.collectedData || {};
       return (
-        <div className="w-full max-w-md overflow-hidden rounded-xl border border-teal-200 bg-white shadow-xs">
+        <div className="w-full max-w-md overflow-hidden rounded-md border border-teal-200 bg-white shadow-xs">
           <div className="flex items-center gap-2.5 bg-[#123163] px-4 py-3 text-white">
-            <div className="grid h-8 w-8 place-items-center rounded-lg bg-white/15">
+            <div className="grid h-8 w-8 place-items-center rounded-md bg-white/15">
               <CalendarCheck size={16} />
             </div>
             <div>
@@ -459,7 +459,7 @@ export function GuidedFlowStepCard({ flowResult, onSend, compact = false }) {
     );
 
     return (
-      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-[#C3D2EA] bg-white shadow-sm">
+      <div className="w-full max-w-md overflow-hidden rounded-md border border-[#C3D2EA] bg-white shadow-sm">
         <div className="border-b border-line bg-[#EBF1FA] px-3.5 py-2.5">
           <div className="flex items-center justify-between text-[11px] font-bold text-[#0C357A]">
             <span className="truncate">{flowResult.flow?.name || "Guided Flow"}</span>
@@ -533,7 +533,7 @@ export function RagKnowledgeCard({ results = [] }) {
   }
 
   return (
-    <div className="w-full max-w-lg rounded-xl border border-line bg-white/90 p-2.5 text-xs shadow-xs">
+    <div className="w-full max-w-lg rounded-md border border-line bg-white/90 p-2.5 text-xs shadow-xs">
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0C357A]">
           <BookOpen size={12} />
@@ -559,7 +559,7 @@ export function RagKnowledgeCard({ results = [] }) {
         })}
       </div>
       {openIdx !== null && unique[openIdx]?.content && (
-        <div className="mt-2 rounded-lg border border-line bg-paper p-2.5 text-[11px] leading-relaxed text-ink-2">
+        <div className="mt-2 rounded-md border border-line bg-paper p-2.5 text-[11px] leading-relaxed text-ink-2">
           <div className="mb-1 text-[10px] font-bold uppercase tracking-wider text-[#0C357A]">
             {unique[openIdx].category || "Knowledge Base Excerpt"}
           </div>

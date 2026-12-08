@@ -11,7 +11,7 @@ export function StepGuideCard({ schemeId, schemeName, siteUrl, steps = [] }) {
 
   if (!steps || steps.length === 0) {
     return (
-      <div className="mt-2 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+      <div className="mt-2 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
         No step-by-step guide is available for this scheme yet. Check the official portal.
         {siteUrl && (
           <a
@@ -34,7 +34,7 @@ export function StepGuideCard({ schemeId, schemeName, siteUrl, steps = [] }) {
   const stepNum = currentStep.step || activeStep + 1;
 
   return (
-    <div className="mt-2 w-full rounded-xl border border-line bg-white shadow-xs overflow-hidden transition-all">
+    <div className="mt-2 w-full rounded-md border border-line bg-white shadow-xs overflow-hidden transition-all">
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 bg-[#123163] text-white">
         <div>
@@ -89,7 +89,7 @@ export function StepGuideCard({ schemeId, schemeName, siteUrl, steps = [] }) {
       <div className="p-4 sm:p-5 space-y-4">
         {/* Step Title Header */}
         <div className="flex items-start gap-3">
-          <div className="shrink-0 w-8 h-8 rounded-xl bg-[#0C357A] text-amber-300 flex items-center justify-center font-bold text-sm shadow-sm">
+          <div className="shrink-0 w-8 h-8 rounded-md bg-[#0C357A] text-amber-300 flex items-center justify-center font-bold text-sm shadow-sm">
             {stepNum}
           </div>
           <div>
@@ -102,24 +102,24 @@ export function StepGuideCard({ schemeId, schemeName, siteUrl, steps = [] }) {
 
         {/* Screenshot Image with Fixed/Constrained Dimensions */}
         {currentStep.imageUrl && (
-          <div className="w-full bg-slate-900/5 rounded-xl border border-indigo-100 overflow-hidden flex items-center justify-center p-2 shadow-inner">
+          <div className="w-full bg-slate-900/5 rounded-md border border-indigo-100 overflow-hidden flex items-center justify-center p-2 shadow-inner">
             <img
               src={currentStep.imageUrl}
               alt={`Step ${stepNum}: ${currentStep.title}`}
-              className="w-full h-auto max-h-72 sm:max-h-80 object-contain rounded-lg shadow-sm"
+              className="w-full h-auto max-h-72 sm:max-h-80 object-contain rounded-md shadow-sm"
               loading="lazy"
             />
           </div>
         )}
 
         {/* Description */}
-        <p className="text-sm text-gray-700 leading-relaxed bg-gray-50/80 p-3.5 rounded-xl border border-gray-100">
+        <p className="text-sm text-gray-700 leading-relaxed bg-gray-50/80 p-3.5 rounded-md border border-gray-100">
           {currentStep.description}
         </p>
 
         {/* Tip */}
         {currentStep.tip && (
-          <div className="flex items-start gap-2.5 p-3 bg-amber-50 rounded-xl border border-amber-200/70 text-xs text-amber-900">
+          <div className="flex items-start gap-2.5 p-3 bg-amber-50 rounded-md border border-amber-200/70 text-xs text-amber-900">
             <Lightbulb size={16} className="text-amber-600 mt-0.5 shrink-0" />
             <div className="flex-1">
               <span className="font-semibold block mb-0.5 text-amber-950">Helpful Tip</span>
@@ -130,7 +130,7 @@ export function StepGuideCard({ schemeId, schemeName, siteUrl, steps = [] }) {
 
         {/* Warning */}
         {currentStep.warning && (
-          <div className="flex items-start gap-2.5 p-3 bg-red-50 rounded-xl border border-red-200/70 text-xs text-red-900">
+          <div className="flex items-start gap-2.5 p-3 bg-red-50 rounded-md border border-red-200/70 text-xs text-red-900">
             <AlertTriangle size={16} className="text-red-600 mt-0.5 shrink-0" />
             <div className="flex-1">
               <span className="font-semibold block mb-0.5 text-red-950">Important Notice</span>
@@ -146,7 +146,7 @@ export function StepGuideCard({ schemeId, schemeName, siteUrl, steps = [] }) {
               href={currentStep.actionUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0C357A] hover:bg-[#164BAE] text-white text-xs font-semibold rounded-xl transition-all shadow-sm hover:shadow"
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0C357A] hover:bg-[#164BAE] text-white text-xs font-semibold rounded-md transition-all shadow-sm hover:shadow"
             >
               {currentStep.actionLabel || 'Proceed to Step Portal'} <ExternalLink size={12} />
             </a>
@@ -159,7 +159,7 @@ export function StepGuideCard({ schemeId, schemeName, siteUrl, steps = [] }) {
         <button
           onClick={() => setActiveStep(prev => Math.max(0, prev - 1))}
           disabled={isFirst}
-          className={`flex items-center gap-1 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+          className={`flex items-center gap-1 px-4 py-2 rounded-md text-xs font-semibold transition-all ${
             isFirst
               ? 'bg-gray-100 text-gray-400 cursor-not-allowed border border-gray-200'
               : 'bg-white text-ink-2 hover:bg-[#EBF1FA] hover:text-[#0C357A] border border-line shadow-sm cursor-pointer'
@@ -175,7 +175,7 @@ export function StepGuideCard({ schemeId, schemeName, siteUrl, steps = [] }) {
         <button
           onClick={() => setActiveStep(prev => Math.min(totalSteps - 1, prev + 1))}
           disabled={isLast}
-          className={`flex items-center gap-1 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+          className={`flex items-center gap-1 px-4 py-2 rounded-md text-xs font-semibold transition-all ${
             isLast
               ? 'bg-emerald-600 text-white shadow-sm cursor-default'
               : 'bg-[#0C357A] hover:bg-[#164BAE] text-white shadow-sm cursor-pointer'

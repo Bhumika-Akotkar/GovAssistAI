@@ -44,19 +44,19 @@
     0 20px 44px -14px rgba(15, 23, 42, 0.16), 0 4px 12px rgba(15, 23, 42, 0.05);
   --shadow-xl: 0 32px 64px -20px rgba(15, 23, 42, 0.22);
 
-  --radius-xs: 6px;
-  --radius-sm: 10px;
-  --radius: 14px;
-  --radius-md: 18px;
-  --radius-lg: 24px;
-  --radius-xl: 32px;
+  --radius-xs: 3px;
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
   --radius-pill: 999px;
 
   --font-body: "Inter", system-ui, -apple-system, sans-serif;
   --font-display: "DM Sans", "Inter", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", monospace;
 
-  --nav-h: 68px;
+  --nav-h: 56px;
   --max-w: 1280px;
 
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -370,11 +370,11 @@ svg {
 .nav-inner {
   max-width: var(--max-w);
   margin: 0 auto;
-  padding: 0 32px;
+  padding: 0 20px;
   height: 100%;
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
 }
 
 .logo {
@@ -441,9 +441,9 @@ svg {
 
 .nav-link {
   position: relative;
-  padding: 9px 15px;
-  border-radius: var(--radius-pill);
-  font-size: 0.9rem;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 0.85rem;
   font-weight: 500;
   color: var(--ink-3);
   white-space: nowrap;
@@ -465,12 +465,12 @@ svg {
 .nav-link.active::after {
   content: "";
   position: absolute;
-  left: 15px;
-  right: 15px;
-  bottom: 3px;
+  left: 12px;
+  right: 12px;
+  bottom: 0px;
   height: 2px;
-  border-radius: 2px;
-  background: var(--terra);
+  border-radius: 1px;
+  background: #0D9488;
 }
 
 .nav-actions {

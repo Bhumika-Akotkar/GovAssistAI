@@ -111,7 +111,7 @@
 //                     </div>
 //                   </div>
 
-//                   <div className="flex flex-col items-center rounded-xl bg-paper px-4 py-5">
+//                   <div className="flex flex-col items-center rounded-md bg-paper px-4 py-5">
 //                     <div className="mb-3 flex items-center gap-2 text-sm font-medium text-ink-2">
 //                       <QrCode className="h-4 w-4" aria-hidden="true" /> Scan to open this chat
 //                     </div>
@@ -120,7 +120,7 @@
 //                       alt={`QR code to start a WhatsApp chat with ${instance.phoneNumber}`}
 //                       width="240"
 //                       height="240"
-//                       className="h-60 w-60 rounded-lg border border-line bg-white p-2"
+//                       className="h-60 w-60 rounded-md border border-line bg-white p-2"
 //                       loading="lazy"
 //                     />
 //                     <p className="mt-3 text-center text-xs text-ink-3">
@@ -145,7 +145,7 @@
 //                       href={chatUrl}
 //                       target="_blank"
 //                       rel="noopener noreferrer"
-//                       className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-forest px-4 py-2 text-sm font-semibold text-white hover:bg-forest/90"
+//                       className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-forest px-4 py-2 text-sm font-semibold text-white hover:bg-forest/90"
 //                     >
 //                       Chat now <ExternalLink className="h-4 w-4" aria-hidden="true" />
 //                     </a>
@@ -277,7 +277,7 @@ export default function WhatsAppContactPage({ onClose, returnFocusRef }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="whatsapp-dialog-title"
-        className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-line bg-white px-6 py-8 shadow-2xl"
+        className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-md border border-line bg-white px-6 py-8 shadow-2xl"
         onMouseDown={(event) => event.stopPropagation()}
       >
         <button
@@ -314,7 +314,7 @@ export default function WhatsAppContactPage({ onClose, returnFocusRef }) {
 
           {/* Error */}
           {error && (
-            <div className="mt-5 flex w-full items-center justify-between gap-3 rounded-lg border border-danger/30 bg-danger/5 px-4 py-3">
+            <div className="mt-5 flex w-full items-center justify-between gap-3 rounded-md border border-danger/30 bg-danger/5 px-4 py-3">
               <p className="text-left text-xs text-danger" role="alert">
                 {error}
               </p>
@@ -350,13 +350,13 @@ export default function WhatsAppContactPage({ onClose, returnFocusRef }) {
                 <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
                 Scan to get started
               </div>
-              <div className="mt-3 rounded-xl border border-line bg-white p-2 shadow-sm">
+              <div className="mt-3 rounded-md border border-line bg-white p-2 shadow-sm">
                 <img
                   src={`https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=${encodeURIComponent(`https://wa.me/${primary.digits}`)}`}
                   alt={`QR code to chat with College AI Assistant on WhatsApp (${primary.phoneNumber})`}
                   width="200"
                   height="200"
-                  className="h-48 w-48 rounded-lg sm:h-52 sm:w-52"
+                  className="h-48 w-48 rounded-md sm:h-52 sm:w-52"
                   loading="lazy"
                 />
               </div>
@@ -380,7 +380,7 @@ export default function WhatsAppContactPage({ onClose, returnFocusRef }) {
                 href={`https://wa.me/${primary.digits}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#20BD5A] hover:shadow-md active:scale-[.98]"
+                className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-[#25D366] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#20BD5A] hover:shadow-md active:scale-[.98]"
               >
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
                 Chat with Admissions AI

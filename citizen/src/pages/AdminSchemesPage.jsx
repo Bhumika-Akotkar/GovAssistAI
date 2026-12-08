@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { adminFetch } from '../lib/adminApi';
+import { AdminLayout } from '../components/admin/AdminLayout';
 
 // JSON template to show admins the expected structure
 const JSON_TEMPLATE = JSON.stringify([
@@ -257,31 +258,22 @@ export default function AdminSchemesPage() {
   }
 
   return (
-    <div className="min-h-screen notranslate bg-paper">
-      {/* Header */}
-      <div className="bg-forest text-white p-4">
-        <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <h1 className="text-xl font-bold">Government Schemes Admin</h1>
-          <div className="flex gap-2">
-            <Button variant="secondary" size="sm" onClick={() => navigate('/admin/users')}>Users</Button>
-            <Button variant="secondary" size="sm" onClick={() => navigate('/admin/baileys')}>WhatsApp Setup</Button>
-            <Button variant="white" size="sm" onClick={() => navigate('/')}>Back to Home</Button>
-          </div>
-        </div>
-      </div>
-
-      <div className="max-w-6xl mx-auto p-6">
+    <AdminLayout
+      title="Government Schemes Admin"
+      subtitle="Manage scheme eligibility criteria, JSON imports, and citizen broadcasts."
+    >
+      <div className="notranslate max-w-6xl mx-auto p-6">
         {/* Alerts */}
-        {error && <div className="bg-danger/10 text-danger p-4 rounded-lg mb-4">{error}</div>}
-        {success && <div className="bg-forest/10 text-forest p-4 rounded-lg mb-4">{success}</div>}
+        {error && <div className="bg-danger/10 text-danger p-4 rounded-md mb-4">{error}</div>}
+        {success && <div className="bg-forest/10 text-forest p-4 rounded-md mb-4">{success}</div>}
 
         {/* Tabs */}
-        <div className="flex gap-1 mb-6 bg-paper-2 p-1 rounded-xl w-fit">
+        <div className="flex gap-1 mb-6 bg-paper-2 p-1 rounded-md w-fit">
           {[['list', '📋 Schemes'], ['import', '📥 JSON Import'], ['upload', '🖼️ Image Uploader']].map(([key, label]) => (
             <button
               key={key}
               onClick={() => setActiveTab(key)}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+              className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
                 activeTab === key ? 'bg-white text-forest shadow-sm' : 'text-ink-2 hover:text-ink'
               }`}
             >
@@ -308,7 +300,7 @@ export default function AdminSchemesPage() {
                   <Card key={scheme.id} className="p-5">
                     <div className="flex justify-between items-start gap-4">
                       {scheme.images && scheme.images.length > 0 && (
-                        <div className="w-24 h-24 shrink-0 rounded-lg overflow-hidden border border-line bg-paper-2">
+                        <div className="w-24 h-24 shrink-0 rounded-md overflow-hidden border border-line bg-paper-2">
                           <img src={scheme.images[0]} alt={scheme.name} className="w-full h-full object-cover" />
                         </div>
                       )}
@@ -361,7 +353,7 @@ export default function AdminSchemesPage() {
               <summary className="cursor-pointer text-sm font-medium text-forest hover:text-forest-2 list-none flex items-center gap-1">
                 <span className="group-open:rotate-90 transition-transform inline-block">▶</span> Show JSON template / schema
               </summary>
-              <pre className="mt-3 p-4 bg-gray-900 text-green-300 rounded-xl text-xs overflow-auto max-h-80 font-mono leading-relaxed">
+              <pre className="mt-3 p-4 bg-gray-900 text-green-300 rounded-md text-xs overflow-auto max-h-80 font-mono leading-relaxed">
                 {JSON_TEMPLATE}
               </pre>
             </details>
@@ -372,18 +364,18 @@ export default function AdminSchemesPage() {
               <textarea
                 value={jsonInput}
                 onChange={e => { setJsonInput(e.target.value); setJsonError(''); setImportResult(null); }}
-                className="w-full h-72 px-4 py-3 border border-line rounded-xl font-mono text-sm bg-gray-50 focus:outline-none focus:border-forest resize-y"
+                className="w-full h-72 px-4 py-3 border border-line rounded-md font-mono text-sm bg-gray-50 focus:outline-none focus:border-forest resize-y"
                 placeholder='[{ "name": "...", "description": "...", ... }]'
                 spellCheck={false}
               />
             </div>
 
             {jsonError && (
-              <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">{jsonError}</div>
+              <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-md text-sm">{jsonError}</div>
             )}
 
             {importResult && (
-              <div className="bg-green-50 border border-green-200 text-green-800 px-4 py-4 rounded-xl">
+              <div className="bg-green-50 border border-green-200 text-green-800 px-4 py-4 rounded-md">
                 <p className="font-semibold mb-1">Import complete!</p>
                 <ul className="text-sm space-y-0.5">
                   <li>✅ Created: {importResult.created}</li>
@@ -456,21 +448,21 @@ export default function AdminSchemesPage() {
                     setTimeout(() => setError(''), 3000);
                   }
                 }}
-                className="w-full file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-forest/10 file:text-forest hover:file:bg-forest/20 mb-4"
+                className="w-full file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-forest/10 file:text-forest hover:file:bg-forest/20 mb-4"
                 disabled={importLoading}
               />
               
               {importLoading && <div className="text-sm text-ink-2 mb-2">Uploading...</div>}
 
               {importResult && typeof importResult === 'string' && (
-                <div className="bg-paper-2 p-4 rounded-lg mt-4">
+                <div className="bg-paper-2 p-4 rounded-md mt-4">
                   <p className="text-sm text-ink-2 mb-2">Image URL (Copied to clipboard!):</p>
                   <div className="flex gap-2">
                     <input 
                       type="text" 
                       readOnly 
                       value={importResult} 
-                      className="w-full px-3 py-2 bg-white border border-line rounded-lg text-sm font-mono text-ink"
+                      className="w-full px-3 py-2 bg-white border border-line rounded-md text-sm font-mono text-ink"
                     />
                     <Button onClick={() => navigator.clipboard.writeText(importResult)}>Copy</Button>
                   </div>
@@ -497,22 +489,22 @@ export default function AdminSchemesPage() {
                   <div>
                     <label className="block text-sm font-medium text-ink mb-1">Scheme Name *</label>
                     <input type="text" value={formData.name} onChange={e => setField('name', e.target.value)}
-                      className="w-full px-3 py-2 border border-line rounded-lg" required />
+                      className="w-full px-3 py-2 border border-line rounded-md" required />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-ink mb-1">Description *</label>
                     <textarea value={formData.description} onChange={e => setField('description', e.target.value)}
-                      className="w-full px-3 py-2 border border-line rounded-lg min-h-[70px]" required />
+                      className="w-full px-3 py-2 border border-line rounded-md min-h-[70px]" required />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-ink mb-1">Official Site URL</label>
                     <input type="url" value={formData.siteUrl} onChange={e => setField('siteUrl', e.target.value)}
-                      className="w-full px-3 py-2 border border-line rounded-lg" placeholder="https://pmkisan.gov.in" />
+                      className="w-full px-3 py-2 border border-line rounded-md" placeholder="https://pmkisan.gov.in" />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-ink mb-1">Tags (comma separated)</label>
                     <input type="text" value={formData.tagsRaw} onChange={e => setField('tagsRaw', e.target.value)}
-                      className="w-full px-3 py-2 border border-line rounded-lg" placeholder="farmer, central, PM, agriculture" />
+                      className="w-full px-3 py-2 border border-line rounded-md" placeholder="farmer, central, PM, agriculture" />
                   </div>
                 </div>
               </section>
@@ -525,18 +517,18 @@ export default function AdminSchemesPage() {
                     <div key={key}>
                       <label className="block text-sm font-medium text-ink mb-1">{label}</label>
                       <input type={type} value={formData[key]} onChange={e => setField(key, e.target.value)}
-                        className="w-full px-3 py-2 border border-line rounded-lg" placeholder={ph} />
+                        className="w-full px-3 py-2 border border-line rounded-md" placeholder={ph} />
                     </div>
                   ))}
                   <div>
                     <label className="block text-sm font-medium text-ink mb-1">Gender</label>
-                    <select value={formData.gender} onChange={e => setField('gender', e.target.value)} className="w-full px-3 py-2 border border-line rounded-lg">
+                    <select value={formData.gender} onChange={e => setField('gender', e.target.value)} className="w-full px-3 py-2 border border-line rounded-md">
                       <option value="">Any</option><option value="male">Male</option><option value="female">Female</option><option value="any">Any</option>
                     </select>
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-ink mb-1">Category</label>
-                    <select value={formData.category} onChange={e => setField('category', e.target.value)} className="w-full px-3 py-2 border border-line rounded-lg">
+                    <select value={formData.category} onChange={e => setField('category', e.target.value)} className="w-full px-3 py-2 border border-line rounded-md">
                       <option value="">Any</option><option value="general">General</option><option value="obc">OBC</option><option value="sc/st">SC/ST</option><option value="any">Any</option>
                     </select>
                   </div>
@@ -555,7 +547,7 @@ export default function AdminSchemesPage() {
                     <div key={key}>
                       <label className="block text-sm font-medium text-ink mb-1">{label}</label>
                       <textarea value={formData[key]} onChange={e => setField(key, e.target.value)}
-                        className="w-full px-3 py-2 border border-line rounded-lg min-h-[55px]" />
+                        className="w-full px-3 py-2 border border-line rounded-md min-h-[55px]" />
                     </div>
                   ))}
                 </div>
@@ -568,19 +560,19 @@ export default function AdminSchemesPage() {
                   <div>
                     <label className="block text-sm font-medium text-ink mb-1">Dynamic Details <span className="text-ink-3 font-normal">(JSON object: key-value pairs)</span></label>
                     <textarea value={formData.dynamicDetailsRaw} onChange={e => setField('dynamicDetailsRaw', e.target.value)}
-                      className="w-full px-3 py-2 border border-line rounded-lg font-mono text-xs min-h-[60px] bg-gray-50"
+                      className="w-full px-3 py-2 border border-line rounded-md font-mono text-xs min-h-[60px] bg-gray-50"
                       placeholder={'{"Annual Benefit": "₹6,000", "Ministry": "Agriculture"}'} />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-ink mb-1">Qualifying Questions <span className="text-ink-3 font-normal">(JSON array)</span></label>
                     <textarea value={formData.qualifyingQuestionsRaw} onChange={e => setField('qualifyingQuestionsRaw', e.target.value)}
-                      className="w-full px-3 py-2 border border-line rounded-lg font-mono text-xs min-h-[60px] bg-gray-50"
+                      className="w-full px-3 py-2 border border-line rounded-md font-mono text-xs min-h-[60px] bg-gray-50"
                       placeholder={'[{"id":"q1","question":"Do you own land?","type":"boolean"}]'} />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-ink mb-1">Application Steps <span className="text-ink-3 font-normal">(JSON array — for the visual guide)</span></label>
                     <textarea value={formData.applicationStepsRaw} onChange={e => setField('applicationStepsRaw', e.target.value)}
-                      className="w-full px-3 py-2 border border-line rounded-lg font-mono text-xs min-h-[100px] bg-gray-50"
+                      className="w-full px-3 py-2 border border-line rounded-md font-mono text-xs min-h-[100px] bg-gray-50"
                       placeholder={'[{"step":1,"title":"Visit Portal","description":"...","imageUrl":"","actionUrl":"https://pmkisan.gov.in","actionLabel":"Open","tip":"","warning":""}]'} />
                   </div>
                 </div>
@@ -603,7 +595,7 @@ export default function AdminSchemesPage() {
             {usersLoading ? (
               <p className="text-ink-2 mb-4">Loading users...</p>
             ) : (
-              <div className="max-h-60 overflow-y-auto mb-4 border border-line rounded-lg p-2">
+              <div className="max-h-60 overflow-y-auto mb-4 border border-line rounded-md p-2">
                 {users.length === 0 ? (
                   <p className="text-sm text-ink-2 p-2">No users found.</p>
                 ) : (
@@ -649,6 +641,6 @@ export default function AdminSchemesPage() {
           </Card>
         </div>
       )}
-    </div>
+    </AdminLayout>
   );
 }

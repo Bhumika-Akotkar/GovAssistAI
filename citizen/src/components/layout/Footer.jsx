@@ -19,7 +19,7 @@ export function Footer() {
         <div className="footer-grid">
           <div className="brand-col">
             <div className="logo">
-              <Logo size={46} className="rounded-xl" />
+              <Logo size={46} className="rounded-md" />
               <div className="flex flex-col">
                 <span className="font-display text-xl font-extrabold text-white">
                   {college.shortName || "HITM"}{" "}

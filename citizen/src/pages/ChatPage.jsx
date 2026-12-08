@@ -605,7 +605,7 @@ function ImprovedComposer({ onSend, placeholder, isOnline, disabled }) {
     <div className="border-t border-line bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
       <div className="mx-auto w-full max-w-3xl px-4 py-3 sm:px-6">
         <div
-          className="flex items-end gap-2 rounded-2xl border border-line bg-[#F5F8FD] p-1.5 pl-3.5
+          className="flex items-end gap-2 rounded-md border border-line bg-[#F5F8FD] p-1.5 pl-3.5
                      shadow-[0_1px_2px_rgba(11,23,54,0.04),0_4px_12px_-4px_rgba(12,53,122,0.08)]
                      transition focus-within:border-[#0C357A]/60 focus-within:bg-white focus-within:ring-2 focus-within:ring-[#0C357A]/15"
         >
@@ -626,7 +626,7 @@ function ImprovedComposer({ onSend, placeholder, isOnline, disabled }) {
             onClick={submit}
             disabled={!canSend}
             aria-label="Send message"
-            className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg transition
+            className={`grid h-9 w-9 shrink-0 place-items-center rounded-md transition
                         ${
                           canSend
                             ? 'bg-[#123163] text-white hover:bg-[#1B458B] active:scale-95 shadow-xs'
@@ -674,7 +674,7 @@ function ImprovedEmptyState({ copy, onSelectSuggestion }) {
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col items-center px-4 text-center">
-      <div className="mb-4 grid h-12 w-12 place-items-center rounded-xl bg-[#123163] text-amber-300 shadow-xs" aria-hidden="true">
+      <div className="mb-4 grid h-12 w-12 place-items-center rounded-md bg-[#123163] text-amber-300 shadow-xs" aria-hidden="true">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
           <path d="M6 12v5c3 3 9 3 12 0v-5" />
@@ -692,7 +692,7 @@ function ImprovedEmptyState({ copy, onSelectSuggestion }) {
             key={s.label}
             type="button"
             onClick={() => onSelectSuggestion?.(s.prompt)}
-            className="group flex items-center justify-between gap-3 rounded-xl border border-line bg-white px-4 py-3.5 text-left
+            className="group flex items-center justify-between gap-3 rounded-md border border-line bg-white px-4 py-3.5 text-left
                        transition hover:border-[#123163] hover:bg-paper active:scale-[0.99]"
           >
             <span className="text-xs font-semibold text-ink-2 group-hover:text-[#123163]">{s.label}</span>
@@ -1187,7 +1187,7 @@ export default function ChatPage() {
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="grid h-9 w-9 place-items-center rounded-lg border border-line text-ink-2 hover:bg-paper-2"
+              className="grid h-9 w-9 place-items-center rounded-md border border-line text-ink-2 hover:bg-paper-2"
               aria-label="Open chat history"
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -1199,7 +1199,7 @@ export default function ChatPage() {
           <button
             type="button"
             onClick={handleNewChat}
-            className="rounded-lg bg-[#EEF4FF] px-3 py-1 text-xs font-semibold text-[#123163]"
+            className="rounded-md bg-[#EEF4FF] px-3 py-1 text-xs font-semibold text-[#123163]"
           >
             + New
           </button>
@@ -1261,7 +1261,7 @@ export default function ChatPage() {
                         type="button"
                         onClick={() => setGuideOpen((v) => !v)}
                         aria-expanded={guideOpen}
-                        className="shrink-0 rounded-lg px-2.5 py-1.5 text-xs font-medium text-forest
+                        className="shrink-0 rounded-md px-2.5 py-1.5 text-xs font-medium text-forest
                                    transition hover:bg-forest/10 min-h-[36px]"
                       >
                         {guideOpen ? 'Hide guide' : copy.showGuide}
@@ -1342,8 +1342,8 @@ export default function ChatPage() {
               const el = document.getElementById(`msg-${messageKey}`);
               if (el) {
                 el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                el.classList.add('ring-2', 'ring-forest/50', 'rounded-xl');
-                setTimeout(() => el.classList.remove('ring-2', 'ring-forest/50', 'rounded-xl'), 2500);
+                el.classList.add('ring-2', 'ring-forest/50', 'rounded-md');
+                setTimeout(() => el.classList.remove('ring-2', 'ring-forest/50', 'rounded-md'), 2500);
               }
             }, 100);
           }}

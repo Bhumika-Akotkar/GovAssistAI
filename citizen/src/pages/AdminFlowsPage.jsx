@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Plus, Trash2, Copy, ArrowUp, ArrowDown, Save, Play } from "lucide-react";
-import { AdminNav } from "../components/admin/AdminNav";
+import { AdminLayout } from "../components/admin/AdminLayout";
 import { adminFetch, getAdminToken } from "../lib/adminApi";
 
 const FLOW_CATEGORIES = ["admission", "fees", "scholarship", "hostel", "custom"];
@@ -195,11 +195,10 @@ export default function AdminFlowsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-paper">
-      <AdminNav
+    <AdminLayout
         title="Customizable Flow Builder"
         subtitle="Create and customize multi-step AI flows for Admissions, Fees, Scholarships, Hostel, or any topic across all channels."
-      />
+      >
 
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 grid gap-8 lg:grid-cols-12">
         {/* Left: Existing Flows */}
@@ -212,7 +211,7 @@ export default function AdminFlowsPage() {
                 setDraft(emptyFlow());
                 setMsg("");
               }}
-              className="inline-flex items-center gap-1 rounded-xl bg-forest px-3 py-1.5 text-xs font-semibold text-white"
+              className="inline-flex items-center gap-1 rounded-md bg-forest px-3 py-1.5 text-xs font-semibold text-white"
             >
               <Plus className="h-3.5 w-3.5" /> New Flow
             </button>
@@ -225,7 +224,7 @@ export default function AdminFlowsPage() {
               {flows.map((f) => (
                 <div
                   key={f.id}
-                  className={`rounded-2xl border p-4 transition ${
+                  className={`rounded-md border p-4 transition ${
                     draft.id === f.id ? "border-forest bg-white shadow-sm" : "border-line bg-white/70"
                   }`}
                 >
@@ -243,20 +242,20 @@ export default function AdminFlowsPage() {
                     <button
                       type="button"
                       onClick={() => selectFlowToEdit(f)}
-                      className="rounded-lg border border-line px-2.5 py-1 font-semibold text-ink hover:bg-paper-2"
+                      className="rounded-md border border-line px-2.5 py-1 font-semibold text-ink hover:bg-paper-2"
                     >
                       Edit
                     </button>
                     <Link
                       to={`/chat?flow=${encodeURIComponent(f.slug)}`}
-                      className="inline-flex items-center gap-1 rounded-lg bg-forest/10 px-2.5 py-1 font-semibold text-forest"
+                      className="inline-flex items-center gap-1 rounded-md bg-forest/10 px-2.5 py-1 font-semibold text-forest"
                     >
                       <Play className="h-3 w-3" /> Test
                     </Link>
                     <button
                       type="button"
                       onClick={() => handleDuplicate(f.id)}
-                      className="rounded-lg p-1 text-ink-3 hover:text-ink"
+                      className="rounded-md p-1 text-ink-3 hover:text-ink"
                       title="Duplicate flow"
                     >
                       <Copy className="h-3.5 w-3.5" />
@@ -264,7 +263,7 @@ export default function AdminFlowsPage() {
                     <button
                       type="button"
                       onClick={() => handleDelete(f.id)}
-                      className="rounded-lg p-1 text-ink-3 hover:text-danger"
+                      className="rounded-md p-1 text-ink-3 hover:text-danger"
                       title="Delete flow"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -278,7 +277,7 @@ export default function AdminFlowsPage() {
 
         {/* Right: Visual Step-by-Step Editor */}
         <div className="lg:col-span-8">
-          <form onSubmit={handleSave} className="rounded-2xl border border-line bg-white p-6 shadow-sm space-y-5">
+          <form onSubmit={handleSave} className="rounded-md border border-line bg-white p-6 shadow-sm space-y-5">
             <div className="flex items-center justify-between border-b border-line pb-3">
               <h2 className="font-display text-lg font-bold text-ink">
                 {draft.id ? `Edit Flow: ${draft.name}` : "Create Custom Flow"}
@@ -303,7 +302,7 @@ export default function AdminFlowsPage() {
                   value={draft.name}
                   onChange={(e) => setDraft({ ...draft, name: e.target.value })}
                   placeholder="e.g. Hostel Room Inquiry"
-                  className="mt-1 w-full rounded-xl border border-line bg-paper/50 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-md border border-line bg-paper/50 px-3 py-2 text-sm"
                 />
               </div>
               <div>
@@ -311,7 +310,7 @@ export default function AdminFlowsPage() {
                 <select
                   value={draft.category}
                   onChange={(e) => setDraft({ ...draft, category: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-line bg-paper/50 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-md border border-line bg-paper/50 px-3 py-2 text-sm"
                 >
                   {FLOW_CATEGORIES.map((c) => (
                     <option key={c} value={c}>{c}</option>
@@ -325,7 +324,7 @@ export default function AdminFlowsPage() {
                   value={draft.description}
                   onChange={(e) => setDraft({ ...draft, description: e.target.value })}
                   placeholder="Collects room preference, AC/Non-AC, and student contact for hostel booking."
-                  className="mt-1 w-full rounded-xl border border-line bg-paper/50 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-md border border-line bg-paper/50 px-3 py-2 text-sm"
                 />
               </div>
               <div className="sm:col-span-2">
@@ -335,7 +334,7 @@ export default function AdminFlowsPage() {
                   value={draft.triggerKeywordsText}
                   onChange={(e) => setDraft({ ...draft, triggerKeywordsText: e.target.value })}
                   placeholder="hostel, room, accommodation, mess, warden"
-                  className="mt-1 w-full rounded-xl border border-line bg-paper/50 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-md border border-line bg-paper/50 px-3 py-2 text-sm"
                 />
               </div>
             </div>
@@ -347,14 +346,14 @@ export default function AdminFlowsPage() {
                 <button
                   type="button"
                   onClick={() => setDraft({ ...draft, steps: [...draft.steps, emptyStep()] })}
-                  className="inline-flex items-center gap-1 rounded-lg border border-forest/30 px-2.5 py-1 text-xs font-semibold text-forest hover:bg-forest/5"
+                  className="inline-flex items-center gap-1 rounded-md border border-forest/30 px-2.5 py-1 text-xs font-semibold text-forest hover:bg-forest/5"
                 >
                   <Plus className="h-3.5 w-3.5" /> Add Step
                 </button>
               </div>
 
               {draft.steps.map((step, idx) => (
-                <div key={step.id || idx} className="rounded-xl border border-line bg-paper/40 p-4 space-y-3">
+                <div key={step.id || idx} className="rounded-md border border-line bg-paper/40 p-4 space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-forest">Step {idx + 1}</span>
                     <div className="flex items-center gap-1">
@@ -373,7 +372,7 @@ export default function AdminFlowsPage() {
                         value={step.field}
                         onChange={(e) => updateStep(idx, { field: e.target.value })}
                         placeholder="e.g. roomType"
-                        className="mt-1 w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-xs font-mono"
+                        className="mt-1 w-full rounded-md border border-line bg-white px-2.5 py-1.5 text-xs font-mono"
                       />
                     </div>
                     <div>
@@ -383,7 +382,7 @@ export default function AdminFlowsPage() {
                         value={step.label}
                         onChange={(e) => updateStep(idx, { label: e.target.value })}
                         placeholder="e.g. Room Type"
-                        className="mt-1 w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-xs"
+                        className="mt-1 w-full rounded-md border border-line bg-white px-2.5 py-1.5 text-xs"
                       />
                     </div>
                     <div>
@@ -391,7 +390,7 @@ export default function AdminFlowsPage() {
                       <select
                         value={step.type}
                         onChange={(e) => updateStep(idx, { type: e.target.value })}
-                        className="mt-1 w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-xs"
+                        className="mt-1 w-full rounded-md border border-line bg-white px-2.5 py-1.5 text-xs"
                       >
                         {STEP_TYPES.map((t) => (
                           <option key={t} value={t}>{t}</option>
@@ -408,7 +407,7 @@ export default function AdminFlowsPage() {
                       value={step.prompt}
                       onChange={(e) => updateStep(idx, { prompt: e.target.value })}
                       placeholder="Would you prefer an AC or Non-AC twin-sharing hostel room?"
-                      className="mt-1 w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-xs"
+                      className="mt-1 w-full rounded-md border border-line bg-white px-2.5 py-1.5 text-xs"
                     />
                   </div>
 
@@ -420,7 +419,7 @@ export default function AdminFlowsPage() {
                         value={step.optionsText || ""}
                         onChange={(e) => updateStep(idx, { optionsText: e.target.value })}
                         placeholder="AC Twin Sharing, Non-AC Twin Sharing"
-                        className="mt-1 w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-xs"
+                        className="mt-1 w-full rounded-md border border-line bg-white px-2.5 py-1.5 text-xs"
                       />
                     </div>
                   )}
@@ -458,7 +457,7 @@ export default function AdminFlowsPage() {
                   <select
                     value={draft.completionType}
                     onChange={(e) => setDraft({ ...draft, completionType: e.target.value })}
-                    className="mt-1 w-full rounded-xl border border-line bg-paper/50 px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-md border border-line bg-paper/50 px-3 py-2 text-sm"
                   >
                     {COMPLETION_TYPES.map((ct) => (
                       <option key={ct.value} value={ct.value}>{ct.label}</option>
@@ -472,7 +471,7 @@ export default function AdminFlowsPage() {
                     value={draft.ragCategory}
                     onChange={(e) => setDraft({ ...draft, ragCategory: e.target.value })}
                     placeholder="admissions / fees / hostel"
-                    className="mt-1 w-full rounded-xl border border-line bg-paper/50 px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-md border border-line bg-paper/50 px-3 py-2 text-sm"
                   />
                 </div>
               </div>
@@ -483,7 +482,7 @@ export default function AdminFlowsPage() {
                   value={draft.messageTemplate}
                   onChange={(e) => setDraft({ ...draft, messageTemplate: e.target.value })}
                   placeholder="Confirm inquiry details and share next steps."
-                  className="mt-1 w-full rounded-xl border border-line bg-paper/50 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-md border border-line bg-paper/50 px-3 py-2 text-sm"
                 />
               </div>
             </div>
@@ -492,7 +491,7 @@ export default function AdminFlowsPage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 rounded-xl bg-forest px-5 py-2.5 text-sm font-semibold text-white hover:bg-forest-2 disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-md bg-forest px-5 py-2.5 text-sm font-semibold text-white hover:bg-forest-2 disabled:opacity-60"
               >
                 <Save className="h-4 w-4" />
                 {saving ? "Saving…" : "Save Flow"}
@@ -502,6 +501,6 @@ export default function AdminFlowsPage() {
           </form>
         </div>
       </div>
-    </div>
+    </AdminLayout>
   );
 }

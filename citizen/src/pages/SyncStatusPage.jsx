@@ -264,7 +264,7 @@ export default function SyncStatusPage() {
       <SyncBanner isOnline={isOnline} syncStatus={outbox} languageCode={language.code} />
 
       <div className="max-w-3xl mx-auto px-4 py-10 space-y-6">
-        <header className="rounded-2xl bg-[#0D2349] p-6 text-white">
+        <header className="rounded-md bg-[#0D2349] p-6 text-white">
           <span className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
             Offline &amp; Sync Queue
           </span>

@@ -89,7 +89,7 @@ export default function AdminRegisterPage() {
       </div>
 
       {error && (
-        <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-danger/30 bg-danger/5 px-4 py-3">
+        <div className="mb-5 flex items-start gap-2.5 rounded-md border border-danger/30 bg-danger/5 px-4 py-3">
           <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-danger/15 text-[11px] font-bold text-danger">
             !
           </span>
@@ -114,7 +114,7 @@ export default function AdminRegisterPage() {
               autoComplete="name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-xl border border-line bg-paper/50 px-4 py-3 text-sm text-ink outline-none transition focus:border-forest focus:bg-white focus:ring-2 focus:ring-forest/15"
+              className="w-full rounded-md border border-line bg-paper/50 px-4 py-3 text-sm text-ink outline-none transition focus:border-forest focus:bg-white focus:ring-2 focus:ring-forest/15"
               placeholder="Your name"
             />
           </div>
@@ -132,7 +132,7 @@ export default function AdminRegisterPage() {
               autoComplete="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="w-full rounded-xl border border-line bg-paper/50 px-4 py-3 text-sm text-ink outline-none transition focus:border-forest focus:bg-white focus:ring-2 focus:ring-forest/15"
+              className="w-full rounded-md border border-line bg-paper/50 px-4 py-3 text-sm text-ink outline-none transition focus:border-forest focus:bg-white focus:ring-2 focus:ring-forest/15"
               placeholder="+91 9876543210"
               required
             />
@@ -140,7 +140,7 @@ export default function AdminRegisterPage() {
           <button
             type="submit"
             disabled={loading}
-            className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-forest py-3 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-forest-2 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50"
+            className="group inline-flex w-full items-center justify-center gap-2 rounded-md bg-forest py-3 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-forest-2 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50"
           >
             {loading ? (
               <>
@@ -155,7 +155,7 @@ export default function AdminRegisterPage() {
         </form>
       ) : (
         <form onSubmit={handleVerifyOtp} className="space-y-5">
-          <div className="rounded-xl border border-forest/20 bg-forest/5 px-4 py-3 text-xs text-forest">
+          <div className="rounded-md border border-forest/20 bg-forest/5 px-4 py-3 text-xs text-forest">
             OTP sent to <strong>{phone}</strong>. Demo OTP:{" "}
             <strong>123456</strong>.
           </div>
@@ -175,7 +175,7 @@ export default function AdminRegisterPage() {
               onChange={(e) =>
                 setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
               }
-              className="w-full rounded-xl border border-line bg-paper/50 px-4 py-3 text-center font-mono text-lg font-semibold tracking-[0.35em] text-ink outline-none transition focus:border-forest focus:bg-white focus:ring-2 focus:ring-forest/15"
+              className="w-full rounded-md border border-line bg-paper/50 px-4 py-3 text-center font-mono text-lg font-semibold tracking-[0.35em] text-ink outline-none transition focus:border-forest focus:bg-white focus:ring-2 focus:ring-forest/15"
               placeholder="••••••"
               maxLength={6}
               required
@@ -184,7 +184,7 @@ export default function AdminRegisterPage() {
           <button
             type="submit"
             disabled={loading}
-            className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-forest py-3 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-forest-2 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50"
+            className="group inline-flex w-full items-center justify-center gap-2 rounded-md bg-forest py-3 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-forest-2 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50"
           >
             {loading ? (
               <>

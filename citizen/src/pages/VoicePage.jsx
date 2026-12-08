@@ -241,7 +241,7 @@
 //           </header>
 
 //           {!isOnline && (
-//             <div className="rounded-lg bg-mustard/10 border border-mustard/40 p-4 mb-6" role="alert">
+//             <div className="rounded-md bg-mustard/10 border border-mustard/40 p-4 mb-6" role="alert">
 //               <h2 className="font-medium text-mustard-2 mb-1">{copy.offlineTitle}</h2>
 //               <p className="text-sm text-ink-2">{copy.offlineBody}</p>
 //               <Link
@@ -254,7 +254,7 @@
 //           )}
 
 //           {isOnline && capabilitiesLoaded && !voiceAvailable && (
-//             <div className="rounded-lg bg-paper-2 border border-line p-4 mb-6" role="alert">
+//             <div className="rounded-md bg-paper-2 border border-line p-4 mb-6" role="alert">
 //               <h2 className="font-medium text-ink mb-1">{copy.noVoiceTitle}</h2>
 //               <p className="text-sm text-ink-2">{copy.noVoiceBody}</p>
 //               <Link
@@ -266,7 +266,7 @@
 //             </div>
 //           )}
 
-//           <div className="rounded-lg border border-line bg-white p-8">
+//           <div className="rounded-md border border-line bg-white p-8">
 //             <VoiceStage
 //               status={statusLabel}
 //               isOnline={isOnline}
@@ -636,12 +636,12 @@ export default function VoicePage() {
   /* ── Idle / landing state ─────────────────────────────────────────────── */
   if (status === "idle") {
     return (
-      <div className="relative flex h-[calc(100vh-var(--nav-h))] flex-col items-center justify-center overflow-hidden bg-[#0D2349] px-4 text-white">
-        <div className="relative flex flex-col items-center">
-          <div className="relative mb-7 grid h-20 w-20 place-items-center rounded-full bg-[#C2410C] text-white shadow-lg">
+      <div className="flex h-[calc(100vh-var(--nav-h))] flex-col items-center justify-center bg-paper px-4">
+        <div className="w-full max-w-md rounded-md border border-line bg-white p-8 text-center shadow-sm">
+          <div className="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-md bg-[#0D9488] text-white shadow-sm">
             <svg
-              width="30"
-              height="30"
+              width="26"
+              height="26"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -660,14 +660,14 @@ export default function VoicePage() {
             </svg>
           </div>
 
-          <span className="mb-3 rounded-md border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-amber-300">
+          <span className="mb-2.5 inline-block rounded-sm bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#0F766E]">
             Multilingual Voice Helpdesk
           </span>
 
-          <h1 className="font-display text-3xl sm:text-4xl font-bold text-white mb-3 text-center">
+          <h1 className="font-display text-2xl font-bold text-ink mb-2">
             {copy.title}
           </h1>
-          <p className="mb-9 max-w-md text-center text-sm sm:text-base leading-relaxed text-slate-300">
+          <p className="mb-6 text-sm leading-relaxed text-ink-3">
             {copy.subtitle}
           </p>
 
@@ -675,13 +675,13 @@ export default function VoicePage() {
             type="button"
             onClick={onToggle}
             disabled={!micUsable}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#C2410C] px-8 py-3.5 text-base font-semibold text-white shadow-md transition hover:bg-[#9A3412] disabled:opacity-50"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#0D9488] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0F766E] disabled:opacity-50"
           >
             {copy.startConversation}
           </button>
 
           {!micUsable && isOnline && (
-            <p className="mt-4 max-w-sm text-center text-xs text-amber-200">
+            <p className="mt-4 text-center text-xs text-amber-700">
               {capabilitiesLoaded && !voiceAvailable
                 ? copy.noVoiceTitle
                 : copy.loadingVoice}
@@ -734,7 +734,7 @@ export default function VoicePage() {
       <div className="flex-1 overflow-y-auto">
         <div className="mx-auto h-full max-w-[1600px] px-3 py-3 sm:px-4 xl:px-6">
           <div className="grid h-full gap-3 lg:grid-cols-[400px_minmax(0,1fr)]">
-            <aside className="flex min-h-0 flex-col rounded-2xl border border-line bg-white p-3 shadow-sm">
+            <aside className="flex min-h-0 flex-col rounded-md border border-line bg-white p-3 shadow-sm">
               <div className="mb-2 flex items-center justify-between px-1.5">
                 <span className="font-display text-base font-bold text-ink">
                   {isHindi ? "बातचीत" : "Live Transcript"}
@@ -756,7 +756,7 @@ export default function VoicePage() {
               </div>
             </aside>
 
-            <main className="rounded-2xl border border-[#C3D2EA] bg-white px-4 py-4 shadow-sm sm:px-6">
+            <main className="rounded-md border border-[#C3D2EA] bg-white px-4 py-4 shadow-sm sm:px-6">
               <div className="flex h-full flex-col justify-between">
                 <div className="flex flex-col items-center text-center">
                   <div className="mb-2 flex justify-center">
@@ -858,9 +858,9 @@ export default function VoicePage() {
                     <Link
                       key={title}
                       to={`/chat?flow=${encodeURIComponent(flow)}`}
-                      className="group rounded-xl border border-line bg-paper p-2.5 text-center shadow-2xs transition-all hover:-translate-y-0.5 hover:border-[#0C357A] hover:bg-[#EBF1FA] hover:shadow-md"
+                      className="group rounded-md border border-line bg-paper p-2.5 text-center shadow-2xs transition-all hover:-translate-y-0.5 hover:border-[#0C357A] hover:bg-[#EBF1FA] hover:shadow-md"
                     >
-                      <div className="mx-auto mb-1.5 grid h-8 w-8 place-items-center rounded-lg bg-[#0C357A]/10 text-[#0C357A] group-hover:bg-[#0C357A] group-hover:text-white transition-colors">
+                      <div className="mx-auto mb-1.5 grid h-8 w-8 place-items-center rounded-md bg-[#0C357A]/10 text-[#0C357A] group-hover:bg-[#0C357A] group-hover:text-white transition-colors">
                         <Icon size={15} strokeWidth={2.2} />
                       </div>
                       <div className="text-xs font-bold text-ink">

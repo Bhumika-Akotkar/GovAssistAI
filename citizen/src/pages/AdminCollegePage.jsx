@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Save, CheckCircle2 } from "lucide-react";
-import { AdminNav } from "../components/admin/AdminNav";
+import { AdminLayout } from "../components/admin/AdminLayout";
 import { adminFetch, getAdminToken } from "../lib/adminApi";
 
 export default function AdminCollegePage() {
@@ -83,17 +83,16 @@ export default function AdminCollegePage() {
   };
 
   return (
-    <div className="min-h-screen bg-paper">
-      <AdminNav
+    <AdminLayout
         title="College Branding & Helpline Settings"
         subtitle="Configure college identity, toll-free AI calling number, WhatsApp number, and website FAQs."
-      />
+      >
 
       <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
         {loading ? (
           <p className="text-sm text-ink-3">Loading settings…</p>
         ) : (
-          <form onSubmit={handleSave} className="space-y-6 rounded-2xl border border-line bg-white p-6 shadow-sm">
+          <form onSubmit={handleSave} className="space-y-6 rounded-md border border-line bg-white p-6 shadow-sm">
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label className="block text-xs font-semibold text-ink-2">College Name</label>
@@ -102,7 +101,7 @@ export default function AdminCollegePage() {
                   required
                   value={form.collegeName}
                   onChange={(e) => setForm({ ...form, collegeName: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-line bg-paper/50 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-md border border-line bg-paper/50 px-3 py-2 text-sm"
                 />
               </div>
               <div>
@@ -111,7 +110,7 @@ export default function AdminCollegePage() {
                   type="text"
                   value={form.shortName}
                   onChange={(e) => setForm({ ...form, shortName: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-line bg-paper/50 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-md border border-line bg-paper/50 px-3 py-2 text-sm"
                 />
               </div>
               <div className="sm:col-span-2">
@@ -120,7 +119,7 @@ export default function AdminCollegePage() {
                   type="text"
                   value={form.tagline}
                   onChange={(e) => setForm({ ...form, tagline: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-line bg-paper/50 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-md border border-line bg-paper/50 px-3 py-2 text-sm"
                 />
               </div>
               <div>
@@ -130,7 +129,7 @@ export default function AdminCollegePage() {
                   value={form.tollFreeNumber}
                   onChange={(e) => setForm({ ...form, tollFreeNumber: e.target.value })}
                   placeholder="+18389664013"
-                  className="mt-1 w-full rounded-xl border border-line bg-paper/50 px-3 py-2 text-sm font-mono"
+                  className="mt-1 w-full rounded-md border border-line bg-paper/50 px-3 py-2 text-sm font-mono"
                 />
               </div>
               <div>
@@ -139,7 +138,7 @@ export default function AdminCollegePage() {
                   type="text"
                   value={form.whatsappNumber}
                   onChange={(e) => setForm({ ...form, whatsappNumber: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-line bg-paper/50 px-3 py-2 text-sm font-mono"
+                  className="mt-1 w-full rounded-md border border-line bg-paper/50 px-3 py-2 text-sm font-mono"
                 />
               </div>
               <div>
@@ -148,7 +147,7 @@ export default function AdminCollegePage() {
                   type="email"
                   value={form.supportEmail}
                   onChange={(e) => setForm({ ...form, supportEmail: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-line bg-paper/50 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-md border border-line bg-paper/50 px-3 py-2 text-sm"
                 />
               </div>
               <div>
@@ -157,7 +156,7 @@ export default function AdminCollegePage() {
                   type="text"
                   value={form.academicYear}
                   onChange={(e) => setForm({ ...form, academicYear: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-line bg-paper/50 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-md border border-line bg-paper/50 px-3 py-2 text-sm"
                 />
               </div>
               <div className="sm:col-span-2">
@@ -166,7 +165,7 @@ export default function AdminCollegePage() {
                   type="text"
                   value={form.campusAddress}
                   onChange={(e) => setForm({ ...form, campusAddress: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-line bg-paper/50 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-md border border-line bg-paper/50 px-3 py-2 text-sm"
                 />
               </div>
             </div>
@@ -187,7 +186,7 @@ export default function AdminCollegePage() {
                 rows={4}
                 value={form.highlightsJson}
                 onChange={(e) => setForm({ ...form, highlightsJson: e.target.value })}
-                className="mt-1 w-full rounded-xl border border-line bg-paper/50 p-3 font-mono text-xs"
+                className="mt-1 w-full rounded-md border border-line bg-paper/50 p-3 font-mono text-xs"
               />
             </div>
 
@@ -197,7 +196,7 @@ export default function AdminCollegePage() {
                 rows={6}
                 value={form.faqsJson}
                 onChange={(e) => setForm({ ...form, faqsJson: e.target.value })}
-                className="mt-1 w-full rounded-xl border border-line bg-paper/50 p-3 font-mono text-xs"
+                className="mt-1 w-full rounded-md border border-line bg-paper/50 p-3 font-mono text-xs"
               />
             </div>
 
@@ -205,7 +204,7 @@ export default function AdminCollegePage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 rounded-xl bg-forest px-5 py-2.5 text-sm font-semibold text-white hover:bg-forest-2 disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-md bg-forest px-5 py-2.5 text-sm font-semibold text-white hover:bg-forest-2 disabled:opacity-60"
               >
                 <Save className="h-4 w-4" />
                 {saving ? "Saving…" : "Save College Settings"}
@@ -222,6 +221,6 @@ export default function AdminCollegePage() {
           </form>
         )}
       </div>
-    </div>
+    </AdminLayout>
   );
 }

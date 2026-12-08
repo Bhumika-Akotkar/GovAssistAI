@@ -13,6 +13,8 @@ import {
   CheckCircle2,
   ArrowRight,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Send,
   ShieldCheck,
   Globe,
@@ -47,6 +49,69 @@ const WHY_CHOOSE_FEATURES = [
   { icon: Calendar, title: "Scheduled Campus Visits", desc: "Book live advisor calls or in-person campus tours anytime." },
 ];
 
+const HERO_SLIDES = [
+  {
+    src: "/assets/corosol/home-slider-zarthi.jpg",
+    tag: "Admissions 2026-27 Open",
+    title: "Industry-Integrated Engineering & Cloud Labs",
+    subtitle: "NAAC A+ Accredited · UG, PG & Doctoral Programs · Up to 100% Merit Scholarships",
+  },
+  {
+    src: "/assets/corosol/glory2026.jpeg",
+    tag: "240+ Recruiting Partners",
+    title: "Glory 2026 · 94% Placement Record",
+    subtitle: "Leading recruiters across AI, Core Engineering, Cloud & FinTech",
+  },
+  {
+    src: "/assets/corosol/innovation-hackathon.jpeg",
+    tag: "Innovation & Research",
+    title: "National Innovation Hackathon & Tech Labs",
+    subtitle: "Hands-on prototyping in GenAI, IoT, Robotics & Embedded Systems",
+  },
+  {
+    src: "/assets/corosol/samadhan-2025.jpg",
+    tag: "National Recognition",
+    title: "Samadhan 2025 · Student Innovation Showcase",
+    subtitle: "Real-world engineering solutions built by our undergraduate cohorts",
+  },
+  {
+    src: "/assets/corosol/award-2026.jpeg",
+    tag: "Academic Excellence",
+    title: "Award 2026 · Recognized for Technical Education",
+    subtitle: "Merit scholarships, UGC-compliant fee transparency & 12-language support",
+  },
+  {
+    src: "/assets/corosol/coe-01.jpg",
+    tag: "Centers of Excellence",
+    title: "Dedicated Centers of Excellence on Campus",
+    subtitle: "Industry-backed certification labs and live mentorship programs",
+  },
+  {
+    src: "/assets/corosol/quad-torc.jpg",
+    tag: "Experiential Learning",
+    title: "Quad-Torc & Motorsport Engineering Teams",
+    subtitle: "Student-led design, fabrication, and national competition teams",
+  },
+  {
+    src: "/assets/corosol/ted-x.jpg",
+    tag: "Campus Life & Leadership",
+    title: "TEDx Campus Talks & Global Speaker Series",
+    subtitle: "Building leadership, communication, and entrepreneurial vision",
+  },
+  {
+    src: "/assets/corosol/silver-jublee-01.jpg",
+    tag: "25+ Years of Legacy",
+    title: "Silver Jubilee Legacy of Academic Excellence",
+    subtitle: "Over two decades of alumni impact across global enterprises",
+  },
+  {
+    src: "/assets/corosol/celebrities.jpg",
+    tag: "Vibrant Campus Culture",
+    title: "Annual Cultural & Technical Festivals",
+    subtitle: "Dynamic student clubs, national fests, and holistic campus life",
+  },
+];
+
 const DEFAULT_FLOWS = [
   { slug: "admission-guide", name: "Guided Admission Assistant", description: "Eligibility, dates & seat checklist", category: "admission" },
   { slug: "fee-calculator", name: "Interactive Fee Calculator", description: "Tuition, hostel, mess & waiver breakdown", category: "fees" },
@@ -65,6 +130,16 @@ export default function HomePage() {
   const [degreeFilter, setDegreeFilter] = useState("ALL");
   const [programSearch, setProgramSearch] = useState("");
   const [openFaq, setOpenFaq] = useState(0);
+  const [heroIdx, setHeroIdx] = useState(0);
+  const [heroPaused, setHeroPaused] = useState(false);
+
+  useEffect(() => {
+    if (heroPaused) return undefined;
+    const timer = setInterval(() => {
+      setHeroIdx((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [heroPaused]);
 
   const [calcSlug, setCalcSlug] = useState("btech-cse-ai");
   const [calcHostel, setCalcHostel] = useState(true);
@@ -216,127 +291,62 @@ export default function HomePage() {
 
   return (
     <div className="bg-paper text-ink">
-      {/* ── 1. HERO BANNER ───────────────────────────────────────────────── */}
-      <section className="bg-[#0D2349] pt-12 pb-24 text-white sm:pt-16 sm:pb-28">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="grid items-center gap-10 lg:grid-cols-12">
-            {/* Left Hero Copy */}
-            <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-xs font-semibold text-amber-300">
-                <span>
-                  {college.admissionsOpen
-                    ? `Admissions ${college.academicYear || "2026-27"} Open`
-                    : "24x7 Student Helpdesk"}
-                </span>
-                <span className="text-slate-300">· NAAC A+ Accredited</span>
-              </div>
+      {/* ── 1. HERO IMAGE AUTO-CAROUSEL ───────────────────────────────────── */}
+      <section
+        className="relative w-full overflow-hidden bg-[#0D2349]"
+        onMouseEnter={() => setHeroPaused(true)}
+        onMouseLeave={() => setHeroPaused(false)}
+      >
+        <div className="relative h-[380px] sm:h-[480px] lg:h-[560px] w-full">
+          {HERO_SLIDES.map((slide, idx) => (
+            <img
+              key={slide.src}
+              src={slide.src}
+              alt={slide.title}
+              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
+                idx === heroIdx ? "opacity-100" : "opacity-0 pointer-events-none"
+              }`}
+            />
+          ))}
 
-              <h1 className="mt-5 font-display text-3xl font-bold tracking-tight text-white sm:text-5xl leading-[1.1]">
-                {college.collegeName}
-              </h1>
+          {/* Prev / Next Controls */}
+          <button
+            type="button"
+            onClick={() => setHeroIdx((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}
+            aria-label="Previous slide"
+            className="absolute left-3 top-1/2 z-10 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-sm border border-white/25 bg-slate-950/45 text-white transition hover:bg-slate-950/75"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setHeroIdx((prev) => (prev + 1) % HERO_SLIDES.length)}
+            aria-label="Next slide"
+            className="absolute right-3 top-1/2 z-10 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-sm border border-white/25 bg-slate-950/45 text-white transition hover:bg-slate-950/75"
+          >
+            <ChevronRight className="h-5 w-5" />
+          </button>
 
-              <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">
-                {college.tagline}. Explore UG &amp; PG programs, calculate exact fees with merit waivers,
-                and speak with our admissions desk via{" "}
-                <strong className="font-semibold text-white">
-                  Web Chat, Voice, WhatsApp, or Toll-Free Call
-                </strong>
-                .
-              </p>
-
-              {/* Clean, restrained action buttons */}
-              <div className="mt-7 flex flex-wrap gap-3">
-                <button
-                  type="button"
-                  onClick={() => openChat()}
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#C2410C] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#9A3412]"
-                >
-                  <MessageSquare className="h-4 w-4" />
-                  Chat with Admissions
-                </button>
-                <Link
-                  to="/voice"
-                  className="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/20"
-                >
-                  <Mic className="h-4 w-4 text-amber-300" />
-                  Voice Helpdesk
-                </Link>
-                <Link
-                  to="/whatsapp"
-                  className="inline-flex items-center gap-2 rounded-lg border border-white/20 bg-white/5 px-5 py-3 text-sm font-semibold text-slate-100 transition hover:bg-white/15"
-                >
-                  <MessageCircle className="h-4 w-4 text-emerald-400" />
-                  WhatsApp
-                </Link>
-                <a
-                  href={`tel:${tollFree}`}
-                  className="inline-flex items-center gap-2 rounded-lg border border-white/20 bg-white/5 px-5 py-3 text-sm font-semibold text-slate-100 transition hover:bg-white/15"
-                >
-                  <PhoneCall className="h-4 w-4 text-amber-300" />
-                  {tollFree}
-                </a>
-              </div>
-
-              <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-300">
-                <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="h-3.5 w-3.5 text-amber-400" />
-                  {college.campusAddress}
-                </span>
-                <Link to="/chat" className="font-semibold text-amber-300 hover:underline">
-                  Open Full Chat Workspace →
-                </Link>
-              </div>
-            </div>
-
-            {/* Right Panel: Quick Guided Workflows Card */}
-            <div className="lg:col-span-5">
-              <div className="rounded-2xl border border-slate-200 bg-white p-6 text-ink shadow-xl">
-                <div className="flex items-center justify-between gap-2 pb-3 border-b border-line">
-                  <div>
-                    <h2 className="font-display text-base font-bold text-ink">
-                      Guided Admissions Tools
-                    </h2>
-                    <p className="text-xs text-ink-3">
-                      Select a workflow to begin in chat
-                    </p>
-                  </div>
-                  <GraduationCap className="h-5 w-5 text-[#123163]" />
-                </div>
-
-                <div className="mt-4 space-y-2.5">
-                  {displayFlows.slice(0, 4).map((flow) => (
-                    <button
-                      key={flow.slug}
-                      type="button"
-                      onClick={() => openChat({ flow: flow.slug })}
-                      className="flex w-full items-center justify-between rounded-xl border border-line bg-paper p-3.5 text-left transition hover:border-[#123163] hover:bg-white group"
-                    >
-                      <div className="pr-3">
-                        <div className="text-sm font-semibold text-ink group-hover:text-[#123163]">
-                          {flow.name}
-                        </div>
-                        <div className="text-xs text-ink-3 line-clamp-1">{flow.description}</div>
-                      </div>
-                      <ArrowRight className="h-4 w-4 shrink-0 text-ink-3 transition group-hover:translate-x-0.5 group-hover:text-[#123163]" />
-                    </button>
-                  ))}
-                </div>
-
-                <div className="mt-4 flex items-center justify-between border-t border-line pt-3.5 text-xs text-ink-3">
-                  <span>24x7 Toll-Free Helpline</span>
-                  <a href={`tel:${tollFree}`} className="font-semibold text-[#123163] hover:underline">
-                    {tollFree}
-                  </a>
-                </div>
-              </div>
-            </div>
+          {/* Slide Indicators */}
+          <div className="absolute bottom-4 right-4 z-10 flex items-center gap-1.5 sm:bottom-6 sm:right-6">
+            {HERO_SLIDES.map((s, idx) => (
+              <button
+                key={s.src}
+                type="button"
+                aria-label={`Go to slide ${idx + 1}`}
+                onClick={() => setHeroIdx(idx)}
+                className={`h-1.5 rounded-sm transition-all ${
+                  idx === heroIdx ? "w-7 bg-[#0D9488]" : "w-3 bg-white/50 hover:bg-white/80"
+                }`}
+              />
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ── 2. OVERLAPPING STATS RIBBON ──────────────────────────────────── */}
-      <section className="relative z-20 mx-auto -mt-12 max-w-6xl px-4 sm:px-6">
-        <div className="grid grid-cols-2 gap-3 rounded-2xl border border-line bg-white p-4 shadow-md sm:grid-cols-4 sm:gap-0 sm:divide-x sm:divide-line sm:p-6">
+      {/* ── 2. STATS RIBBON ───────────────────────────────────────────────── */}
+      <section className="relative z-20 mx-auto -mt-6 max-w-6xl px-4 sm:px-6">
+        <div className="grid grid-cols-2 gap-3 rounded-md border border-line bg-white p-4 shadow-sm sm:grid-cols-4 sm:gap-0 sm:divide-x sm:divide-line sm:p-5">
           {highlights.map((item, i) => (
             <div key={i} className="px-3 py-1 text-center sm:px-5">
               <div className="font-display text-2xl font-bold text-[#123163] sm:text-3xl tabular-nums">
@@ -352,7 +362,7 @@ export default function HomePage() {
 
       {/* ── 3. ADMISSIONS NOTICE BAR ─────────────────────────────────────── */}
       <section className="mx-auto max-w-6xl px-4 pt-8 pb-4 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50/70 px-5 py-3 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-amber-200 bg-amber-50/70 px-5 py-3 text-xs">
           <div className="flex items-center gap-2 font-medium text-amber-950">
             <span className="rounded bg-[#D97706] px-2 py-0.5 text-[10px] font-bold uppercase text-white">
               Update
@@ -392,9 +402,9 @@ export default function HomePage() {
               return (
                 <div
                   key={feat.title}
-                  className="rounded-xl border border-white/10 bg-[#143061] p-5 transition hover:border-amber-400/40"
+                  className="rounded-md border border-white/10 bg-[#143061] p-5 transition hover:border-amber-400/40"
                 >
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 text-amber-400">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-md bg-white/10 text-amber-400">
                     <Icon className="h-5 w-5" />
                   </div>
                   <h3 className="mt-3.5 font-display text-sm font-bold text-white">
@@ -434,9 +444,9 @@ export default function HomePage() {
           <button
             type="button"
             onClick={() => openChat()}
-            className="group rounded-xl border border-line bg-white p-5 text-left transition hover:border-[#123163] hover:shadow-sm"
+            className="group rounded-md border border-line bg-white p-5 text-left transition hover:border-[#123163] hover:shadow-sm"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#123163]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-md bg-[#EEF4FF] text-[#123163]">
               <MessageSquare className="h-5 w-5" />
             </div>
             <h3 className="mt-4 font-display text-base font-bold text-ink group-hover:text-[#123163]">
@@ -452,9 +462,9 @@ export default function HomePage() {
 
           <Link
             to="/voice"
-            className="group rounded-xl border border-line bg-white p-5 transition hover:border-[#C2410C] hover:shadow-sm"
+            className="group rounded-md border border-line bg-white p-5 transition hover:border-[#C2410C] hover:shadow-sm"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-orange-50 text-[#C2410C]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-md bg-orange-50 text-[#C2410C]">
               <Mic className="h-5 w-5" />
             </div>
             <h3 className="mt-4 font-display text-base font-bold text-ink group-hover:text-[#C2410C]">
@@ -470,9 +480,9 @@ export default function HomePage() {
 
           <Link
             to="/whatsapp"
-            className="group rounded-xl border border-line bg-white p-5 transition hover:border-teal-700 hover:shadow-sm"
+            className="group rounded-md border border-line bg-white p-5 transition hover:border-teal-700 hover:shadow-sm"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
+            <div className="flex h-10 w-10 items-center justify-center rounded-md bg-emerald-50 text-emerald-700">
               <MessageCircle className="h-5 w-5" />
             </div>
             <h3 className="mt-4 font-display text-base font-bold text-ink group-hover:text-emerald-700">
@@ -488,9 +498,9 @@ export default function HomePage() {
 
           <a
             href={`tel:${tollFree}`}
-            className="group rounded-xl border border-line bg-white p-5 transition hover:border-amber-600 hover:shadow-sm"
+            className="group rounded-md border border-line bg-white p-5 transition hover:border-amber-600 hover:shadow-sm"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
+            <div className="flex h-10 w-10 items-center justify-center rounded-md bg-amber-50 text-amber-700">
               <PhoneCall className="h-5 w-5" />
             </div>
             <h3 className="mt-4 font-display text-base font-bold text-ink group-hover:text-amber-700">
@@ -524,7 +534,7 @@ export default function HomePage() {
                   key={lvl}
                   type="button"
                   onClick={() => setDegreeFilter(lvl)}
-                  className={`rounded-lg px-4 py-1.5 text-xs font-semibold transition ${
+                  className={`rounded-md px-4 py-1.5 text-xs font-semibold transition ${
                     degreeFilter === lvl
                       ? "bg-[#123163] text-white"
                       : "border border-line bg-paper text-ink-2 hover:bg-paper-2"
@@ -538,7 +548,7 @@ export default function HomePage() {
                 value={programSearch}
                 onChange={(e) => setProgramSearch(e.target.value)}
                 placeholder="Search course or dept…"
-                className="rounded-lg border border-line bg-paper px-3.5 py-1.5 text-xs text-ink focus:border-[#123163] focus:outline-none"
+                className="rounded-md border border-line bg-paper px-3.5 py-1.5 text-xs text-ink focus:border-[#123163] focus:outline-none"
               />
             </div>
           </div>
@@ -547,7 +557,7 @@ export default function HomePage() {
             {filteredPrograms.map((prog) => (
               <div
                 key={prog.slug}
-                className="flex flex-col justify-between rounded-xl border border-line bg-paper/50 p-6 transition hover:border-[#94A3B8] hover:bg-white hover:shadow-sm"
+                className="flex flex-col justify-between rounded-md border border-line bg-paper/50 p-6 transition hover:border-[#94A3B8] hover:bg-white hover:shadow-sm"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
@@ -565,7 +575,7 @@ export default function HomePage() {
                   <p className="mt-1 text-xs font-semibold text-[#C2410C]">{prog.department}</p>
                   <p className="mt-2 text-sm text-ink-2 line-clamp-2">{prog.description}</p>
 
-                  <div className="mt-4 space-y-1.5 rounded-lg border border-line bg-white p-3.5 text-xs">
+                  <div className="mt-4 space-y-1.5 rounded-md border border-line bg-white p-3.5 text-xs">
                     <div className="flex justify-between">
                       <span className="text-ink-3">Annual Tuition</span>
                       <span className="font-bold text-ink tabular-nums">{formatINR(prog.annualTuitionFee)}</span>
@@ -595,7 +605,7 @@ export default function HomePage() {
                       setCalcSlug(prog.slug);
                       document.getElementById("fee-calculator")?.scrollIntoView({ behavior: "smooth" });
                     }}
-                    className="flex-1 rounded-lg border border-line bg-white px-3 py-2 text-xs font-semibold text-ink transition hover:border-[#123163] hover:text-[#123163]"
+                    className="flex-1 rounded-md border border-line bg-white px-3 py-2 text-xs font-semibold text-ink transition hover:border-[#123163] hover:text-[#123163]"
                   >
                     Calculate Fee
                   </button>
@@ -606,7 +616,7 @@ export default function HomePage() {
                         prompt: `Tell me admission details, eligibility, and fees for ${prog.name}`,
                       })
                     }
-                    className="flex-1 rounded-lg bg-[#123163] px-3 py-2 text-center text-xs font-semibold text-white transition hover:bg-[#1B458B]"
+                    className="flex-1 rounded-md bg-[#123163] px-3 py-2 text-center text-xs font-semibold text-white transition hover:bg-[#1B458B]"
                   >
                     Ask Helpdesk
                   </button>
@@ -641,7 +651,7 @@ export default function HomePage() {
                     onClick={() =>
                       openChat({ prompt: `Tell me about courses and placements in ${d.name}` })
                     }
-                    className="rounded-xl border border-white/10 bg-[#143061] p-3.5 text-left transition hover:border-amber-400/50"
+                    className="rounded-md border border-white/10 bg-[#143061] p-3.5 text-left transition hover:border-amber-400/50"
                   >
                     <div className="text-xs font-bold text-white">{d.name}</div>
                     <div className="mt-1 text-[11px] text-amber-300">
@@ -659,7 +669,7 @@ export default function HomePage() {
                     key={flow.slug}
                     type="button"
                     onClick={() => openChat({ flow: flow.slug })}
-                    className={`group flex flex-col justify-between rounded-xl border p-5 text-left transition ${
+                    className={`group flex flex-col justify-between rounded-md border p-5 text-left transition ${
                       i === 0
                         ? "border-[#C2410C] bg-[#C2410C] text-white"
                         : "border-white/10 bg-[#143061] text-white hover:border-white/30"
@@ -714,7 +724,7 @@ export default function HomePage() {
                 .
               </p>
 
-              <div className="mt-6 space-y-4 rounded-2xl border border-line bg-white p-6 shadow-xs">
+              <div className="mt-6 space-y-4 rounded-md border border-line bg-white p-6 shadow-xs">
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-ink-3">
                     Select Program
@@ -722,7 +732,7 @@ export default function HomePage() {
                   <select
                     value={calcSlug}
                     onChange={(e) => setCalcSlug(e.target.value)}
-                    className="mt-1.5 w-full rounded-lg border border-line bg-paper px-3.5 py-2.5 text-sm font-medium text-ink focus:border-[#123163] focus:outline-none"
+                    className="mt-1.5 w-full rounded-md border border-line bg-paper px-3.5 py-2.5 text-sm font-medium text-ink focus:border-[#123163] focus:outline-none"
                   >
                     {programs.map((p) => (
                       <option key={p.slug} value={p.slug}>
@@ -733,7 +743,7 @@ export default function HomePage() {
                 </div>
 
                 <div className="grid gap-3 sm:grid-cols-3">
-                  <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-line bg-paper/60 p-3 text-xs font-semibold text-ink transition hover:border-[#123163]">
+                  <label className="flex cursor-pointer items-center gap-2 rounded-md border border-line bg-paper/60 p-3 text-xs font-semibold text-ink transition hover:border-[#123163]">
                     <input
                       type="checkbox"
                       checked={calcHostel}
@@ -742,7 +752,7 @@ export default function HomePage() {
                     />
                     <span>Hostel ({formatINR(calcProgram?.hostelFee)})</span>
                   </label>
-                  <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-line bg-paper/60 p-3 text-xs font-semibold text-ink transition hover:border-[#123163]">
+                  <label className="flex cursor-pointer items-center gap-2 rounded-md border border-line bg-paper/60 p-3 text-xs font-semibold text-ink transition hover:border-[#123163]">
                     <input
                       type="checkbox"
                       checked={calcMess}
@@ -751,7 +761,7 @@ export default function HomePage() {
                     />
                     <span>Mess ({formatINR(calcProgram?.messFee)})</span>
                   </label>
-                  <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-line bg-paper/60 p-3 text-xs font-semibold text-ink transition hover:border-[#123163]">
+                  <label className="flex cursor-pointer items-center gap-2 rounded-md border border-line bg-paper/60 p-3 text-xs font-semibold text-ink transition hover:border-[#123163]">
                     <input
                       type="checkbox"
                       checked={calcTransport}
@@ -773,7 +783,7 @@ export default function HomePage() {
                     placeholder="e.g. 88"
                     value={calcMarks}
                     onChange={(e) => setCalcMarks(e.target.value)}
-                    className="mt-1.5 w-full rounded-lg border border-line bg-paper px-3.5 py-2.5 text-sm text-ink focus:border-[#123163] focus:outline-none"
+                    className="mt-1.5 w-full rounded-md border border-line bg-paper px-3.5 py-2.5 text-sm text-ink focus:border-[#123163] focus:outline-none"
                   />
                 </div>
               </div>
@@ -781,7 +791,7 @@ export default function HomePage() {
 
             <div className="lg:col-span-6">
               {feeSummary && (
-                <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-sm">
+                <div className="overflow-hidden rounded-md border border-line bg-white shadow-sm">
                   <div className="bg-[#123163] px-6 py-5 text-white">
                     <div className="flex items-center justify-between gap-2">
                       <div>
@@ -806,7 +816,7 @@ export default function HomePage() {
                       </dd>
                     </div>
                     {feeSummary.discount > 0 && (
-                      <div className="flex justify-between rounded-lg border border-teal-200 bg-teal-50 px-3 py-2 text-teal-900">
+                      <div className="flex justify-between rounded-md border border-teal-200 bg-teal-50 px-3 py-2 text-teal-900">
                         <dt className="font-medium">
                           Waiver ({feeSummary.waiverPct}% — {feeSummary.waiverName})
                         </dt>
@@ -841,7 +851,7 @@ export default function HomePage() {
                       <dt>One-Time Admission &amp; Caution Deposit</dt>
                       <dd className="tabular-nums">{formatINR(feeSummary.otherTotal)}</dd>
                     </div>
-                    <div className="flex items-center justify-between rounded-xl border border-line bg-[#EEF4FF] p-4 text-base font-bold text-[#123163]">
+                    <div className="flex items-center justify-between rounded-md border border-line bg-[#EEF4FF] p-4 text-base font-bold text-[#123163]">
                       <dt>Estimated Year 1 Total</dt>
                       <dd className="text-xl tabular-nums">{formatINR(feeSummary.firstYearTotal)}</dd>
                     </div>
@@ -853,7 +863,7 @@ export default function HomePage() {
                           prompt: `Calculate fees and installment plan for ${calcProgram.name}${calcMarks ? ` with ${calcMarks}% marks` : ""}`,
                         })
                       }
-                      className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#123163] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1B458B]"
+                      className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#123163] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1B458B]"
                     >
                       <MessageSquare className="h-4 w-4" />
                       Discuss Fee Plan &amp; Loans in Chat
@@ -880,7 +890,7 @@ export default function HomePage() {
               {recruiters.slice(0, 10).map((company) => (
                 <span
                   key={company}
-                  className="rounded-lg border border-line bg-white px-3.5 py-1.5 text-xs font-semibold text-ink-2"
+                  className="rounded-md border border-line bg-white px-3.5 py-1.5 text-xs font-semibold text-ink-2"
                 >
                   {company}
                 </span>
@@ -906,7 +916,7 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => openChat({ flow: "scholarship-finder" })}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#123163] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1B458B]"
+              className="inline-flex items-center gap-2 rounded-md bg-[#123163] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1B458B]"
             >
               Check Scholarship Eligibility
               <ArrowRight className="h-4 w-4" />
@@ -917,7 +927,7 @@ export default function HomePage() {
             {scholarships.map((s) => (
               <div
                 key={s.slug}
-                className="flex flex-col justify-between rounded-xl border border-line bg-paper/50 p-6 transition hover:border-[#94A3B8] hover:bg-white hover:shadow-sm"
+                className="flex flex-col justify-between rounded-md border border-line bg-paper/50 p-6 transition hover:border-[#94A3B8] hover:bg-white hover:shadow-sm"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
@@ -932,7 +942,7 @@ export default function HomePage() {
                   <p className="mt-1 text-sm font-semibold text-[#123163]">{s.benefitAmount}</p>
                   <p className="mt-2 text-sm text-ink-2">{s.description}</p>
                   {s.requiredDocuments && (
-                    <p className="mt-3 rounded-lg border border-line bg-white p-3 text-xs text-ink-3">
+                    <p className="mt-3 rounded-md border border-line bg-white p-3 text-xs text-ink-3">
                       <strong className="text-ink">Documents:</strong> {s.requiredDocuments}
                     </p>
                   )}
@@ -955,8 +965,8 @@ export default function HomePage() {
       {/* ── 11. ADMISSIONS PROCESS, HOSTEL & PLACEMENTS ──────────────────── */}
       <section id="admissions-timeline" className="border-t border-line bg-paper py-14">
         <div className="mx-auto grid max-w-6xl gap-6 px-4 sm:px-6 lg:grid-cols-3">
-          <div className="rounded-xl border border-line bg-white p-6">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#123163]">
+          <div className="rounded-md border border-line bg-white p-6">
+            <div className="flex h-10 w-10 items-center justify-center rounded-md bg-[#EEF4FF] text-[#123163]">
               <GraduationCap className="h-5 w-5" />
             </div>
             <h3 className="mt-4 font-display text-lg font-bold text-ink">
@@ -982,9 +992,9 @@ export default function HomePage() {
             </ol>
           </div>
 
-          <div className="flex flex-col justify-between rounded-xl border border-line bg-white p-6">
+          <div className="flex flex-col justify-between rounded-md border border-line bg-white p-6">
             <div>
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-orange-50 text-[#C2410C]">
+              <div className="flex h-10 w-10 items-center justify-center rounded-md bg-orange-50 text-[#C2410C]">
                 <Building2 className="h-5 w-5" />
               </div>
               <h3 className="mt-4 font-display text-lg font-bold text-ink">
@@ -1004,9 +1014,9 @@ export default function HomePage() {
             </button>
           </div>
 
-          <div className="flex flex-col justify-between rounded-xl border border-line bg-white p-6">
+          <div className="flex flex-col justify-between rounded-md border border-line bg-white p-6">
             <div>
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-teal-50 text-teal-700">
+              <div className="flex h-10 w-10 items-center justify-center rounded-md bg-teal-50 text-teal-700">
                 <Briefcase className="h-5 w-5" />
               </div>
               <h3 className="mt-4 font-display text-lg font-bold text-ink">
@@ -1044,7 +1054,7 @@ export default function HomePage() {
                 return (
                   <div
                     key={idx}
-                    className={`rounded-xl border transition ${
+                    className={`rounded-md border transition ${
                       isOpen ? "border-[#123163] bg-paper" : "border-line bg-paper/40"
                     }`}
                   >
@@ -1074,7 +1084,7 @@ export default function HomePage() {
           <div className="lg:col-span-5">
             <form
               onSubmit={handleInquirySubmit}
-              className="rounded-2xl border border-line bg-paper p-6 shadow-xs"
+              className="rounded-md border border-line bg-paper p-6 shadow-xs"
             >
               <div className="inline-flex items-center gap-1.5 rounded-md bg-[#EEF4FF] px-2.5 py-1 text-[11px] font-semibold text-[#123163]">
                 <BookOpen className="h-3.5 w-3.5" />
@@ -1092,7 +1102,7 @@ export default function HomePage() {
                   placeholder="Student Full Name"
                   value={inquiryForm.studentName}
                   onChange={(e) => setInquiryForm({ ...inquiryForm, studentName: e.target.value })}
-                  className="w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm focus:border-[#123163] focus:outline-none"
+                  className="w-full rounded-md border border-line bg-white px-3.5 py-2.5 text-sm focus:border-[#123163] focus:outline-none"
                 />
                 <input
                   required
@@ -1100,21 +1110,21 @@ export default function HomePage() {
                   placeholder="Phone / WhatsApp Number"
                   value={inquiryForm.phone}
                   onChange={(e) => setInquiryForm({ ...inquiryForm, phone: e.target.value })}
-                  className="w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm focus:border-[#123163] focus:outline-none"
+                  className="w-full rounded-md border border-line bg-white px-3.5 py-2.5 text-sm focus:border-[#123163] focus:outline-none"
                 />
                 <input
                   type="email"
                   placeholder="Email Address (optional)"
                   value={inquiryForm.email}
                   onChange={(e) => setInquiryForm({ ...inquiryForm, email: e.target.value })}
-                  className="w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm focus:border-[#123163] focus:outline-none"
+                  className="w-full rounded-md border border-line bg-white px-3.5 py-2.5 text-sm focus:border-[#123163] focus:outline-none"
                 />
                 <select
                   value={inquiryForm.programInterest}
                   onChange={(e) =>
                     setInquiryForm({ ...inquiryForm, programInterest: e.target.value })
                   }
-                  className="w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm focus:border-[#123163] focus:outline-none"
+                  className="w-full rounded-md border border-line bg-white px-3.5 py-2.5 text-sm focus:border-[#123163] focus:outline-none"
                 >
                   {programs.map((p) => (
                     <option key={p.slug} value={p.name}>
@@ -1127,12 +1137,12 @@ export default function HomePage() {
                   placeholder="Questions about fees, scholarship, or hostel?"
                   value={inquiryForm.notes}
                   onChange={(e) => setInquiryForm({ ...inquiryForm, notes: e.target.value })}
-                  className="w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm focus:border-[#123163] focus:outline-none"
+                  className="w-full rounded-md border border-line bg-white px-3.5 py-2.5 text-sm focus:border-[#123163] focus:outline-none"
                 />
                 <button
                   type="submit"
                   disabled={inquiryStatus === "submitting"}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#123163] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#1B458B] disabled:opacity-60"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#123163] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#1B458B] disabled:opacity-60"
                 >
                   <Send className="h-4 w-4" />
                   {inquiryStatus === "submitting" ? "Submitting…" : "Submit Inquiry"}
@@ -1171,14 +1181,14 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => openChat()}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#C2410C] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#9A3412]"
+              className="inline-flex items-center gap-2 rounded-md bg-[#C2410C] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#9A3412]"
             >
               <MessageSquare className="h-4 w-4" />
               Open Chat
             </button>
             <Link
               to="/voice"
-              className="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/20"
+              className="inline-flex items-center gap-2 rounded-md border border-white/25 bg-white/10 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/20"
             >
               <Mic className="h-4 w-4 text-amber-300" />
               Voice Helpdesk

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AdminNav } from "../components/admin/AdminNav";
+import { AdminLayout } from "../components/admin/AdminLayout";
 import { adminFetch, getAdminToken } from "../lib/adminApi";
 
 const STATUSES = ["new", "contacted", "counseling_booked", "admitted", "closed"];
@@ -41,23 +41,22 @@ export default function AdminInquiriesPage() {
   };
 
   return (
-    <div className="min-h-screen bg-paper">
-      <AdminNav
+    <AdminLayout
         title="Student Inquiries & Flow Submissions"
         subtitle="Leads captured across Website Forms, AI Chatbot, Web Voice, WhatsApp, and Toll-Free Calls."
-      />
+      >
 
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         {loading ? (
           <p className="text-sm text-ink-3">Loading inquiries…</p>
         ) : inquiries.length === 0 ? (
-          <div className="rounded-2xl border border-line bg-white p-8 text-center text-sm text-ink-3">
+          <div className="rounded-md border border-line bg-white p-8 text-center text-sm text-ink-3">
             No student inquiries recorded yet.
           </div>
         ) : (
           <div className="space-y-3">
             {inquiries.map((inq) => (
-              <div key={inq.id} className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
+              <div key={inq.id} className="flex flex-col gap-3 rounded-md border border-line bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="rounded-full bg-forest/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase text-forest">
@@ -86,7 +85,7 @@ export default function AdminInquiriesPage() {
                 <select
                   value={inq.status}
                   onChange={(e) => updateStatus(inq.id, e.target.value)}
-                  className="rounded-xl border border-line bg-paper px-3 py-1.5 text-xs font-semibold text-ink"
+                  className="rounded-md border border-line bg-paper px-3 py-1.5 text-xs font-semibold text-ink"
                 >
                   {STATUSES.map((s) => (
                     <option key={s} value={s}>{s}</option>
@@ -97,6 +96,6 @@ export default function AdminInquiriesPage() {
           </div>
         )}
       </div>
-    </div>
+    </AdminLayout>
   );
 }

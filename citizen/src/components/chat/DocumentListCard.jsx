@@ -24,10 +24,10 @@ export function DocumentListCard({ schemeName, documents = [] }) {
   };
 
   return (
-    <div className="w-full my-3 rounded-xl border border-line bg-white shadow-xs overflow-hidden">
+    <div className="w-full my-3 rounded-md border border-line bg-white shadow-xs overflow-hidden">
       <div className="flex items-center justify-between px-4 py-3 bg-[#123163] text-white">
         <div className="flex items-center gap-2 min-w-0">
-          <div className="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center text-amber-300 shrink-0">
+          <div className="w-7 h-7 rounded-md bg-white/15 flex items-center justify-center text-amber-300 shrink-0">
             <FileText size={16} />
           </div>
           <div className="min-w-0">
@@ -48,7 +48,7 @@ export function DocumentListCard({ schemeName, documents = [] }) {
               key={idx}
               type="button"
               onClick={() => toggle(idx)}
-              className={`w-full text-left flex items-start gap-3 p-3 rounded-xl border transition-all ${
+              className={`w-full text-left flex items-start gap-3 p-3 rounded-md border transition-all ${
                 isChecked
                   ? 'bg-emerald-50/70 border-emerald-200'
                   : 'bg-white border-line hover:border-[#9BB3DB]'

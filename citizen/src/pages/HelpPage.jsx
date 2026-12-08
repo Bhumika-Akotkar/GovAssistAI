@@ -43,8 +43,8 @@ export default function HelpPage() {
 
       <div className="mx-auto max-w-5xl space-y-8 px-4 py-10 sm:px-6">
         <div className="grid gap-5 sm:grid-cols-3">
-          <div className="rounded-xl border border-line bg-white p-6">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#123163]">
+          <div className="rounded-md border border-line bg-white p-6">
+            <div className="flex h-10 w-10 items-center justify-center rounded-md bg-[#EEF4FF] text-[#123163]">
               <PhoneCall className="h-5 w-5" />
             </div>
             <h2 className="mt-4 font-display text-base font-bold text-ink">Toll-Free Helpline</h2>
@@ -59,8 +59,8 @@ export default function HelpPage() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-line bg-white p-6">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-orange-50 text-[#C2410C]">
+          <div className="rounded-md border border-line bg-white p-6">
+            <div className="flex h-10 w-10 items-center justify-center rounded-md bg-orange-50 text-[#C2410C]">
               <Mail className="h-5 w-5" />
             </div>
             <h2 className="mt-4 font-display text-base font-bold text-ink">Admissions Email</h2>
@@ -75,8 +75,8 @@ export default function HelpPage() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-line bg-white p-6">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-teal-50 text-teal-700">
+          <div className="rounded-md border border-line bg-white p-6">
+            <div className="flex h-10 w-10 items-center justify-center rounded-md bg-teal-50 text-teal-700">
               <MapPin className="h-5 w-5" />
             </div>
             <h2 className="mt-4 font-display text-base font-bold text-ink">Campus Address</h2>
@@ -89,7 +89,7 @@ export default function HelpPage() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-line bg-white p-6 sm:p-8">
+        <div className="rounded-md border border-line bg-white p-6 sm:p-8">
           <h2 className="font-display text-xl font-bold text-ink">Choose Your Support Channel</h2>
           <p className="mt-1 text-xs text-ink-3">
             Open the quick chat popup right here, or switch to full-screen Chat, Voice, or WhatsApp.
@@ -98,25 +98,25 @@ export default function HelpPage() {
             <button
               type="button"
               onClick={() => openChat()}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#C2410C] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#9A3412]"
+              className="inline-flex items-center gap-2 rounded-md bg-[#C2410C] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#9A3412]"
             >
               <MessageSquare className="h-4 w-4" /> Open Quick Chat Popup
             </button>
             <Link
               to="/chat"
-              className="inline-flex items-center gap-2 rounded-lg bg-[#123163] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1B458B]"
+              className="inline-flex items-center gap-2 rounded-md bg-[#123163] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1B458B]"
             >
               <MessageSquare className="h-4 w-4" /> Full Web Chat <ArrowRight className="h-3.5 w-3.5" />
             </Link>
             <Link
               to="/voice"
-              className="inline-flex items-center gap-2 rounded-lg border border-line bg-paper px-5 py-2.5 text-xs font-semibold text-ink transition hover:border-[#123163]"
+              className="inline-flex items-center gap-2 rounded-md border border-line bg-paper px-5 py-2.5 text-xs font-semibold text-ink transition hover:border-[#123163]"
             >
               <Mic className="h-4 w-4 text-[#C2410C]" /> Open Voice Desk
             </Link>
             <Link
               to="/whatsapp"
-              className="inline-flex items-center gap-2 rounded-lg border border-line bg-paper px-5 py-2.5 text-xs font-semibold text-ink transition hover:border-teal-700"
+              className="inline-flex items-center gap-2 rounded-md border border-line bg-paper px-5 py-2.5 text-xs font-semibold text-ink transition hover:border-teal-700"
             >
               <MessageCircle className="h-4 w-4 text-teal-700" /> WhatsApp QR &amp; Link
             </Link>

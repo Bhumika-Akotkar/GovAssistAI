@@ -72,7 +72,7 @@
 
 //   return (
 //     <div className="min-h-[70vh] flex flex-col justify-center items-center px-4">
-//       <div className="w-full max-w-md bg-white rounded-2xl shadow-sm border border-line p-8">
+//       <div className="w-full max-w-md bg-white rounded-md shadow-sm border border-line p-8">
 //         <div className="text-center mb-8">
 //           <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-forest-light text-forest mb-4">
 //             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -84,7 +84,7 @@
 //         </div>
 
 //         {error && (
-//           <div className="mb-6 p-4 rounded-lg bg-red-50 text-red-700 text-sm flex items-start gap-2">
+//           <div className="mb-6 p-4 rounded-md bg-red-50 text-red-700 text-sm flex items-start gap-2">
 //             <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 //               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
 //             </svg>
@@ -109,7 +109,7 @@
 //                   value={phone}
 //                   onChange={(e) => setPhone(e.target.value)}
 //                   placeholder="9876543210"
-//                   className="w-full pl-12 pr-4 py-3 rounded-xl border border-line focus:border-forest focus:ring-1 focus:ring-forest outline-none transition-shadow"
+//                   className="w-full pl-12 pr-4 py-3 rounded-md border border-line focus:border-forest focus:ring-1 focus:ring-forest outline-none transition-shadow"
 //                 />
 //               </div>
 //             </div>
@@ -117,7 +117,7 @@
 //             <button
 //               type="submit"
 //               disabled={loading}
-//               className="w-full bg-forest text-white py-3 rounded-xl font-medium hover:bg-forest-dark focus:ring-2 focus:ring-offset-2 focus:ring-forest transition-colors disabled:opacity-50"
+//               className="w-full bg-forest text-white py-3 rounded-md font-medium hover:bg-forest-dark focus:ring-2 focus:ring-offset-2 focus:ring-forest transition-colors disabled:opacity-50"
 //             >
 //               {loading ? 'Sending...' : 'Send OTP'}
 //             </button>
@@ -135,7 +135,7 @@
 //                 value={otp}
 //                 onChange={(e) => setOtp(e.target.value)}
 //                 placeholder="123456"
-//                 className="w-full px-4 py-3 rounded-xl border border-line focus:border-forest focus:ring-1 focus:ring-forest outline-none transition-shadow text-center text-lg tracking-widest font-mono"
+//                 className="w-full px-4 py-3 rounded-md border border-line focus:border-forest focus:ring-1 focus:ring-forest outline-none transition-shadow text-center text-lg tracking-widest font-mono"
 //                 maxLength={6}
 //               />
 //               <p className="text-xs text-ink-3 mt-2 text-center">
@@ -146,7 +146,7 @@
 //             <button
 //               type="submit"
 //               disabled={loading}
-//               className="w-full bg-forest text-white py-3 rounded-xl font-medium hover:bg-forest-dark focus:ring-2 focus:ring-offset-2 focus:ring-forest transition-colors disabled:opacity-50"
+//               className="w-full bg-forest text-white py-3 rounded-md font-medium hover:bg-forest-dark focus:ring-2 focus:ring-offset-2 focus:ring-forest transition-colors disabled:opacity-50"
 //             >
 //               {loading ? 'Verifying...' : 'Verify & Login'}
 //             </button>
@@ -339,7 +339,7 @@ export default function LoginPage() {
       />
 
       <div
-        className="relative grid w-full max-w-5xl overflow-hidden rounded-3xl border border-line bg-white shadow-[0_30px_80px_-30px_rgba(22,19,15,0.25)] lg:grid-cols-[1.05fr_1fr]"
+        className="relative grid w-full max-w-5xl overflow-hidden rounded-md border border-line bg-white shadow-[0_30px_80px_-30px_rgba(22,19,15,0.25)] lg:grid-cols-[1.05fr_1fr]"
         role="dialog"
         aria-modal="true"
         aria-labelledby="login-title"
@@ -390,7 +390,7 @@ export default function LoginPage() {
                 key={label}
                 className="flex items-center gap-3 text-sm text-white/90"
               >
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white/15 text-amber-300">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-white/15 text-amber-300">
                   <Icon size={15} strokeWidth={2.2} />
                 </span>
                 {label}
@@ -408,7 +408,7 @@ export default function LoginPage() {
           <div className="mx-auto w-full max-w-sm">
             {/* Mobile brand mark */}
             <div className="mb-8 flex items-center gap-2 lg:hidden">
-              <span className="grid h-9 w-9 place-items-center rounded-lg bg-[#123163] text-amber-300">
+              <span className="grid h-9 w-9 place-items-center rounded-md bg-[#123163] text-amber-300">
                 <ShieldCheck size={18} />
               </span>
               <span className="font-display text-lg font-bold text-ink">
@@ -446,7 +446,7 @@ export default function LoginPage() {
 
             {/* Error */}
             {error && (
-              <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-danger/30 bg-danger/5 px-4 py-3">
+              <div className="mb-5 flex items-start gap-2.5 rounded-md border border-danger/30 bg-danger/5 px-4 py-3">
                 <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-danger/15 text-[11px] font-bold text-danger">
                   !
                 </span>
@@ -481,7 +481,7 @@ export default function LoginPage() {
                         setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))
                       }
                       placeholder="98765 43210"
-                      className="w-full rounded-xl border border-line bg-paper/50 py-3 pl-14 pr-4 text-sm text-ink outline-none transition focus:border-forest focus:bg-white focus:ring-2 focus:ring-forest/15"
+                      className="w-full rounded-md border border-line bg-paper/50 py-3 pl-14 pr-4 text-sm text-ink outline-none transition focus:border-forest focus:bg-white focus:ring-2 focus:ring-forest/15"
                     />
                   </div>
                 </div>
@@ -489,7 +489,7 @@ export default function LoginPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-forest py-3 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-forest-2 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
+                  className="group inline-flex w-full items-center justify-center gap-2 rounded-md bg-forest py-3 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-forest-2 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
                 >
                   {loading ? (
                     <>
@@ -538,13 +538,13 @@ export default function LoginPage() {
                         onKeyDown={(e) => handleOtpKeyDown(i, e)}
                         onPaste={handleOtpPaste}
                         aria-label={`OTP digit ${i + 1}`}
-                        className="h-12 w-full rounded-xl border border-line bg-paper/50 text-center font-mono text-lg font-semibold text-ink outline-none transition focus:border-forest focus:bg-white focus:ring-2 focus:ring-forest/15"
+                        className="h-12 w-full rounded-md border border-line bg-paper/50 text-center font-mono text-lg font-semibold text-ink outline-none transition focus:border-forest focus:bg-white focus:ring-2 focus:ring-forest/15"
                       />
                     ))}
                   </div>
 
                   {demoOtp && (
-                    <div className="mt-3 flex items-center justify-center gap-1.5 rounded-lg border border-mustard/30 bg-mustard/10 px-3 py-2 text-[11px] text-mustard-2">
+                    <div className="mt-3 flex items-center justify-center gap-1.5 rounded-md border border-mustard/30 bg-mustard/10 px-3 py-2 text-[11px] text-mustard-2">
                       <span className="font-semibold">Demo OTP:</span>
                       <span className="font-mono font-bold tracking-widest">
                         {demoOtp}
@@ -556,7 +556,7 @@ export default function LoginPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-forest py-3 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-forest-2 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
+                  className="group inline-flex w-full items-center justify-center gap-2 rounded-md bg-forest py-3 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-forest-2 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
                 >
                   {loading ? (
                     <>

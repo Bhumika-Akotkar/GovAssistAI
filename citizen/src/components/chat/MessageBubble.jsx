@@ -193,7 +193,7 @@ export function MessageBubble({ message, languageCode = 'en', onSend, compact = 
       if (message.toolName === 'save_admission_inquiry' && r.ok) {
         return (
           <div id={message.key ? `msg-${message.key}` : undefined} className={`flex justify-start w-full my-1 ${indentCls}`}>
-            <div className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800">
+            <div className="inline-flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800">
               <Check size={14} className="text-emerald-600" />
               <span>Admission inquiry saved (#{String(r.inquiryId || 'SAVED').slice(-6).toUpperCase()})</span>
             </div>
@@ -313,7 +313,7 @@ export function MessageBubble({ message, languageCode = 'en', onSend, compact = 
       
       {/* Agent Avatar */}
       {!isUser && !compact && (
-        <div className="w-8 h-8 rounded-lg bg-[#123163] flex items-center justify-center shrink-0 mt-5">
+        <div className="w-8 h-8 rounded-md bg-[#123163] flex items-center justify-center shrink-0 mt-5">
           <GraduationCap size={15} className="text-amber-300" />
         </div>
       )}
@@ -339,8 +339,8 @@ export function MessageBubble({ message, languageCode = 'en', onSend, compact = 
         <div
           className={`${compact ? 'px-3.5 py-2.5 text-[13.5px]' : 'px-4 py-3 text-[15px]'} leading-relaxed break-words w-full ${
             isUser
-              ? 'bg-[#123163] text-white rounded-2xl rounded-tr-sm shadow-xs'
-              : 'bg-white text-ink border border-line rounded-2xl rounded-tl-sm shadow-xs'
+              ? 'bg-[#123163] text-white rounded-md rounded-tr-sm shadow-xs'
+              : 'bg-white text-ink border border-line rounded-md rounded-tl-sm shadow-xs'
           }`}
           lang={languageCode}
         >
@@ -351,7 +351,7 @@ export function MessageBubble({ message, languageCode = 'en', onSend, compact = 
               <>
                 <MarkdownRenderer content={text} languageCode={languageCode} onSend={onSend} />
                 {mapData && (
-                  <div className="mt-2 w-full h-48 sm:h-64 rounded-xl overflow-hidden border border-line">
+                  <div className="mt-2 w-full h-48 sm:h-64 rounded-md overflow-hidden border border-line">
                     <iframe
                       title="Map location"
                       width="100%"
@@ -424,7 +424,7 @@ export function MessageBubble({ message, languageCode = 'en', onSend, compact = 
 
       {/* User Avatar */}
       {isUser && !compact && (
-        <div className="w-8 h-8 rounded-lg bg-[#334155] flex items-center justify-center shrink-0 mt-5">
+        <div className="w-8 h-8 rounded-md bg-[#334155] flex items-center justify-center shrink-0 mt-5">
           <User size={16} className="text-white" />
         </div>
       )}

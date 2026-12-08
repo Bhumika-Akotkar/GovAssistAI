@@ -48,7 +48,7 @@ export default function CallContactPage({ onClose, returnFocusRef }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="call-dialog-title"
-        className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-line bg-white px-6 py-8 shadow-2xl"
+        className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-md border border-line bg-white px-6 py-8 shadow-2xl"
         onMouseDown={(event) => event.stopPropagation()}
       >
         <button
@@ -72,7 +72,7 @@ export default function CallContactPage({ onClose, returnFocusRef }) {
             Speak directly with our AI calling agent for Admissions, Fee breakdowns, Scholarships, and Campus Visit bookings.
           </p>
 
-          <div className="mt-8 w-full rounded-xl border border-[#C3D2EA] bg-[#F5F8FD] p-6 shadow-sm">
+          <div className="mt-8 w-full rounded-md border border-[#C3D2EA] bg-[#F5F8FD] p-6 shadow-sm">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-3">
               24x7 Toll-Free AI Helpline
             </p>
@@ -87,7 +87,7 @@ export default function CallContactPage({ onClose, returnFocusRef }) {
 
           <a
             href={`tel:${helplineNumber}`}
-            className="mt-6 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#123163] px-5 py-2.5 text-sm font-semibold text-white transition-all hover:bg-[#1B458B]"
+            className="mt-6 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-[#123163] px-5 py-2.5 text-sm font-semibold text-white transition-all hover:bg-[#1B458B]"
           >
             <PhoneCall className="h-4 w-4" aria-hidden="true" />
             Call Now

@@ -36,19 +36,19 @@
   --border-2: #cbd5e1;
   --border-3: #94a3b8;
 
-  --radius-xs: 6px;
-  --radius-sm: 10px;
-  --radius: 14px;
-  --radius-md: 18px;
-  --radius-lg: 24px;
-  --radius-xl: 32px;
+  --radius-xs: 3px;
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
   --radius-pill: 999px;
 
   --font-body: "Inter", system-ui, -apple-system, sans-serif;
   --font-display: "DM Sans", "Inter", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", monospace;
 
-  --nav-h: 68px;
+  --nav-h: 56px;
   --max-w: 1280px;
 
   --ease: cubic-bezier(0.16, 1, 0.3, 1);

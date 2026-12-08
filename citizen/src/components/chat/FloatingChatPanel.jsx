@@ -206,84 +206,54 @@ export default function FloatingChatPanel() {
       role="dialog"
       aria-modal="false"
       aria-label="Admissions Chat Assistant"
-      className="fixed bottom-24 right-3 left-3 sm:left-auto sm:right-6 md:bottom-24 z-[80] flex h-[min(600px,78vh)] w-auto sm:w-[410px] flex-col overflow-hidden rounded-2xl border border-line bg-paper shadow-2xl animate-slide-up"
+      className="fixed bottom-24 right-3 left-3 sm:left-auto sm:right-6 md:bottom-24 z-[80] flex h-[min(590px,78vh)] w-auto sm:w-[390px] flex-col overflow-hidden rounded-md border border-slate-200 bg-white shadow-2xl animate-slide-up"
     >
-      {/* Header */}
-      <div className="bg-[#123163] px-4 py-3 text-white">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="relative grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white/15 text-amber-300">
-              <GraduationCap size={18} />
-              <span
-                className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#123163] ${
-                  isOnline ? "bg-emerald-400" : "bg-amber-400"
-                }`}
-              />
-            </div>
-            <div className="min-w-0">
-              <div className="truncate font-display text-sm font-bold leading-tight">
-                {college.shortName || "HITM"} Admissions Desk
-              </div>
-              <div className="text-[11px] text-slate-300">
-                {!isOnline
-                  ? "Offline — messages queued"
-                  : isConnected
-                    ? "Online · Courses, Fees & Scholarships"
-                    : "Connecting…"}
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1 shrink-0">
-            <button
-              type="button"
-              onClick={handleResetChat}
-              title="New chat"
-              aria-label="Start new chat"
-              className="grid h-8 w-8 place-items-center rounded-lg text-slate-200 transition hover:bg-white/10 hover:text-white"
-            >
-              <Plus size={16} />
-            </button>
-            <button
-              type="button"
-              onClick={handleExpand}
-              title="Expand to full chat"
-              aria-label="Expand to full screen chat"
-              className="grid h-8 w-8 place-items-center rounded-lg text-slate-200 transition hover:bg-white/10 hover:text-white"
-            >
-              <Maximize2 size={15} />
-            </button>
-            <button
-              type="button"
-              onClick={closeChat}
-              title="Close chat"
-              aria-label="Close chat popup"
-              className="grid h-8 w-8 place-items-center rounded-lg text-slate-200 transition hover:bg-white/10 hover:text-white"
-            >
-              <X size={17} />
-            </button>
-          </div>
+      {/* DocsBot-Style Clean Teal Header */}
+      <div className="relative bg-[#0D9488] px-5 pt-6 pb-5 text-center text-white">
+        <div className="absolute right-2.5 top-2.5 flex items-center gap-0.5">
+          <button
+            type="button"
+            onClick={handleResetChat}
+            title="New chat"
+            aria-label="Start new chat"
+            className="grid h-7 w-7 place-items-center rounded-sm text-white/80 transition hover:bg-white/15 hover:text-white"
+          >
+            <Plus size={15} />
+          </button>
+          <button
+            type="button"
+            onClick={handleExpand}
+            title="Expand to full chat"
+            aria-label="Expand to full screen chat"
+            className="grid h-7 w-7 place-items-center rounded-sm text-white/80 transition hover:bg-white/15 hover:text-white"
+          >
+            <Maximize2 size={14} />
+          </button>
+          <button
+            type="button"
+            onClick={closeChat}
+            title="Close chat"
+            aria-label="Close chat popup"
+            className="grid h-7 w-7 place-items-center rounded-sm text-white/80 transition hover:bg-white/15 hover:text-white"
+          >
+            <X size={16} />
+          </button>
         </div>
 
-        <div className="mt-2.5 flex gap-1.5 overflow-x-auto pb-0.5 scrollbar-none">
-          {QUICK_FLOWS.map((flow) => {
-            const Icon = flow.icon;
-            return (
-              <button
-                key={flow.label}
-                type="button"
-                onClick={() => handleSend(flow.prompt)}
-                className="inline-flex shrink-0 items-center gap-1 rounded-md border border-white/15 bg-white/10 px-2.5 py-1 text-[11px] font-medium text-white transition hover:bg-white hover:text-[#123163]"
-              >
-                <Icon size={11} />
-                <span>{flow.label}</span>
-              </button>
-            );
-          })}
+        <div className="mx-auto flex items-center justify-center gap-2">
+          <GraduationCap size={20} className="text-white" />
+          <span className="font-display text-lg font-bold tracking-tight">
+            {college.shortName || "HITM"} Assistant
+          </span>
         </div>
+        <p className="mx-auto mt-1.5 max-w-[260px] text-xs leading-relaxed text-teal-50">
+          {!isOnline
+            ? "Offline — messages will sync when reconnected."
+            : "Ask our AI admissions assistant about courses, fees & scholarships."}
+        </p>
       </div>
 
-      {/* Messages / Empty State */}
+      {/* Messages / DocsBot-Style Empty State */}
       <MessageThread
         messages={messages}
         isThinking={isThinking}
@@ -291,27 +261,41 @@ export default function FloatingChatPanel() {
         onSend={handleSend}
         compact
         emptyState={
-          <div className="flex w-full flex-col items-center text-center">
-            <div className="mb-3 grid h-11 w-11 place-items-center rounded-xl bg-[#123163] text-amber-300">
-              <GraduationCap size={20} />
-            </div>
-            <h3 className="font-display text-base font-bold text-ink">
-              {college.shortName || "College"} Admissions Helpdesk
-            </h3>
-            <p className="mt-1 max-w-xs text-xs leading-relaxed text-ink-3">
-              Ask about courses, calculate tuition and hostel fees, check scholarships, or schedule a visit.
-            </p>
+          <div className="flex w-full flex-col items-start text-left">
+            <span className="mb-1.5 text-[11px] font-medium text-slate-400">
+              {college.shortName || "HITM"} AI
+            </span>
 
-            <div className="mt-4 w-full space-y-2">
-              {STARTERS.map((s) => (
+            <div className="mb-2 max-w-[85%] rounded-md bg-slate-100 px-3.5 py-2.5 text-[13px] leading-relaxed text-slate-800">
+              Hello there! It&apos;s nice to meet you.
+            </div>
+            <div className="mb-3.5 max-w-[92%] rounded-md bg-slate-100 px-3.5 py-2.5 text-[13px] leading-relaxed text-slate-800">
+              What brings you here today? Use the quick-questions below or ask anything about admissions, fees, or scholarships.
+            </div>
+
+            <div className="flex w-full flex-col items-start gap-2">
+              {QUICK_FLOWS.map((flow) => {
+                const Icon = flow.icon;
+                return (
+                  <button
+                    key={flow.label}
+                    type="button"
+                    onClick={() => handleSend(flow.prompt)}
+                    className="inline-flex items-center gap-2 rounded-md border border-[#0D9488]/60 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-[#0D9488] hover:bg-teal-50/60 hover:text-[#0F766E]"
+                  >
+                    <Icon size={13} className="text-[#0D9488]" />
+                    <span>{flow.label}</span>
+                  </button>
+                );
+              })}
+              {STARTERS.slice(0, 2).map((s) => (
                 <button
                   key={s.label}
                   type="button"
                   onClick={() => handleSend(s.prompt)}
-                  className="flex w-full items-center justify-between rounded-xl border border-line bg-white px-3 py-2.5 text-left text-xs font-medium text-ink-2 transition hover:border-[#123163] hover:text-[#123163]"
+                  className="inline-flex items-center gap-2 rounded-md border border-[#0D9488]/60 bg-white px-3 py-1.5 text-left text-xs font-medium text-slate-700 transition hover:border-[#0D9488] hover:bg-teal-50/60 hover:text-[#0F766E]"
                 >
                   <span>{s.label}</span>
-                  <span className="text-ink-3">→</span>
                 </button>
               ))}
             </div>
@@ -319,9 +303,9 @@ export default function FloatingChatPanel() {
         }
       />
 
-      {/* Composer */}
-      <form onSubmit={submitInput} className="border-t border-line bg-white p-2.5">
-        <div className="flex items-end gap-1.5 rounded-xl border border-line bg-paper p-1.5 pl-3 focus-within:border-[#123163] focus-within:bg-white">
+      {/* Composer + Subtle Footer */}
+      <form onSubmit={submitInput} className="border-t border-slate-100 bg-white px-3 pt-2.5 pb-2">
+        <div className="flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-1 focus-within:border-[#0D9488]">
           <textarea
             ref={inputRef}
             rows={1}
@@ -333,8 +317,8 @@ export default function FloatingChatPanel() {
                 submitInput();
               }
             }}
-            placeholder="Ask about fees, courses, scholarships…"
-            className="max-h-24 min-h-[34px] flex-1 resize-none border-0 bg-transparent py-1.5 text-xs text-ink placeholder:text-ink-3 focus:outline-none"
+            placeholder="Write a message"
+            className="max-h-20 min-h-[32px] flex-1 resize-none border-0 bg-transparent py-1.5 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none"
           />
           <button
             type="button"
@@ -344,22 +328,25 @@ export default function FloatingChatPanel() {
             }}
             title="Switch to Voice"
             aria-label="Open Voice Assistant"
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-ink-3 transition hover:bg-paper-2 hover:text-[#123163]"
+            className="grid h-7 w-7 shrink-0 place-items-center rounded-sm text-slate-400 transition hover:bg-slate-100 hover:text-[#0D9488]"
           >
-            <Mic size={15} />
+            <Mic size={14} />
           </button>
           <button
             type="submit"
             disabled={!input.trim()}
             aria-label="Send chat message"
-            className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg transition ${
+            className={`grid h-7 w-7 shrink-0 place-items-center rounded-sm transition ${
               input.trim()
-                ? "bg-[#123163] text-white hover:bg-[#1B458B]"
-                : "bg-paper-3 text-ink-4 cursor-not-allowed"
+                ? "text-[#0D9488] hover:bg-teal-50"
+                : "text-slate-300 cursor-not-allowed"
             }`}
           >
-            <Send size={14} />
+            <Send size={15} />
           </button>
+        </div>
+        <div className="mt-1.5 text-center text-[10px] text-slate-400">
+          Powered by <span className="font-semibold text-[#0D9488]">{college.shortName || "HITM"}</span> Admissions AI
         </div>
       </form>
     </section>
