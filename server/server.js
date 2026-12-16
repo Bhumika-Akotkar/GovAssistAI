@@ -33,6 +33,26 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
 const path = require('path');
+
+app.get('/', (_req, res) => {
+  res.json({
+    ok: true,
+    service: 'SISTec AI Server',
+    status: 'running',
+    timestamp: new Date().toISOString(),
+  });
+});
+
+
+app.get('/', (_req, res) => {
+  res.json({
+    ok: true,
+    service: 'GovAssistAI Server',
+    status: 'running',
+    timestamp: new Date().toISOString(),
+  });
+});
+
 app.use(express.static(path.join(__dirname, '../client')));
 
 // Serve uploads statically

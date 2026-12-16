@@ -4,6 +4,7 @@ import { Save, CheckCircle2, Upload, Trash2 } from "lucide-react";
 import { AdminLayout } from "../components/admin/AdminLayout";
 import { adminFetch, getAdminToken } from "../lib/adminApi";
 import { notifyCollegeConfigUpdated } from "../lib/collegeApi";
+import { apiUrl } from "../lib/apiConfig";
 import { Logo } from "../components/ui/Logo";
 
 export default function AdminCollegePage() {
@@ -32,7 +33,7 @@ export default function AdminCollegePage() {
       navigate("/admin/login");
       return;
     }
-    fetch("/api/college/config")
+    fetch(apiUrl("/api/college/config"))
       .then((r) => r.json())
       .then((cfg) => {
         setForm({

@@ -4,7 +4,9 @@
  * Reads the admin token from localStorage and injects it as a Bearer token.
  */
 
-const API = import.meta.env.VITE_SERVER_URL || '';
+import { getApiOrigin } from './apiConfig';
+
+const API = getApiOrigin();
 
 export function getAdminToken() {
   return localStorage.getItem('admin_token');

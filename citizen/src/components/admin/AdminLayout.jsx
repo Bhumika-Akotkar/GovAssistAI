@@ -14,6 +14,7 @@ import {
   LogOut,
 } from "lucide-react";
 import { Logo } from "../ui/Logo";
+import { apiUrl } from "../../lib/apiConfig";
 
 const ADMIN_SECTIONS = [
   { path: "/admin/college", label: "College Settings", icon: Building2 },
@@ -32,7 +33,7 @@ export function AdminLayout({ title = "Admin Studio", subtitle = "", children })
 
   const handleLogout = async () => {
     try {
-      await fetch("/api/auth/logout", { method: "POST" });
+      await fetch(apiUrl("/api/auth/logout"), { method: "POST" });
     } catch {
       // ignore
     }

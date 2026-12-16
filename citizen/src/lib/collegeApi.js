@@ -1,3 +1,5 @@
+import { apiUrl } from './apiConfig';
+
 export const FALLBACK_COLLEGE_CONFIG = {
   collegeName: 'Horizon Institute of Technology & Management',
   shortName: 'HITM',
@@ -240,7 +242,7 @@ export const FALLBACK_SCHOLARSHIPS = [
 
 async function safeJsonFetch(url, fallback) {
   try {
-    const res = await fetch(url, { headers: { Accept: 'application/json' } });
+    const res = await fetch(apiUrl(url), { headers: { Accept: 'application/json' } });
     if (!res.ok) return fallback;
     const data = await res.json();
     return data || fallback;
@@ -317,7 +319,7 @@ export async function fetchActiveFlows() {
 }
 
 export async function submitAdmissionInquiry(payload) {
-  const res = await fetch('/api/college/inquiries', {
+  const res = await fetch(apiUrl('/api/college/inquiries'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),

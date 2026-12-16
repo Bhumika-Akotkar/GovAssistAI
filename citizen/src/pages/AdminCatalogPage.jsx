@@ -4,6 +4,7 @@ import { Plus, Trash2, Save } from "lucide-react";
 import { AdminLayout } from "../components/admin/AdminLayout";
 import { adminFetch, getAdminToken } from "../lib/adminApi";
 import { formatINR } from "../lib/collegeApi";
+import { apiUrl } from "../lib/apiConfig";
 
 export default function AdminCatalogPage() {
   const navigate = useNavigate();
@@ -22,8 +23,8 @@ export default function AdminCatalogPage() {
 
   const loadAll = async () => {
     const [pRes, sRes] = await Promise.all([
-      fetch("/api/college/programs?includeInactive=true"),
-      fetch("/api/college/scholarships?includeInactive=true"),
+      fetch(apiUrl("/api/college/programs?includeInactive=true")),
+      fetch(apiUrl("/api/college/scholarships?includeInactive=true")),
     ]);
     if (pRes.ok) setPrograms(await pRes.json());
     if (sRes.ok) setScholarships(await sRes.json());

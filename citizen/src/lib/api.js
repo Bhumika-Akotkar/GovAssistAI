@@ -1,4 +1,6 @@
-const API_BASE = '/api';
+import { apiUrl } from './apiConfig';
+
+const API_BASE = apiUrl('/api');
 
 export async function syncItems(deviceId, deviceSecret, items) {
   const response = await fetch(`${API_BASE}/sync`, {

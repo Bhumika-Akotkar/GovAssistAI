@@ -6,6 +6,7 @@ import { useChatWidget } from "../../hooks/ChatWidgetContext";
 import { Logo } from "../ui/Logo";
 import { fetchCollegeConfig, FALLBACK_COLLEGE_CONFIG } from "../../lib/collegeApi";
 import GoogleTranslator from "./GoogleTranslator";
+import { apiUrl } from "../../lib/apiConfig";
 
 const NAV_ITEMS = [
   { path: "/", labelKey: "nav.home" },
@@ -49,7 +50,7 @@ export function Navbar() {
 
   const handleLogout = () => {
     localStorage.removeItem("citizen_token");
-    fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+    fetch(apiUrl("/api/auth/logout"), { method: "POST" }).catch(() => {});
     navigate("/");
     window.location.reload();
   };
