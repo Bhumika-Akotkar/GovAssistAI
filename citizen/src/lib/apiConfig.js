@@ -27,3 +27,24 @@ export function apiUrl(path) {
   const origin = getApiOrigin();
   return origin ? `${origin}${cleanPath}` : cleanPath;
 }
+
+/**
+ * Resolves the WebSocket origin from `VITE_SERVER_URL` (or `__SERVER_URL__`).
+ */
+export function getWsOrigin() {
+  const envUrl =
+    (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_SERVER_URL) ||
+    (typeof __SERVER_URL__ !== 'undefined' ? __SERVER_URL__ : '');
+
+  if (envUrl) {
+    return String(envUrl).replace(/\/+$/, '').replace(/^http/, 'ws');
+  }
+
+  return '';
+}
+
+export function wsUrl(path) {
+  const cleanPath = path.startsWith('/') ? path : `/${path}`;
+  const origin = getWsOrigin();
+  return origin ? `${origin}${cleanPath}` : cleanPath;
+}

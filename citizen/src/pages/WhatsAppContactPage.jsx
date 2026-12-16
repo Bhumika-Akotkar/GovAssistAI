@@ -177,8 +177,9 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "../components/ui/Button";
+import { apiUrl } from "../lib/apiConfig";
 
-const API_URL = "/api/baileys/public-numbers";
+const API_URL = apiUrl("/api/baileys/public-numbers");
 const REFRESH_INTERVAL_MS = 15000;
 
 function isConnected(instance) {

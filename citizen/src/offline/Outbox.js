@@ -1,4 +1,5 @@
 import { getDB } from './db';
+import { apiUrl } from '../lib/apiConfig';
 
 const SYNC_ENDPOINT = '/api/sync';
 const MAX_RETRIES = 10;
@@ -116,7 +117,7 @@ export class Outbox {
     }
 
     try {
-      const response = await fetch(SYNC_ENDPOINT, {
+      const response = await fetch(apiUrl(SYNC_ENDPOINT), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),

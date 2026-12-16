@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Pill } from '../ui/Pill';
 import { useSession } from '../../hooks/useSession';
+import { apiUrl } from '../../lib/apiConfig';
 import { MarkdownRenderer } from './MarkdownRenderer';
 import { StepGuideCard } from './StepGuideCard';
 import { SchemeCardsCarousel } from './SchemeCardsCarousel';
@@ -73,11 +74,8 @@ export function MessageBubble({ message, languageCode = 'en', onSend, compact = 
   useEffect(() => {
     if (!stepsSchemeId || stepData || stepLoading) return;
     setStepLoading(true);
-    fetch(`/api/schemes/${stepsSchemeId}/steps`)
-      .then(r => {
-        if (!r.ok) return fetch(`http://localhost:8083/api/schemes/${stepsSchemeId}/steps`).then(r2 => r2.ok ? r2.json() : null);
-        return r.json();
-      })
+    fetch(apiUrl(`/api/schemes/${stepsSchemeId}/steps`))
+      .then(r => (r.ok ? r.json() : null))
       .then(data => { if (data) setStepData(data); setStepLoading(false); })
       .catch(() => setStepLoading(false));
   }, [stepsSchemeId]);
@@ -230,8 +228,8 @@ export function MessageBubble({ message, languageCode = 'en', onSend, compact = 
           {stepLoading && (
             <div className="flex items-center gap-2 text-indigo-500 text-sm py-2">
               <svg className="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
               </svg>
               Loading guide…
             </div>
@@ -258,7 +256,7 @@ export function MessageBubble({ message, languageCode = 'en', onSend, compact = 
   let interactiveList = null;
   let mapData = null;
   let docData = null;
-  
+
   if (!isUser) {
     const pollMatch = text.match(/\[POLL:\s*(.+?)\]/);
     if (pollMatch) {
@@ -321,13 +319,13 @@ export function MessageBubble({ message, languageCode = 'en', onSend, compact = 
     }
   };
 
-  const timestamp = message.timestamp 
-    ? new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) 
+  const timestamp = message.timestamp
+    ? new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     : new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
   return (
     <div id={message.key ? `msg-${message.key}` : undefined} className={`flex w-full ${isUser ? 'justify-end' : 'justify-start'} ${compact ? 'gap-2 my-1.5' : 'gap-3 my-3'}`}>
-      
+
       {/* Agent Avatar */}
       {!isUser && !compact && (
         <div className="shrink-0 mt-5">
@@ -336,7 +334,7 @@ export function MessageBubble({ message, languageCode = 'en', onSend, compact = 
       )}
 
       <div className={`${compact ? 'max-w-[92%]' : 'max-w-[85%] sm:max-w-[75%]'} flex flex-col gap-1 ${isUser ? 'items-end' : 'items-start'}`}>
-        
+
         {/* Meta Row: Time */}
         <div className={`flex items-center gap-3 px-1 mb-0.5 text-[10px] text-ink-3 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}>
           <span>{timestamp}</span>
@@ -354,11 +352,10 @@ export function MessageBubble({ message, languageCode = 'en', onSend, compact = 
 
         {/* The Message Bubble */}
         <div
-          className={`${compact ? 'px-3.5 py-2.5 text-[13.5px]' : 'px-4 py-3 text-[15px]'} leading-relaxed break-words w-full ${
-            isUser
-              ? 'bg-[#123163] text-white rounded-md rounded-tr-sm shadow-xs'
-              : 'bg-white text-ink border border-line rounded-md rounded-tl-sm shadow-xs'
-          }`}
+          className={`${compact ? 'px-3.5 py-2.5 text-[13.5px]' : 'px-4 py-3 text-[15px]'} leading-relaxed break-words w-full ${isUser
+            ? 'bg-[#123163] text-white rounded-md rounded-tr-sm shadow-xs'
+            : 'bg-white text-ink border border-line rounded-md rounded-tl-sm shadow-xs'
+            }`}
           lang={languageCode}
         >
           <div className="flex flex-col gap-2 w-full min-w-0">
@@ -402,10 +399,10 @@ export function MessageBubble({ message, languageCode = 'en', onSend, compact = 
                 {(() => {
                   const flowOpts = flowStep
                     ? (Array.isArray(flowStep.options) && flowStep.options.length > 0
-                        ? flowStep.options
-                        : flowStep.type === 'boolean'
-                          ? ['Yes', 'No']
-                          : [])
+                      ? flowStep.options
+                      : flowStep.type === 'boolean'
+                        ? ['Yes', 'No']
+                        : [])
                     : [];
                   const combinedBtns = flowOpts.length > 0 ? flowOpts : (actionButtons || []);
                   const showSkip = Boolean(flowStep && flowStep.required === false);
@@ -462,16 +459,16 @@ export function MessageBubble({ message, languageCode = 'en', onSend, compact = 
                 {/* Actions Inside Bubble (Listen & Copy) */}
                 {isFinal && (
                   <div className="flex justify-end gap-1 mt-1 pt-1.5 border-t border-line/50 w-full">
-                    <button 
-                      onClick={handleSpeak} 
-                      className="hover:bg-[#EBF1FA] text-ink-3 hover:text-[#0C357A] transition-colors p-1.5 rounded-full" 
+                    <button
+                      onClick={handleSpeak}
+                      className="hover:bg-[#EBF1FA] text-ink-3 hover:text-[#0C357A] transition-colors p-1.5 rounded-full"
                       title="Listen to message"
                     >
                       <Volume2 size={14} />
                     </button>
-                    <button 
-                      onClick={handleCopy} 
-                      className="hover:bg-[#EBF1FA] text-ink-3 hover:text-[#0C357A] transition-colors p-1.5 rounded-full" 
+                    <button
+                      onClick={handleCopy}
+                      className="hover:bg-[#EBF1FA] text-ink-3 hover:text-[#0C357A] transition-colors p-1.5 rounded-full"
                       title="Copy message"
                     >
                       {copied ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
@@ -489,7 +486,7 @@ export function MessageBubble({ message, languageCode = 'en', onSend, compact = 
             <DocumentListCard documents={docData} />
           </div>
         )}
-        
+
         {/* Poll Options (Outside Bubble) */}
         {pollOptions && pollOptions.length > 0 && (
           <div className="mt-1 flex flex-wrap gap-1.5 w-full pt-1">

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ExternalLink, X, ArrowUpRight, FileText, CheckCircle2, ChevronRight } from 'lucide-react';
 import { StepGuideCard } from './StepGuideCard';
 import { DocumentListCard } from './DocumentListCard';
+import { apiUrl } from '../../lib/apiConfig';
 
 export function ArtifactModal({ artifact, onClose, onJumpToMessage, onSendMessage }) {
   const [stepData, setStepData] = useState(null);
@@ -13,11 +14,8 @@ export function ArtifactModal({ artifact, onClose, onJumpToMessage, onSendMessag
       const schemeId = artifact.schemeId || artifact.scheme?.id;
       if (schemeId) {
         setLoadingSteps(true);
-        fetch(`/api/schemes/${schemeId}/steps`)
-          .then((r) => {
-            if (!r.ok) return fetch(`http://localhost:8083/api/schemes/${schemeId}/steps`).then((r2) => (r2.ok ? r2.json() : null));
-            return r.json();
-          })
+        fetch(apiUrl(`/api/schemes/${schemeId}/steps`))
+          .then((r) => (r.ok ? r.json() : null))
           .then((data) => {
             if (data) setStepData(data);
             setLoadingSteps(false);

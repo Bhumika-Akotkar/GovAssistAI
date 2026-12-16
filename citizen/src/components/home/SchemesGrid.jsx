@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { getCatalog, normalizeSchemeForCatalog } from "../../lib/catalog";
+import { apiUrl } from "../../lib/apiConfig";
 import { SchemeCard } from "./SchemeCard";
 
 export function SchemesGrid() {
@@ -10,7 +11,7 @@ export function SchemesGrid() {
 
     async function loadSavedSchemes() {
       try {
-        const res = await fetch("/api/schemes");
+        const res = await fetch(apiUrl("/api/schemes"));
         if (!res.ok) return;
 
         const batch = await res.json();

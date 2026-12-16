@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { AdminLayout } from '../components/admin/AdminLayout';
+import { apiUrl, wsUrl } from '../lib/apiConfig';
 
 export default function AdminBaileysPage() {
   const [instances, setInstances] = useState([]);
@@ -82,7 +83,7 @@ export default function AdminBaileysPage() {
 
   // WebSocket connection for real-time updates
   useEffect(() => {
-    const wsUrl = `ws://${window.location.hostname}:8083/baileys`;
+    const socketUrl = wsUrl('/baileys');
     let ws = null;
     let reconnectTimeout = null;
     let reconnectAttempts = 0;
@@ -102,7 +103,7 @@ export default function AdminBaileysPage() {
 
         console.log('[AdminBaileysPage] Creating new WebSocket connection...');
         setConnectionStatus('connecting');
-        ws = new WebSocket(wsUrl);
+        ws = new WebSocket(socketUrl);
         
         ws.onopen = () => {
           if (!isComponentMounted) return;
@@ -230,7 +231,7 @@ export default function AdminBaileysPage() {
 
   const loadInstances = async () => {
     try {
-      const response = await fetch('http://localhost:8083/api/baileys/instances');
+      const response = await fetch(apiUrl('/api/baileys/instances'));
       if (response.ok) {
         const data = await response.json();
         setInstances(data);
@@ -278,7 +279,7 @@ export default function AdminBaileysPage() {
     }
 
     try {
-      const response = await fetch('http://localhost:8083/api/baileys/instance', {
+      const response = await fetch(apiUrl('/api/baileys/instance'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ instanceId: newInstanceId }),
@@ -335,7 +336,7 @@ export default function AdminBaileysPage() {
     if (!confirm('Are you sure you want to remove this instance?')) return;
     
     try {
-      const response = await fetch(`http://localhost:8083/api/baileys/instance/${instanceId}`, {
+      const response = await fetch(apiUrl(`/api/baileys/instance/${instanceId}`), {
         method: 'DELETE',
         credentials: 'include'
       });
@@ -368,7 +369,7 @@ export default function AdminBaileysPage() {
     try {
       setError('');
       setSuccess('');
-      const response = await fetch(`http://localhost:8083/api/baileys/instance/${instanceId}/reconnect`, {
+      const response = await fetch(apiUrl(`/api/baileys/instance/${instanceId}/reconnect`), {
         method: 'POST',
         credentials: 'include'
       });
@@ -396,7 +397,7 @@ export default function AdminBaileysPage() {
     if (!message) return;
 
     try {
-      const response = await fetch(`http://localhost:8083/api/baileys/instance/${instanceId}/send`, {
+      const response = await fetch(apiUrl(`/api/baileys/instance/${instanceId}/send`), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

@@ -11,6 +11,7 @@
 // deploy that edits a scheme is picked up without a client release.
 
 import bundled from "../data/schemes/index.json";
+import { apiUrl } from "./apiConfig";
 import pmKisan from "../data/schemes/pm-kisan.json";
 import ayushman from "../data/schemes/ayushman-bharat-pmjay.json";
 import pmAwas from "../data/schemes/pm-awas-yojana.json";
@@ -165,7 +166,7 @@ export async function refreshCatalog(signal) {
     const endpoints = ["/api/schemes", "/api/services/catalog"];
 
     for (const endpoint of endpoints) {
-      const res = await fetch(endpoint, {
+      const res = await fetch(apiUrl(endpoint), {
         signal,
         headers: { Accept: "application/json" },
       });

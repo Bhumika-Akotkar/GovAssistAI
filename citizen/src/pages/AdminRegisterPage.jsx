@@ -3,8 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
 import { ArrowRight, RefreshCw } from "lucide-react";
 import { AdminAuthShell } from "../components/layout/AdminAuthShell";
-
-const API = "http://localhost:8083";
+import { apiUrl } from "../lib/apiConfig";
 
 export default function AdminRegisterPage() {
   const [step, setStep] = useState("phone"); // 'phone' | 'otp'
@@ -20,7 +19,7 @@ export default function AdminRegisterPage() {
     setError("");
     setLoading(true);
     try {
-      const res = await fetch(`${API}/api/auth/request-otp`, {
+      const res = await fetch(apiUrl("/api/auth/request-otp"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ phone }),
@@ -41,7 +40,7 @@ export default function AdminRegisterPage() {
     setError("");
     setLoading(true);
     try {
-      const res = await fetch(`${API}/api/auth/verify-otp`, {
+      const res = await fetch(apiUrl("/api/auth/verify-otp"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ phone, otp }),

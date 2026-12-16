@@ -4,6 +4,7 @@ import { useSession } from '../hooks/useSession';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { Outbox, OutboxStatus } from '../offline/Outbox';
 import { BUNDLED_VERSION } from '../lib/catalog';
+import { apiUrl } from '../lib/apiConfig';
 
 import { SyncBanner } from '../components/sync/SyncBanner';
 import { SyncQueueList } from '../components/sync/SyncQueueList';
@@ -232,7 +233,7 @@ export default function SyncStatusPage() {
   useEffect(() => {
     if (!isOnline) return;
     let alive = true;
-    fetch('/api/services/catalog', { headers: { Accept: 'application/json' } })
+    fetch(apiUrl('/api/services/catalog'), { headers: { Accept: 'application/json' } })
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
       .then((data) => {
         if (alive) {

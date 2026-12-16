@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { adminFetch } from '../lib/adminApi';
+import { apiUrl } from '../lib/apiConfig';
 import { AdminLayout } from '../components/admin/AdminLayout';
 
 // JSON template to show admins the expected structure
@@ -163,10 +164,10 @@ export default function AdminSchemesPage() {
   const handleBroadcastConfirm = async () => {
     if (selectedUsers.length === 0) return alert('Select at least one user');
     if (broadcasting) return;
-    
+
     setBroadcasting(true);
     try {
-      const res = await adminFetch(`/api/schemes/${broadcastSchemeId}/broadcast`, { 
+      const res = await adminFetch(`/api/schemes/${broadcastSchemeId}/broadcast`, {
         method: 'POST',
         body: JSON.stringify({ userIds: selectedUsers })
       });
@@ -273,9 +274,8 @@ export default function AdminSchemesPage() {
             <button
               key={key}
               onClick={() => setActiveTab(key)}
-              className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-                activeTab === key ? 'bg-white text-forest shadow-sm' : 'text-ink-2 hover:text-ink'
-              }`}
+              className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${activeTab === key ? 'bg-white text-forest shadow-sm' : 'text-ink-2 hover:text-ink'
+                }`}
             >
               {label}
             </button>
@@ -417,20 +417,20 @@ export default function AdminSchemesPage() {
                 onChange={async (e) => {
                   const file = e.target.files[0];
                   if (!file) return;
-                  
+
                   const formData = new FormData();
                   formData.append('image', file);
-                  
+
                   setImportLoading(true);
                   try {
                     // adminFetch uses JSON by default, but we need FormData here, so use fetch directly but with the auth header
                     const token = localStorage.getItem('admin_token');
-                    const res = await fetch('http://localhost:8083/api/upload', {
+                    const res = await fetch(apiUrl('/api/upload'), {
                       method: 'POST',
                       headers: token ? { 'Authorization': `Bearer ${token}` } : {},
                       body: formData,
                     });
-                    
+
                     const result = await res.json();
                     if (res.ok) {
                       setSuccess(`Image uploaded successfully!`);
@@ -451,17 +451,17 @@ export default function AdminSchemesPage() {
                 className="w-full file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-forest/10 file:text-forest hover:file:bg-forest/20 mb-4"
                 disabled={importLoading}
               />
-              
+
               {importLoading && <div className="text-sm text-ink-2 mb-2">Uploading...</div>}
 
               {importResult && typeof importResult === 'string' && (
                 <div className="bg-paper-2 p-4 rounded-md mt-4">
                   <p className="text-sm text-ink-2 mb-2">Image URL (Copied to clipboard!):</p>
                   <div className="flex gap-2">
-                    <input 
-                      type="text" 
-                      readOnly 
-                      value={importResult} 
+                    <input
+                      type="text"
+                      readOnly
+                      value={importResult}
                       className="w-full px-3 py-2 bg-white border border-line rounded-md text-sm font-mono text-ink"
                     />
                     <Button onClick={() => navigator.clipboard.writeText(importResult)}>Copy</Button>
@@ -513,7 +513,7 @@ export default function AdminSchemesPage() {
               <section>
                 <h3 className="text-sm font-semibold text-ink-2 uppercase tracking-wide mb-3">Eligibility Filters</h3>
                 <div className="grid grid-cols-2 gap-3">
-                  {[['sector','text','Sector','Agriculture'],['state','text','State','Maharashtra'],['minAge','number','Min Age','18'],['maxAge','number','Max Age','65'],['maxIncome','number','Max Income (₹)','500000']].map(([key,type,label,ph]) => (
+                  {[['sector', 'text', 'Sector', 'Agriculture'], ['state', 'text', 'State', 'Maharashtra'], ['minAge', 'number', 'Min Age', '18'], ['maxAge', 'number', 'Max Age', '65'], ['maxIncome', 'number', 'Max Income (₹)', '500000']].map(([key, type, label, ph]) => (
                     <div key={key}>
                       <label className="block text-sm font-medium text-ink mb-1">{label}</label>
                       <input type={type} value={formData[key]} onChange={e => setField(key, e.target.value)}
@@ -543,7 +543,7 @@ export default function AdminSchemesPage() {
               <section>
                 <h3 className="text-sm font-semibold text-ink-2 uppercase tracking-wide mb-3">Content</h3>
                 <div className="space-y-3">
-                  {[['benefits','Benefits / What will the citizen get?'],['applicationProcess','Application Process (plain text summary)'],['requiredDocuments','Required Documents']].map(([key,label]) => (
+                  {[['benefits', 'Benefits / What will the citizen get?'], ['applicationProcess', 'Application Process (plain text summary)'], ['requiredDocuments', 'Required Documents']].map(([key, label]) => (
                     <div key={key}>
                       <label className="block text-sm font-medium text-ink mb-1">{label}</label>
                       <textarea value={formData[key]} onChange={e => setField(key, e.target.value)}
@@ -601,9 +601,9 @@ export default function AdminSchemesPage() {
                 ) : (
                   users.map(u => (
                     <div key={u.id} className="flex items-center gap-2 p-2 hover:bg-paper-2 rounded">
-                      <input 
-                        type="checkbox" 
-                        id={`user-${u.id}`} 
+                      <input
+                        type="checkbox"
+                        id={`user-${u.id}`}
                         checked={selectedUsers.includes(u.id)}
                         onChange={(e) => {
                           if (e.target.checked) setSelectedUsers(prev => [...prev, u.id]);
@@ -619,11 +619,11 @@ export default function AdminSchemesPage() {
                 )}
               </div>
             )}
-            
+
             <div className="flex justify-between items-center mt-2">
-              <Button 
-                variant="secondary" 
-                size="sm" 
+              <Button
+                variant="secondary"
+                size="sm"
                 onClick={() => {
                   if (selectedUsers.length === users.length) setSelectedUsers([]);
                   else setSelectedUsers(users.map(u => u.id));

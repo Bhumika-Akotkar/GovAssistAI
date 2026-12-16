@@ -1,23 +1,18 @@
 import { createContext, useContext } from 'react';
 import { getDeviceId, getDeviceSecret } from '../lib/device';
+import { wsUrl } from '../lib/apiConfig';
 import { OutboxStatus } from '../offline/Outbox';
 
 /**
- * Resolved from the build-time server URL so the client never hardcodes a port
- * that differs between local dev and production hosting.
+ * Resolved from `VITE_SERVER_URL` (or build-time `__SERVER_URL__`) so the client
+ * never hardcodes a port that differs between local dev and production hosting.
  */
-export const WS_URL =
-  typeof __SERVER_URL__ !== 'undefined'
-    ? `${String(__SERVER_URL__).replace(/^http/, 'ws')}/ws`
-    : 'ws://localhost:8083/ws';
+export const WS_URL = wsUrl('/ws');
 
 /**
  * Chat-specific WebSocket URL for the separate chatbot service
  */
-export const CHAT_WS_URL =
-  typeof __SERVER_URL__ !== 'undefined'
-    ? `${String(__SERVER_URL__).replace(/^http/, 'ws')}/chat`
-    : 'ws://localhost:8083/chat';
+export const CHAT_WS_URL = wsUrl('/chat');
 
 export const SessionContext = createContext(null);
 
