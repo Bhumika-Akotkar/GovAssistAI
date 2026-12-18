@@ -132,7 +132,7 @@ const GoogleTranslator = () => {
     <div className="relative inline-block text-left">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 px-3 py-2 rounded-xl bg-gray-50 border border-gray-100 hover:border-emerald-200 hover:bg-green-50 transition-all"
+        className="flex items-center gap-2 px-3 py-2 rounded-lg bg-gray-50 border border-gray-100 hover:border-emerald-200 hover:bg-green-50 transition-all"
       >
         <div className="w-6 h-5 flex items-center justify-center overflow-hidden">
           <img
@@ -166,14 +166,14 @@ const GoogleTranslator = () => {
               initial={{ opacity: 0, y: 10, scale: 0.95 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 10, scale: 0.95 }}
-              className="absolute right-0 mt-2 w-48 bg-white rounded-2xl shadow-xl border border-gray-100 z-[9999] overflow-hidden"
+              className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-xl border border-gray-100 z-[9999] overflow-hidden"
             >
               <div className="p-2 flex flex-col gap-1 max-h-64 overflow-y-auto">
                 {languages.map((language) => (
                   <button
                     key={language.code}
                     onClick={() => changeLanguage(language.code)}
-                    className={`flex items-center justify-between px-3 py-2.5 rounded-xl transition-all ${
+                    className={`flex items-center justify-between px-3 py-2.5 rounded-lg transition-all ${
                       currentLang === language.code
                         ? "bg-green-50 text-emerald-600"
                         : "text-gray-600 hover:bg-gray-50"

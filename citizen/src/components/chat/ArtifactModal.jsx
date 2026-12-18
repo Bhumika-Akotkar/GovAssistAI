@@ -34,13 +34,13 @@ export function ArtifactModal({ artifact, onClose, onJumpToMessage, onSendMessag
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/50 backdrop-blur-sm animate-in fade-in duration-200">
       <div
-        className="relative flex flex-col w-full max-w-2xl max-h-[88vh] rounded-2xl bg-paper border border-line shadow-2xl overflow-hidden"
+        className="relative flex flex-col w-full max-w-2xl max-h-[88vh] rounded-lg bg-paper border border-line shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-line px-5 py-4 bg-paper-2">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-forest/10 text-xl border border-forest/20 shadow-xs">
+            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-forest/10 text-xl border border-forest/20 shadow-xs">
               {artifact.icon || '📦'}
             </div>
             <div className="min-w-0">
@@ -88,7 +88,7 @@ export function ArtifactModal({ artifact, onClose, onJumpToMessage, onSendMessag
               )}
 
               {!loadingSteps && !stepData && (
-                <div className="rounded-xl border border-line bg-paper-2 p-5 text-center">
+                <div className="rounded-lg border border-line bg-paper-2 p-5 text-center">
                   <p className="text-sm font-medium text-ink">Step guide for {schemeName}</p>
                   <p className="text-xs text-ink-3 mt-1">
                     Check the official portal below for authoritative procedures.
@@ -121,7 +121,7 @@ export function ArtifactModal({ artifact, onClose, onJumpToMessage, onSendMessag
           {/* Scheme Artifact */}
           {artifact.type === 'scheme' && (
             <div className="space-y-4">
-              <div className="rounded-xl border border-line bg-paper-2 p-4">
+              <div className="rounded-lg border border-line bg-paper-2 p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <h4 className="font-semibold text-sm text-ink">{scheme.name || artifact.title}</h4>
@@ -157,7 +157,7 @@ export function ArtifactModal({ artifact, onClose, onJumpToMessage, onSendMessag
                     href={siteUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-paper px-3 py-2 text-xs font-semibold text-ink hover:border-forest/40 hover:bg-forest/5 transition shadow-xs"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-paper px-3 py-2 text-xs font-semibold text-ink hover:border-forest/40 hover:bg-forest/5 transition shadow-xs"
                   >
                     Official Portal <ExternalLink size={13} />
                   </a>
@@ -168,21 +168,21 @@ export function ArtifactModal({ artifact, onClose, onJumpToMessage, onSendMessag
                     <button
                       type="button"
                       onClick={() => onSendMessage(`How do I apply for ${schemeName}?`)}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-forest px-3.5 py-2 text-xs font-semibold text-paper hover:bg-forest/90 transition shadow-sm"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-forest px-3.5 py-2 text-xs font-semibold text-paper hover:bg-forest/90 transition shadow-sm"
                     >
                       🚀 How to Apply
                     </button>
                     <button
                       type="button"
                       onClick={() => onSendMessage(`What documents do I need for ${schemeName}?`)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-paper px-3 py-2 text-xs font-semibold text-ink hover:border-forest/40 hover:bg-forest/5 transition shadow-xs"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-paper px-3 py-2 text-xs font-semibold text-ink hover:border-forest/40 hover:bg-forest/5 transition shadow-xs"
                     >
                       📑 Required Documents
                     </button>
                     <button
                       type="button"
                       onClick={() => onSendMessage(`Am I eligible for ${schemeName}?`)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-paper px-3 py-2 text-xs font-semibold text-ink hover:border-forest/40 hover:bg-forest/5 transition shadow-xs"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-paper px-3 py-2 text-xs font-semibold text-ink hover:border-forest/40 hover:bg-forest/5 transition shadow-xs"
                     >
                       ✅ Check Eligibility
                     </button>
@@ -195,7 +195,7 @@ export function ArtifactModal({ artifact, onClose, onJumpToMessage, onSendMessag
           {/* Eligibility Artifact */}
           {artifact.type === 'eligibility' && (
             <div className="space-y-3">
-              <div className="rounded-xl border border-line bg-paper-2 p-4">
+              <div className="rounded-lg border border-line bg-paper-2 p-4">
                 <h4 className="font-semibold text-sm text-ink">{artifact.title}</h4>
                 <p className="text-xs text-ink-2 mt-1 leading-relaxed">{artifact.subtitle}</p>
               </div>
@@ -204,7 +204,7 @@ export function ArtifactModal({ artifact, onClose, onJumpToMessage, onSendMessag
                 <button
                   type="button"
                   onClick={() => onSendMessage('Check my eligibility for government schemes')}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-forest px-4 py-2.5 text-xs font-semibold text-paper hover:bg-forest/90 transition shadow-sm"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-forest px-4 py-2.5 text-xs font-semibold text-paper hover:bg-forest/90 transition shadow-sm"
                 >
                   Continue Eligibility Assessment <ChevronRight size={14} />
                 </button>

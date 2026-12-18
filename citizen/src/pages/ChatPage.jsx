@@ -606,9 +606,9 @@ function ImprovedComposer({ onSend, placeholder, isOnline, disabled }) {
     <div className="border-t border-line bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
       <div className="mx-auto w-full max-w-3xl px-4 py-3 sm:px-6">
         <div
-          className="flex items-end gap-2 rounded-md border border-line bg-[#F5F8FD] p-1.5 pl-3.5
-                     shadow-[0_1px_2px_rgba(11,23,54,0.04),0_4px_12px_-4px_rgba(12,53,122,0.08)]
-                     transition focus-within:border-[#0C357A]/60 focus-within:bg-white focus-within:ring-2 focus-within:ring-[#0C357A]/15"
+          className="flex items-end gap-2 rounded-lg border border-line bg-[#F8FAFC] p-2 pl-4
+                     shadow-[0_2px_12px_-4px_rgba(18,49,99,0.08)]
+                     transition focus-within:border-[#123163]/60 focus-within:bg-white focus-within:ring-2 focus-within:ring-[#123163]/15"
         >
           <textarea
             ref={textareaRef}
@@ -627,10 +627,10 @@ function ImprovedComposer({ onSend, placeholder, isOnline, disabled }) {
             onClick={submit}
             disabled={!canSend}
             aria-label="Send message"
-            className={`grid h-9 w-9 shrink-0 place-items-center rounded-md transition
+            className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg transition
                         ${
                           canSend
-                            ? 'bg-[#123163] text-white hover:bg-[#1B458B] active:scale-95 shadow-xs'
+                            ? 'bg-[#F06A2E] text-white hover:bg-[#D9551C] active:scale-95 shadow-xs'
                             : 'bg-paper-3 text-ink-3 cursor-not-allowed'
                         }`}
           >
@@ -667,34 +667,55 @@ function ImprovedComposer({ onSend, placeholder, isOnline, disabled }) {
 /* ────────────────────────────────────────────────────────────────────────── */
 function ImprovedEmptyState({ copy, onSelectSuggestion }) {
   const suggestions = [
-    { label: 'Start Admissions Guide', prompt: 'Start the guided admission flow for 2026-27' },
-    { label: 'Calculate B.Tech / MBA Fees', prompt: 'Calculate my fees including hostel and mess' },
-    { label: 'Check Scholarship Eligibility', prompt: 'Check which college and government scholarships I am eligible for' },
-    { label: 'Book Campus Visit / Counseling', prompt: 'I want to book a campus visit and counseling session' },
+    {
+      label: 'Start Admissions Guide',
+      desc: 'Eligibility, deadlines & seat checklist',
+      prompt: 'Start the guided admission flow for 2026-27',
+    },
+    {
+      label: 'Calculate B.Tech / MBA Fees',
+      desc: 'Tuition, hostel, mess & merit waiver',
+      prompt: 'Calculate my fees including hostel and mess',
+    },
+    {
+      label: 'Check Scholarship Eligibility',
+      desc: 'Match merit, EWS & govt scholarships',
+      prompt: 'Check which college and government scholarships I am eligible for',
+    },
+    {
+      label: 'Book Campus Visit / Counseling',
+      desc: 'Schedule an advisor call or campus tour',
+      prompt: 'I want to book a campus visit and counseling session',
+    },
   ];
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col items-center px-4 text-center">
-      <div className="mb-4">
-        <Logo size={48} className="rounded-md" />
+      <div className="relative mb-4">
+        <div className="absolute -inset-2 rounded-lg bg-[#0D9488]/15 blur-md" aria-hidden="true" />
+        <Logo size={54} className="relative rounded-lg shadow-sm" />
       </div>
-      <span className="mb-2 rounded-md border border-line bg-[#EEF4FF] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#123163]">
-        Admissions &amp; Fee Helpdesk
+      <span className="mb-2.5 inline-flex items-center gap-1.5 rounded-full border border-[#123163]/15 bg-[#EEF4FF] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#123163]">
+        <span className="h-1.5 w-1.5 rounded-full bg-[#0D9488]" />
+        Aria · Admissions &amp; Fee Helpdesk
       </span>
-      <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl">{copy.emptyTitle}</h2>
+      <h2 className="font-display text-2xl font-extrabold text-ink sm:text-3xl">{copy.emptyTitle}</h2>
       <p className="mt-2.5 max-w-md text-sm leading-relaxed text-ink-2">{copy.emptyBody}</p>
 
-      <div className="mt-7 grid w-full grid-cols-1 gap-2.5 sm:grid-cols-2">
+      <div className="mt-7 grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
         {suggestions.map((s) => (
           <button
             key={s.label}
             type="button"
             onClick={() => onSelectSuggestion?.(s.prompt)}
-            className="group flex items-center justify-between gap-3 rounded-md border border-line bg-white px-4 py-3.5 text-left
-                       transition hover:border-[#123163] hover:bg-paper active:scale-[0.99]"
+            className="group flex items-center justify-between gap-3 rounded-lg border border-line bg-white px-4 py-3.5 text-left shadow-xs
+                       transition-all hover:-translate-y-0.5 hover:border-[#123163] hover:shadow-md active:scale-[0.99]"
           >
-            <span className="text-xs font-semibold text-ink-2 group-hover:text-[#123163]">{s.label}</span>
-            <svg className="shrink-0 text-ink-3 transition group-hover:translate-x-0.5 group-hover:text-[#123163]" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <div className="min-w-0">
+              <div className="text-xs font-bold text-ink group-hover:text-[#123163]">{s.label}</div>
+              <div className="mt-0.5 text-[11px] text-ink-3 truncate">{s.desc}</div>
+            </div>
+            <svg className="shrink-0 text-ink-3 transition group-hover:translate-x-0.5 group-hover:text-[#0D9488]" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
               <path d="m9 18 6-6-6-6" />
             </svg>
           </button>
@@ -1179,6 +1200,39 @@ export default function ChatPage() {
 
       {/* ── Main column ─────────────────────────────────────────────────── */}
       <div className="flex min-w-0 flex-1 flex-col">
+        {/* Desktop workspace header */}
+        <div className="hidden lg:flex items-center justify-between gap-3 border-b border-line bg-white/95 px-6 py-2.5 backdrop-blur-sm">
+          <div className="flex items-center gap-3">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-2.5 py-1 text-[11px] font-semibold text-ink-2">
+              <span className={`h-2 w-2 rounded-full ${isOnline ? 'bg-[#0D9488] animate-pulse' : 'bg-amber-500'}`} />
+              {isOnline ? 'Aria AI Online' : 'Offline Mode'}
+            </span>
+            <span className="text-xs font-medium text-ink-3">
+              Language: <strong className="text-ink">{language.label}</strong>
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => navigate('/voice')}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink-2 transition hover:border-[#0D9488] hover:text-[#0D9488]"
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <rect x="9" y="2" width="6" height="12" rx="3" />
+                <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8" />
+              </svg>
+              Switch to Voice
+            </button>
+            <button
+              type="button"
+              onClick={handleNewChat}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#EEF4FF] px-3 py-1.5 text-xs font-semibold text-[#123163] transition hover:bg-[#123163] hover:text-white"
+            >
+              + New Chat
+            </button>
+          </div>
+        </div>
+
         {/* Mobile top bar with sidebar trigger */}
         <div className="flex items-center justify-between gap-3 border-b border-line bg-white px-4 py-3 lg:hidden">
           <div className="flex items-center gap-3">

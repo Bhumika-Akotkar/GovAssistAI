@@ -143,20 +143,20 @@ export default function ChatSidebar({
                     ${open ? 'translate-x-0' : '-translate-x-full'}`}
       >
         {/* Sidebar header */}
-        <div className="flex items-center justify-between px-4 pt-5 pb-3">
+        <div className="flex items-center justify-between border-b border-line px-4 py-3.5">
           <div className="flex items-center gap-2.5">
-            <div className="grid h-9 w-9 place-items-center rounded-md bg-[#123163] text-amber-300 text-xs font-bold">
+            <div className="grid h-9 w-9 place-items-center rounded-lg bg-gradient-to-br from-[#3B43C6] to-[#2E35A8] text-white text-xs font-extrabold shadow-xs">
               H
             </div>
             <div className="flex flex-col">
-              <span className="font-display text-sm font-bold text-ink leading-tight">HITM Helpdesk</span>
-              <span className="text-[10px] text-ink-3 leading-tight">Admissions &amp; Campus</span>
+              <span className="font-display text-sm font-bold text-ink leading-tight">Aria · HITM AI</span>
+              <span className="text-[10px] font-medium text-[#0D7A6F] leading-tight">Admissions &amp; Campus</span>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="grid h-8 w-8 place-items-center rounded-md text-ink-3 hover:bg-paper-3 lg:hidden"
+            className="grid h-8 w-8 place-items-center rounded-lg text-ink-3 hover:bg-paper-2 lg:hidden"
             aria-label="Close sidebar"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -166,7 +166,7 @@ export default function ChatSidebar({
         </div>
 
         {/* New chat button */}
-        <div className="px-3 pt-1 pb-2">
+        <div className="px-3 pt-3 pb-2">
           <button
             type="button"
             onClick={() => {
@@ -176,14 +176,40 @@ export default function ChatSidebar({
                 onNavigate?.('/chat');
               }
             }}
-            className="flex w-full items-center gap-2 rounded-md border border-[#C3D2EA] bg-[#EBF1FA] px-3 py-2.5
-                       text-sm font-semibold text-[#0C357A] transition
-                       hover:bg-[#0C357A] hover:text-white active:scale-[0.98] shadow-xs"
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#F06A2E] px-3.5 py-2.5
+                       text-xs font-semibold text-white shadow-xs transition
+                       hover:bg-[#D9551C] active:scale-[0.98]"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
               <path d="M12 5v14M5 12h14" />
             </svg>
-            New chat
+            New Conversation
+          </button>
+        </div>
+
+        {/* Quick Navigation */}
+        <div className="grid grid-cols-2 gap-1.5 px-3 pb-2.5">
+          <button
+            type="button"
+            onClick={() => onNavigate?.('/voice')}
+            className="flex items-center justify-center gap-1.5 rounded-lg border border-line bg-paper px-2.5 py-1.5 text-[11px] font-semibold text-ink-2 transition hover:border-[#0D9488] hover:text-[#0D9488]"
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <rect x="9" y="2" width="6" height="12" rx="3" />
+              <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8" />
+            </svg>
+            Voice Desk
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate?.('/')}
+            className="flex items-center justify-center gap-1.5 rounded-lg border border-line bg-paper px-2.5 py-1.5 text-[11px] font-semibold text-ink-2 transition hover:border-[#123163] hover:text-[#123163]"
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+              <polyline points="9 22 9 12 15 12 15 22" />
+            </svg>
+            Campus Home
           </button>
         </div>
 
@@ -201,9 +227,9 @@ export default function ChatSidebar({
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search chats"
-              className="w-full rounded-md border border-line bg-paper py-2 pl-8 pr-3 text-xs text-ink
-                         placeholder:text-ink-3 focus:border-forest/50 focus:outline-none focus:ring-2 focus:ring-forest/15"
+              placeholder="Search chats…"
+              className="w-full rounded-lg border border-line bg-paper py-2 pl-8 pr-3 text-xs text-ink
+                         placeholder:text-ink-3 focus:border-[#123163]/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#123163]/15"
             />
           </div>
         </div>

@@ -40,7 +40,7 @@ export function BottomNav() {
   return (
     <div style={{ display: location.pathname === "/" ? "contents" : "none" }}>
       <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 md:hidden w-[92%] max-w-sm">
-        <div className="flex items-center justify-between bg-[#061433]/95 backdrop-blur-md text-white px-8 py-3 rounded-full shadow-2xl border border-white/15">
+        <div className="flex items-center justify-between bg-[#0D2349]/95 backdrop-blur-md text-white px-7 py-2.5 rounded-full shadow-[0_16px_40px_-10px_rgba(10,27,56,0.65)] border border-white/15">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = location.pathname === item.path;
@@ -48,12 +48,12 @@ export function BottomNav() {
               <Link
                 key={item.path}
                 to={item.path}
-                className={`flex flex-col items-center gap-1 transition-colors ${
-                  isActive ? "text-amber-400" : "text-blue-100/80 hover:text-white"
+                className={`flex flex-col items-center gap-1 rounded-lg px-2.5 py-1 transition-colors ${
+                  isActive ? "text-amber-300 bg-white/10" : "text-blue-100/85 hover:text-white"
                 }`}
               >
-                <Icon size={20} className={isActive ? "fill-amber-400/20" : ""} />
-                <span className="text-[10px] font-medium">{item.label}</span>
+                <Icon size={19} className={isActive ? "fill-amber-400/20" : ""} />
+                <span className="text-[10px] font-semibold">{item.label}</span>
               </Link>
             );
           })}
@@ -61,19 +61,19 @@ export function BottomNav() {
           <button
             ref={whatsappButtonRef}
             onClick={() => setIsWhatsAppOpen(true)}
-            className="flex flex-col items-center gap-1 transition-colors text-blue-100/80 hover:text-white"
+            className="flex flex-col items-center gap-1 rounded-lg px-2.5 py-1 transition-colors text-blue-100/85 hover:text-white"
           >
-            <MessageCircle size={20} />
-            <span className="text-[10px] font-medium">{labels.wp}</span>
+            <MessageCircle size={19} />
+            <span className="text-[10px] font-semibold">{labels.wp}</span>
           </button>
 
           <button
             ref={callButtonRef}
             onClick={() => setIsCallOpen(true)}
-            className="flex flex-col items-center gap-1 transition-colors text-blue-100/80 hover:text-white"
+            className="flex flex-col items-center gap-1 rounded-lg px-2.5 py-1 transition-colors text-blue-100/85 hover:text-white"
           >
-            <PhoneCall size={20} />
-            <span className="text-[10px] font-medium">{labels.call}</span>
+            <PhoneCall size={19} />
+            <span className="text-[10px] font-semibold">{labels.call}</span>
           </button>
         </div>
       </div>
@@ -82,7 +82,7 @@ export function BottomNav() {
         <Suspense
           fallback={
             <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4" role="status">
-              <span className="rounded-xl bg-white px-5 py-4 text-sm text-ink-2 shadow-xl">
+              <span className="rounded-lg bg-white px-5 py-4 text-sm text-ink-2 shadow-xl">
                 Loading WhatsApp contact…
               </span>
             </div>
@@ -99,7 +99,7 @@ export function BottomNav() {
         <Suspense
           fallback={
             <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4" role="status">
-              <span className="rounded-xl bg-white px-5 py-4 text-sm text-ink-2 shadow-xl">
+              <span className="rounded-lg bg-white px-5 py-4 text-sm text-ink-2 shadow-xl">
                 Loading Call info…
               </span>
             </div>

@@ -634,41 +634,141 @@ export default function VoicePage() {
     await toggleListening();
   }, [micUsable, toggleListening, status, connect, language.code]);
 
-  /* ── Idle / landing state ─────────────────────────────────────────────── */
+  /* ── Idle / Welcome screen ────────────────────────────────────────────── */
   if (status === "idle") {
+    const sampleQuestions = [
+      "What is the B.Tech CSE annual fee with hostel?",
+      "Am I eligible for a merit scholarship?",
+      "When do 2026 admissions and counseling start?",
+    ];
+
     return (
-      <div className="flex h-[calc(100vh-var(--nav-h))] flex-col items-center justify-center bg-paper px-4">
-        <div className="w-full max-w-md rounded-md border border-line bg-white p-8 text-center shadow-sm">
-          <div className="mx-auto mb-5 flex justify-center">
-            <Logo size={56} className="rounded-md" />
+      <div className="relative flex min-h-[calc(100vh-var(--nav-h))] flex-col items-center justify-center overflow-hidden bg-paper px-4 py-10">
+        {/* Ambient radial glow */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(640px 360px at 25% 20%, rgba(18,49,99,0.08), transparent 65%), radial-gradient(560px 320px at 80% 80%, rgba(13,148,136,0.09), transparent 65%)",
+          }}
+        />
+
+        <div className="relative w-full max-w-2xl rounded-lg border border-line bg-white p-6 shadow-[0_24px_60px_-20px_rgba(18,49,99,0.16)] sm:p-10">
+          <div className="flex flex-col items-center text-center">
+            {/* Animated Soundwave Emblem */}
+            <div className="relative mb-6 flex items-center justify-center">
+              <span
+                aria-hidden="true"
+                className="absolute h-24 w-24 rounded-full bg-[#0D9488]/15 animate-ping"
+                style={{ animationDuration: "2.8s" }}
+              />
+              <span
+                aria-hidden="true"
+                className="absolute h-20 w-20 rounded-full border border-[#123163]/20 bg-[#EEF4FF]"
+              />
+              <div className="relative z-10 flex h-16 w-16 items-center justify-center rounded-lg bg-gradient-to-br from-[#3B43C6] to-[#2E35A8] shadow-md">
+                <Logo size={42} className="rounded-lg" />
+              </div>
+            </div>
+
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#0D7A6F]/25 bg-[#ECFDF5] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#0D7A6F]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#0D7A6F] animate-pulse" />
+              Multilingual AI Voice Desk · {language.label}
+            </span>
+
+            <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+              {copy.title}
+            </h1>
+            <p className="mt-2.5 max-w-lg text-sm leading-relaxed text-ink-2">
+              {copy.subtitle}
+            </p>
           </div>
 
-          <span className="mb-2.5 inline-block rounded-sm bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#0F766E]">
-            Multilingual Voice Helpdesk
-          </span>
+          {/* 3-Step How it Works */}
+          <div className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {[
+              { step: "01", title: "Tap Start", desc: "Allow mic access to connect live" },
+              { step: "02", title: "Speak Naturally", desc: "Ask in English, Hindi, or 10+ languages" },
+              { step: "03", title: "Interrupt Anytime", desc: "Speak again to steer Aria instantly" },
+            ].map((item) => (
+              <div
+                key={item.step}
+                className="rounded-lg border border-line bg-paper/80 p-3.5 text-left"
+              >
+                <span className="font-mono text-[10px] font-bold text-[#0D9488]">
+                  STEP {item.step}
+                </span>
+                <div className="mt-0.5 text-xs font-bold text-ink">{item.title}</div>
+                <div className="mt-0.5 text-[11px] text-ink-3">{item.desc}</div>
+              </div>
+            ))}
+          </div>
 
-          <h1 className="font-display text-2xl font-bold text-ink mb-2">
-            {copy.title}
-          </h1>
-          <p className="mb-6 text-sm leading-relaxed text-ink-3">
-            {copy.subtitle}
-          </p>
+          {/* Sample Voice Prompts */}
+          <div className="mt-6 rounded-lg border border-line bg-[#F8FAFC] p-4">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-ink-3">
+              Try saying things like
+            </div>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {sampleQuestions.map((q) => (
+                <span
+                  key={q}
+                  className="rounded-full border border-line bg-white px-3 py-1 text-xs font-medium text-ink-2"
+                >
+                  “{q}”
+                </span>
+              ))}
+            </div>
+          </div>
 
-          <button
-            type="button"
-            onClick={onToggle}
-            disabled={!micUsable}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#0D9488] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0F766E] disabled:opacity-50"
-          >
-            {copy.startConversation}
-          </button>
+          {/* Primary Action */}
+          <div className="mt-7 flex flex-col items-center gap-3 sm:flex-row">
+            <button
+              type="button"
+              onClick={onToggle}
+              disabled={!micUsable}
+              className="inline-flex w-full flex-1 items-center justify-center gap-2.5 rounded-lg bg-[#0D9488] px-6 py-3.5 text-sm font-semibold text-white shadow-md shadow-teal-900/15 transition hover:-translate-y-0.5 hover:bg-[#0F766E] disabled:opacity-50 disabled:hover:translate-y-0"
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                aria-hidden="true"
+              >
+                <rect x="9" y="2" width="6" height="12" rx="3" />
+                <path
+                  d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <span>{copy.startConversation}</span>
+            </button>
+
+            <Link
+              to="/chat"
+              className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-line bg-white px-5 py-3.5 text-sm font-semibold text-ink-2 transition hover:border-[#123163] hover:text-[#123163]"
+            >
+              {copy.switchToTyping}
+            </Link>
+          </div>
 
           {!micUsable && isOnline && (
-            <p className="mt-4 text-center text-xs text-amber-700">
+            <p className="mt-4 text-center text-xs font-medium text-amber-700">
               {capabilitiesLoaded && !voiceAvailable
                 ? copy.noVoiceTitle
                 : copy.loadingVoice}
             </p>
+          )}
+
+          {!isOnline && (
+            <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3.5 text-center text-xs text-amber-900">
+              <strong>{copy.offlineTitle}:</strong> {copy.offlineBody}
+            </div>
           )}
         </div>
       </div>
@@ -716,13 +816,13 @@ export default function VoicePage() {
 
       <div className="flex-1 overflow-y-auto">
         <div className="mx-auto h-full max-w-[1600px] px-3 py-3 sm:px-4 xl:px-6">
-          <div className="grid h-full gap-3 lg:grid-cols-[400px_minmax(0,1fr)]">
-            <aside className="flex min-h-0 flex-col rounded-md border border-line bg-white p-3 shadow-sm">
-              <div className="mb-2 flex items-center justify-between px-1.5">
+          <div className="grid h-full gap-4 lg:grid-cols-[400px_minmax(0,1fr)]">
+            <aside className="flex min-h-0 flex-col rounded-lg border border-line bg-white p-4 shadow-sm">
+              <div className="mb-3 flex items-center justify-between px-1">
                 <span className="font-display text-base font-bold text-ink">
                   {isHindi ? "बातचीत" : "Live Transcript"}
                 </span>
-                <span className="rounded-full border border-[#C3D2EA] bg-[#EBF1FA] px-2.5 py-0.5 text-[11px] font-bold text-[#0C357A]">
+                <span className="rounded-full border border-[#123163]/20 bg-[#EEF4FF] px-2.5 py-0.5 text-[11px] font-bold text-[#123163]">
                   {
                     transcriptEntries.filter(
                       (entry) => entry.type !== "tool_call",
@@ -739,7 +839,7 @@ export default function VoicePage() {
               </div>
             </aside>
 
-            <main className="rounded-md border border-[#C3D2EA] bg-white px-4 py-4 shadow-sm sm:px-6">
+            <main className="rounded-lg border border-line bg-white px-4 py-5 shadow-sm sm:px-6">
               <div className="flex h-full flex-col justify-between">
                 <div className="flex flex-col items-center text-center">
                   <div className="mb-2 flex justify-center">

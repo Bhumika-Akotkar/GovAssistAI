@@ -30,7 +30,7 @@ export function FloatingChatWidget() {
             isOpen ? (
               <div
                 role="status"
-                className="fixed bottom-24 right-6 z-[80] rounded-xl border border-line bg-white px-4 py-3 text-xs font-medium text-ink shadow-lg"
+                className="fixed bottom-24 right-6 z-[80] rounded-lg border border-line bg-white px-4 py-3 text-xs font-medium text-ink shadow-lg"
               >
                 Loading chat…
               </div>

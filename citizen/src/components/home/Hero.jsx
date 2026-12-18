@@ -287,7 +287,7 @@ export function Hero() {
               className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4"
               role="status"
             >
-              <span className="rounded-xl bg-white px-5 py-4 text-sm text-ink-2 shadow-xl">
+              <span className="rounded-lg bg-white px-5 py-4 text-sm text-ink-2 shadow-xl">
                 Loading WhatsApp contact…
               </span>
             </div>
@@ -306,7 +306,7 @@ export function Hero() {
               className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4"
               role="status"
             >
-              <span className="rounded-xl bg-white px-5 py-4 text-sm text-ink-2 shadow-xl">
+              <span className="rounded-lg bg-white px-5 py-4 text-sm text-ink-2 shadow-xl">
                 Loading Call info…
               </span>
             </div>

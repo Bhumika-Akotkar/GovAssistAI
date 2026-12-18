@@ -137,13 +137,13 @@ export function AdminLayout({ title = "Admin Studio", subtitle = "", children })
 
       {/* Main Content Column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Compact 56px Top Header */}
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-line bg-white px-4 sm:px-6">
+        {/* Top Header */}
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-white/95 px-4 backdrop-blur-md sm:px-6">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="grid h-8 w-8 shrink-0 place-items-center rounded-md border border-line bg-white text-ink lg:hidden"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-line bg-white text-ink lg:hidden"
               aria-label="Open admin navigation"
             >
               <Menu size={16} />
@@ -162,8 +162,14 @@ export function AdminLayout({ title = "Admin Studio", subtitle = "", children })
 
           <div className="flex items-center gap-2 shrink-0">
             <Link
+              to="/chat"
+              className="hidden md:inline-flex items-center gap-1.5 rounded-lg border border-[#123163]/20 bg-[#EEF4FF] px-3 py-1.5 text-xs font-semibold text-[#123163] transition hover:bg-[#123163] hover:text-white"
+            >
+              <span>Test AI Chat</span>
+            </Link>
+            <Link
               to="/"
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-md border border-line bg-paper px-3 py-1.5 text-xs font-semibold text-ink-2 transition hover:border-ink-3 hover:text-ink"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-line bg-paper px-3 py-1.5 text-xs font-semibold text-ink-2 transition hover:border-ink-3 hover:text-ink"
             >
               <ExternalLink size={13} />
               <span>Website</span>
@@ -171,7 +177,7 @@ export function AdminLayout({ title = "Admin Studio", subtitle = "", children })
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-md border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
             >
               <LogOut size={13} />
               <span className="hidden sm:inline">Sign Out</span>

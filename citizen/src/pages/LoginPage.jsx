@@ -332,15 +332,15 @@ export default function LoginPage() {
       {/* Ambient background */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-70"
+        className="pointer-events-none absolute inset-0 opacity-80"
         style={{
           background:
-            "radial-gradient(600px 320px at 20% 20%, rgba(34,84,61,0.10), transparent 65%), radial-gradient(500px 260px at 85% 80%, rgba(192,138,42,0.08), transparent 65%)",
+            "radial-gradient(600px 320px at 20% 20%, rgba(18,49,99,0.12), transparent 65%), radial-gradient(500px 260px at 85% 80%, rgba(13,148,136,0.10), transparent 65%)",
         }}
       />
 
       <div
-        className="relative grid w-full max-w-5xl overflow-hidden rounded-md border border-line bg-white shadow-[0_30px_80px_-30px_rgba(22,19,15,0.25)] lg:grid-cols-[1.05fr_1fr]"
+        className="relative grid w-full max-w-5xl overflow-hidden rounded-lg border border-line bg-white shadow-[0_30px_80px_-30px_rgba(18,49,99,0.28)] lg:grid-cols-[1.05fr_1fr]"
         role="dialog"
         aria-modal="true"
         aria-labelledby="login-title"

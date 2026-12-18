@@ -24,6 +24,8 @@ import {
   MapPin,
   Users,
   Layers,
+  Search,
+  Sparkles,
 } from "lucide-react";
 import {
   FALLBACK_COLLEGE_CONFIG,
@@ -119,6 +121,24 @@ const DEFAULT_FLOWS = [
   { slug: "campus-visit-booking", name: "Campus Visit & Counseling", description: "Schedule an advisor call or tour", category: "custom" },
 ];
 
+const UPDATES_BY_TAB = {
+  notices: [
+    { day: "31", month: "MAY", title: "Early Admissions & Merit Scholarship Deadline", prompt: "Share 2026-27 early admission and scholarship deadlines" },
+    { day: "10", month: "JUN", title: "Counseling & Seat Allocation Round 1 Begins", prompt: "How does Round 1 counseling and seat blocking work?" },
+    { day: "15", month: "JUL", title: "Orientation Week & Hostel Check-in", prompt: "Tell me about orientation and hostel check-in dates" },
+  ],
+  scholarships: [
+    { day: "100", month: "%", title: "Horizon Merit Excellence — Up to 100% Tuition Waiver", prompt: "Check my eligibility for Horizon Merit Excellence Scholarship" },
+    { day: "50", month: "%", title: "STEM & Women in Engineering Grant", prompt: "Tell me about STEM and Women in Engineering scholarships" },
+    { day: "25", month: "%", title: "EWS & State Scholarship Matching", prompt: "How do I apply for EWS and government scholarships?" },
+  ],
+  events: [
+    { day: "22", month: "JUN", title: "Live AI Campus Tour & Faculty Q&A Webinar", prompt: "I want to book a campus visit and counseling session" },
+    { day: "05", month: "JUL", title: "GenAI & Cloud Engineering Open Lab Day", prompt: "Tell me about NVIDIA and Cloud labs on campus" },
+    { day: "20", month: "JUL", title: "Parent & Student Fee Counseling Desk", prompt: "Explain semester installments and education loan letters" },
+  ],
+};
+
 export default function HomePage() {
   const { openChat } = useChatWidget();
 
@@ -132,12 +152,16 @@ export default function HomePage() {
   const [openFaq, setOpenFaq] = useState(0);
   const [heroIdx, setHeroIdx] = useState(0);
   const [heroPaused, setHeroPaused] = useState(false);
+  const [updateTab, setUpdateTab] = useState("notices");
+  const [admissionTab, setAdmissionTab] = useState("menu");
+  const [wayTab, setWayTab] = useState("channels");
+  const [notebookTab, setNotebookTab] = useState("calculator");
 
   useEffect(() => {
     if (heroPaused) return undefined;
     const timer = setInterval(() => {
       setHeroIdx((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, 3000);
+    }, 3500);
     return () => clearInterval(timer);
   }, [heroPaused]);
 
@@ -290,322 +314,674 @@ export default function HomePage() {
   const tollFree = college.tollFreeNumber || "+18389664013";
 
   return (
-    <div className="bg-paper text-ink">
-      {/* ── 1. HERO IMAGE AUTO-CAROUSEL ───────────────────────────────────── */}
+    <div className="bg-[#FAF9F6] text-ink">
+      {/* ── 1. FULL-WIDTH ARCHITECTURAL HERO CAROUSEL (MATCHING REFERENCE UI) ── */}
       <section
-        className="relative w-full overflow-hidden bg-[#0D2349]"
+        className="relative w-full overflow-hidden border-b border-line bg-[#FAF9F6] min-h-[460px] sm:min-h-[500px] lg:min-h-[540px] flex items-center"
         onMouseEnter={() => setHeroPaused(true)}
         onMouseLeave={() => setHeroPaused(false)}
       >
-        <div className="relative h-[380px] sm:h-[480px] lg:h-[560px] w-full">
+        {/* Full-bleed background image carousel */}
+        <div className="absolute inset-0 h-full w-full bg-[#0F1423]">
           {HERO_SLIDES.map((slide, idx) => (
             <img
               key={slide.src}
               src={slide.src}
               alt={slide.title}
-              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
+              className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-700 ${
                 idx === heroIdx ? "opacity-100" : "opacity-0 pointer-events-none"
               }`}
             />
           ))}
+        </div>
 
-          {/* Prev / Next Controls */}
-          <button
-            type="button"
-            onClick={() => setHeroIdx((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}
-            aria-label="Previous slide"
-            className="absolute left-3 top-1/2 z-10 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-sm border border-white/25 bg-slate-950/45 text-white transition hover:bg-slate-950/75"
-          >
-            <ChevronLeft className="h-5 w-5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setHeroIdx((prev) => (prev + 1) % HERO_SLIDES.length)}
-            aria-label="Next slide"
-            className="absolute right-3 top-1/2 z-10 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-sm border border-white/25 bg-slate-950/45 text-white transition hover:bg-slate-950/75"
-          >
-            <ChevronRight className="h-5 w-5" />
-          </button>
+        {/* Left-to-right gradient scrim: solid on left, fading completely transparent to the right */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(to right, #FAF9F6 0%, rgba(250, 249, 246, 0.88) 28%, rgba(250, 249, 246, 0.45) 46%, rgba(250, 249, 246, 0) 66%)",
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#FAF9F6]/70 via-transparent to-transparent sm:hidden"
+        />
 
-          {/* Slide Indicators */}
-          <div className="absolute bottom-4 right-4 z-10 flex items-center gap-1.5 sm:bottom-6 sm:right-6">
-            {HERO_SLIDES.map((s, idx) => (
+        {/* Subtle lattice pattern on left */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 w-full lg:w-1/2 opacity-[0.04]"
+          style={{
+            backgroundImage:
+              "radial-gradient(#3B43C6 1.2px, transparent 1.2px), radial-gradient(#F06A2E 1.2px, transparent 1.2px)",
+            backgroundSize: "28px 28px",
+            backgroundPosition: "0 0, 14px 14px",
+          }}
+        />
+
+        {/* Foreground Content */}
+        <div className="relative z-10 mx-auto w-full max-w-[1280px] px-4 py-12 sm:px-8 lg:py-16">
+          <div className="max-w-xl">
+            <span className="inline-block rounded-lg bg-white/80 px-2.5 py-1 text-xs font-semibold tracking-wide text-ink-2 backdrop-blur-sm border border-line/60">
+              {HERO_SLIDES[heroIdx]?.tag || "Admissions 2026-27 Open"} · 12 Indian Languages
+            </span>
+
+            <h1 className="mt-3 font-display text-3xl font-extrabold leading-[1.08] tracking-tight text-ink sm:text-5xl">
+              {college.collegeName || "Horizon Institute of Technology & Management."}
+            </h1>
+
+            <p className="mt-3 max-w-lg text-sm leading-relaxed text-ink-2">
+              {HERO_SLIDES[heroIdx]?.title || "Industry-Integrated Engineering & Cloud Labs"} —{" "}
+              {HERO_SLIDES[heroIdx]?.subtitle}
+            </p>
+
+            {/* 2x2 Action Grid (matches reference UI) */}
+            <div className="mt-7 grid max-w-md grid-cols-1 gap-2.5 sm:grid-cols-2">
               <button
-                key={s.src}
                 type="button"
-                aria-label={`Go to slide ${idx + 1}`}
-                onClick={() => setHeroIdx(idx)}
-                className={`h-1.5 rounded-sm transition-all ${
-                  idx === heroIdx ? "w-7 bg-[#0D9488]" : "w-3 bg-white/50 hover:bg-white/80"
-                }`}
-              />
-            ))}
+                onClick={() => openChat()}
+                className="flex items-center justify-between rounded-lg bg-[#F06A2E] px-4 py-3 text-left text-xs font-semibold text-white shadow-sm transition hover:bg-[#D9551C]"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <MessageSquare className="h-4 w-4" />
+                  Open Chat (Aria AI)
+                </span>
+                <ChevronRight className="h-4 w-4" />
+              </button>
+
+              <Link
+                to="/voice"
+                className="flex items-center justify-between rounded-lg border border-line bg-white/95 px-4 py-3 text-left text-xs font-semibold text-ink shadow-2xs backdrop-blur-sm transition hover:border-[#3B43C6] hover:text-[#3B43C6]"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <Mic className="h-4 w-4 text-[#0D7A6F]" />
+                  Voice Helpdesk
+                </span>
+                <ChevronRight className="h-4 w-4 text-ink-4" />
+              </Link>
+
+              <a
+                href="#fee-calculator"
+                className="flex items-center justify-between rounded-lg border border-line bg-white/95 px-4 py-3 text-left text-xs font-semibold text-ink shadow-2xs backdrop-blur-sm transition hover:border-[#F06A2E] hover:text-[#F06A2E]"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <Calculator className="h-4 w-4 text-[#F06A2E]" />
+                  Fee Calculator
+                </span>
+                <ChevronRight className="h-4 w-4 text-ink-4" />
+              </a>
+
+              <a
+                href="#scholarships"
+                className="flex items-center justify-between rounded-lg border border-line bg-white/95 px-4 py-3 text-left text-xs font-semibold text-ink shadow-2xs backdrop-blur-sm transition hover:border-[#3B43C6] hover:text-[#3B43C6]"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <Award className="h-4 w-4 text-[#3B43C6]" />
+                  Scholarships
+                </span>
+                <ChevronRight className="h-4 w-4 text-ink-4" />
+              </a>
+            </div>
+
+            <div className="mt-6 flex items-center gap-2 text-[11px] font-medium text-ink-2">
+              <MapPin className="h-3.5 w-3.5 text-[#F06A2E]" />
+              <span>{college.campusAddress}</span>
+            </div>
           </div>
         </div>
-      </section>
 
-      {/* ── 2. STATS RIBBON ───────────────────────────────────────────────── */}
-      <section className="relative z-20 mx-auto -mt-6 max-w-6xl px-4 sm:px-6">
-        <div className="grid grid-cols-2 gap-3 rounded-md border border-line bg-white p-4 shadow-sm sm:grid-cols-4 sm:gap-0 sm:divide-x sm:divide-line sm:p-5">
-          {highlights.map((item, i) => (
-            <div key={i} className="px-3 py-1 text-center sm:px-5">
-              <div className="font-display text-2xl font-bold text-[#123163] sm:text-3xl tabular-nums">
-                {item.value}
-              </div>
-              <div className="mt-1 text-xs font-medium uppercase tracking-wider text-ink-3">
-                {item.label}
-              </div>
-            </div>
+        {/* Full-Width Carousel Controls */}
+        <button
+          type="button"
+          onClick={() => setHeroIdx((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}
+          aria-label="Previous slide"
+          className="absolute left-3 top-1/2 z-20 -translate-y-1/2 hidden sm:flex h-9 w-9 items-center justify-center rounded-lg bg-white/85 text-ink shadow-sm backdrop-blur-sm transition hover:bg-white"
+        >
+          <ChevronLeft className="h-4 w-4" />
+        </button>
+        <button
+          type="button"
+          onClick={() => setHeroIdx((prev) => (prev + 1) % HERO_SLIDES.length)}
+          aria-label="Next slide"
+          className="absolute right-3 top-1/2 z-20 -translate-y-1/2 hidden sm:flex h-9 w-9 items-center justify-center rounded-lg bg-white/85 text-ink shadow-sm backdrop-blur-sm transition hover:bg-white"
+        >
+          <ChevronRight className="h-4 w-4" />
+        </button>
+
+        {/* Slide Indicator Dots */}
+        <div className="absolute bottom-4 right-5 z-20 flex items-center gap-1.5">
+          {HERO_SLIDES.map((s, idx) => (
+            <button
+              key={s.src}
+              type="button"
+              aria-label={`Go to slide ${idx + 1}`}
+              onClick={() => setHeroIdx(idx)}
+              className={`h-1.5 rounded-full transition-all ${
+                idx === heroIdx ? "w-6 bg-[#F06A2E]" : "w-2 bg-white/80 hover:bg-white"
+              }`}
+            />
           ))}
         </div>
       </section>
 
-      {/* ── 3. ADMISSIONS NOTICE BAR ─────────────────────────────────────── */}
-      <section className="mx-auto max-w-6xl px-4 pt-8 pb-4 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-amber-200 bg-amber-50/70 px-5 py-3 text-xs">
-          <div className="flex items-center gap-2 font-medium text-amber-950">
-            <span className="rounded bg-[#D97706] px-2 py-0.5 text-[10px] font-bold uppercase text-white">
-              Update
+      {/* ── 2. "OUR SUCCESS STORIES" 4-CARD BENTO (MATCHING REFERENCE UI) ───── */}
+      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+        <div className="text-center">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#F06A2E]">
+            Why Choose {college.shortName || "HITM"}
+          </p>
+          <h2 className="mt-1 font-display text-2xl font-extrabold text-ink sm:text-3xl inline-flex items-center gap-2">
+            <span>Our Success</span>
+            <span className="inline-flex -space-x-1.5">
+              <span className="grid h-7 w-7 place-items-center rounded-full bg-[#FAF0EA] border border-white text-[10px] font-bold text-[#F06A2E]">
+                94%
+              </span>
+              <span className="grid h-7 w-7 place-items-center rounded-full bg-[#F1F0FA] border border-white text-[10px] font-bold text-[#3B43C6]">
+                A+
+              </span>
             </span>
-            <span>
-              Early Admissions &amp; Merit Scholarship Applications close May 31 · Counseling begins June 10, 2026
-            </span>
+            <span>stories</span>
+          </h2>
+        </div>
+
+        <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {/* Card 1: Soft Peach */}
+          <div className="flex flex-col justify-between rounded-lg bg-[#FAF0EA] p-6">
+            <div className="flex items-start justify-between">
+              <div className="font-display text-3xl font-extrabold text-ink tabular-nums">
+                {highlights[0]?.value || "94%"}
+              </div>
+              <span className="grid h-9 w-9 rotate-45 place-items-center rounded-lg bg-[#F06A2E] text-white shadow-xs">
+                <Users className="h-4 w-4 -rotate-45" />
+              </span>
+            </div>
+            <div className="mt-6 text-xs font-semibold text-ink-2">
+              {highlights[0]?.label || "Placement Rate"}
+            </div>
           </div>
+
+          {/* Card 2: Dark Media Card */}
           <button
             type="button"
-            onClick={() => openChat({ prompt: "Share 2026-27 admission deadlines and document checklist" })}
-            className="font-semibold text-[#123163] hover:underline"
+            onClick={() => openChat({ prompt: "Show me campus highlights, NVIDIA labs, and placements" })}
+            className="group relative overflow-hidden rounded-lg bg-[#0F1423] p-6 text-left text-white"
           >
-            View Timeline →
+            <img
+              src="/assets/corosol/glory2026.jpeg"
+              alt="Campus Highlights"
+              className="absolute inset-0 h-full w-full object-cover opacity-40 transition-transform duration-500 group-hover:scale-105"
+            />
+            <div className="relative z-10 flex h-full flex-col justify-between">
+              <span className="inline-flex w-fit items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-semibold backdrop-blur-sm">
+                <Sparkles className="h-3 w-3 text-amber-300" /> AI Campus Guide
+              </span>
+              <div className="mt-6">
+                <div className="font-display text-base font-bold leading-snug">
+                  Industry-Ready Education
+                </div>
+                <span className="mt-1 inline-flex items-center gap-1 text-[11px] text-amber-300">
+                  Ask Aria <ArrowRight className="h-3 w-3" />
+                </span>
+              </div>
+            </div>
           </button>
+
+          {/* Card 3: Soft Lavender */}
+          <div className="flex flex-col justify-between rounded-lg bg-[#F1F0FA] p-6">
+            <div className="flex items-start justify-between">
+              <div className="font-display text-3xl font-extrabold text-ink tabular-nums">
+                {highlights[1]?.value || "240+"}
+              </div>
+              <span className="grid h-9 w-9 rotate-45 place-items-center rounded-lg bg-[#3B43C6] text-white shadow-xs">
+                <Briefcase className="h-4 w-4 -rotate-45" />
+              </span>
+            </div>
+            <div className="mt-6 text-xs font-semibold text-ink-2">
+              {highlights[1]?.label || "Recruiting Partners"}
+            </div>
+          </div>
+
+          {/* Card 4: Deep Teal CTA */}
+          <Link
+            to="/chat"
+            className="group flex flex-col justify-between rounded-lg bg-[#0D7A6F] p-6 text-white transition hover:bg-[#0A6158]"
+          >
+            <div>
+              <div className="font-display text-xl font-extrabold leading-tight">
+                Explore {college.shortName || "HITM"}.
+              </div>
+              <p className="mt-1 text-xs text-teal-100/90">
+                {highlights[2]?.value || "₹4.5 Cr+"} {highlights[2]?.label || "Scholarships"}
+              </p>
+            </div>
+            <span className="mt-6 inline-flex items-center gap-1 text-xs font-semibold text-teal-50">
+              Start AI Chat <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+            </span>
+          </Link>
         </div>
       </section>
 
-      {/* ── 4. DARK NAVY "WHY CHOOSE US" BAND ────────────────────────────── */}
-      <section className="relative mt-6 bg-[#0D2349] pt-14 pb-20 text-white">
+      {/* ── 3. DARK NAVY "STAY IN TOUCH WITH UPDATES" BAND ───────────────────── */}
+      <section className="bg-[#0F1423] py-14 text-white">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="mx-auto max-w-2xl text-center">
-            <span className="inline-block rounded-full bg-white px-4 py-1 text-xs font-bold uppercase tracking-wider text-[#123163]">
-              Why Choose {college.shortName || "HITM"}
-            </span>
-            <h2 className="mt-4 font-display text-2xl font-bold text-white sm:text-3xl">
-              Academic Rigor &amp; Transparent Student Support
+          <div className="text-center">
+            <h2 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
+              • Stay in touch with updates •
             </h2>
-            <p className="mt-2.5 text-sm text-slate-300 sm:text-base">
-              Built for students and families seeking clear fee structures, strong placements, and accessible guidance.
+            <div className="mt-5 inline-flex flex-wrap justify-center gap-2 rounded-full border border-white/10 bg-white/5 p-1">
+              {[
+                { key: "notices", label: "General Notice" },
+                { key: "scholarships", label: "Scholarship Alerts" },
+                { key: "events", label: "Campus Events" },
+              ].map((t) => (
+                <button
+                  key={t.key}
+                  type="button"
+                  onClick={() => setUpdateTab(t.key)}
+                  className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+                    updateTab === t.key
+                      ? "bg-[#0D7A6F] text-white"
+                      : "text-slate-300 hover:text-white"
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-8 grid gap-6 lg:grid-cols-12 lg:items-center">
+            <div className="space-y-3 lg:col-span-6">
+              {UPDATES_BY_TAB[updateTab].map((u) => (
+                <button
+                  key={u.title}
+                  type="button"
+                  onClick={() => openChat({ prompt: u.prompt })}
+                  className="group flex w-full items-center gap-4 rounded-lg border border-white/10 bg-white/5 p-3.5 text-left transition hover:border-[#0D7A6F] hover:bg-white/10"
+                >
+                  <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-lg bg-[#0D7A6F]/25 text-teal-200">
+                    <span className="text-sm font-extrabold leading-none">{u.day}</span>
+                    <span className="mt-0.5 text-[9px] font-bold uppercase">{u.month}</span>
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-xs font-semibold text-white group-hover:text-teal-200">
+                      {u.title}
+                    </div>
+                    <div className="mt-0.5 text-[11px] text-slate-400">Click to ask Aria AI</div>
+                  </div>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-white" />
+                </button>
+              ))}
+            </div>
+
+            <div className="lg:col-span-6">
+              <div className="overflow-hidden rounded-lg border border-white/10 bg-white/5">
+                <img
+                  src="/assets/corosol/innovation-hackathon.jpeg"
+                  alt="Campus Innovation Showcase"
+                  className="h-52 w-full object-cover"
+                />
+                <div className="flex items-center justify-between gap-3 p-4">
+                  <div>
+                    <div className="text-[11px] text-teal-300 font-semibold">
+                      Admissions &amp; Tech Showcase 2026
+                    </div>
+                    <div className="mt-0.5 text-sm font-bold text-white">
+                      24x7 Multilingual AI Helpdesk &amp; Guided Counseling
+                    </div>
+                  </div>
+                  <Link
+                    to="/voice"
+                    className="shrink-0 rounded-lg bg-[#F06A2E] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#D9551C]"
+                  >
+                    Talk Live
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── 4. ROYAL INDIGO "ADMISSION" SPLIT HUB (MATCHING REFERENCE UI) ────── */}
+      <section className="grid lg:grid-cols-12">
+        {/* Left Geometric Pattern Panel */}
+        <div className="relative hidden lg:flex lg:col-span-4 flex-col justify-between bg-[#ECEBF7] p-8">
+          <div
+            className="h-24 w-full opacity-50"
+            style={{
+              backgroundImage: "radial-gradient(#3B43C6 2px, transparent 2px)",
+              backgroundSize: "16px 16px",
+            }}
+          />
+          <div className="rounded-lg bg-white p-6 shadow-sm border border-line">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-[#3B43C6]">
+              Guided AI Workflows
+            </div>
+            <h3 className="mt-1 font-display text-lg font-extrabold text-ink">
+              Step-by-step Admissions &amp; Aid
+            </h3>
+            <p className="mt-1.5 text-xs leading-relaxed text-ink-3">
+              Choose any workflow on the right to launch an interactive AI session tailored to your profile.
             </p>
           </div>
-
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {WHY_CHOOSE_FEATURES.map((feat) => {
-              const Icon = feat.icon;
-              return (
-                <div
-                  key={feat.title}
-                  className="rounded-md border border-white/10 bg-[#143061] p-5 transition hover:border-amber-400/40"
-                >
-                  <div className="flex h-10 w-10 items-center justify-center rounded-md bg-white/10 text-amber-400">
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <h3 className="mt-3.5 font-display text-sm font-bold text-white">
-                    {feat.title}
-                  </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-300">{feat.desc}</p>
-                </div>
-              );
-            })}
-          </div>
+          <div
+            className="h-24 w-full opacity-50"
+            style={{
+              backgroundImage: "radial-gradient(#3B43C6 2px, transparent 2px)",
+              backgroundSize: "16px 16px",
+            }}
+          />
         </div>
 
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 overflow-hidden leading-none">
-          <svg viewBox="0 0 1440 48" className="h-8 w-full sm:h-10" preserveAspectRatio="none">
-            <path fill="#F8FAFC" d="M0,20 C360,52 1080,0 1440,28 L1440,48 L0,48 Z" />
-          </svg>
+        {/* Right Indigo Action Grid */}
+        <div className="bg-[#3B43C6] px-4 py-12 text-white sm:px-10 lg:col-span-8 lg:py-14">
+          <div className="max-w-3xl">
+            <h2 className="font-display text-3xl font-extrabold text-white">Admission</h2>
+            <div className="mt-4 flex flex-wrap gap-5 border-b border-white/20 pb-2.5 text-xs font-semibold">
+              {[
+                { key: "menu", label: "Admission Menu" },
+                { key: "flows", label: "AI Guided Flows" },
+                { key: "contact", label: "Counselor & Contact" },
+              ].map((t) => (
+                <button
+                  key={t.key}
+                  type="button"
+                  onClick={() => setAdmissionTab(t.key)}
+                  className={`pb-1 transition ${
+                    admissionTab === t.key
+                      ? "border-b-2 border-white text-white"
+                      : "text-indigo-200 hover:text-white"
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="mt-6 grid gap-3 sm:grid-cols-3">
+              {admissionTab === "menu" &&
+                displayFlows.slice(0, 6).map((flow) => (
+                  <button
+                    key={flow.slug}
+                    type="button"
+                    onClick={() => openChat({ flow: flow.slug })}
+                    className="flex flex-col justify-between rounded-lg border border-white/15 bg-white/10 p-4 text-left transition hover:bg-white/20"
+                  >
+                    <span className="text-xs font-bold text-white">{flow.name}</span>
+                    <span className="mt-2 text-[11px] text-indigo-100/80 line-clamp-2">
+                      {flow.description}
+                    </span>
+                  </button>
+                ))}
+
+              {admissionTab === "flows" &&
+                WHY_CHOOSE_FEATURES.slice(0, 6).map((feat) => (
+                  <button
+                    key={feat.title}
+                    type="button"
+                    onClick={() => openChat({ prompt: `Tell me more about ${feat.title}` })}
+                    className="flex flex-col justify-between rounded-lg border border-white/15 bg-white/10 p-4 text-left transition hover:bg-white/20"
+                  >
+                    <span className="text-xs font-bold text-white">{feat.title}</span>
+                    <span className="mt-2 text-[11px] text-indigo-100/80 line-clamp-2">
+                      {feat.desc}
+                    </span>
+                  </button>
+                ))}
+
+              {admissionTab === "contact" && (
+                <>
+                  <Link
+                    to="/whatsapp"
+                    className="rounded-lg border border-white/15 bg-white/10 p-4 text-left transition hover:bg-white/20"
+                  >
+                    <div className="text-xs font-bold">WhatsApp Desk</div>
+                    <div className="mt-1 text-[11px] text-indigo-100/80">Scan QR &amp; chat instantly</div>
+                  </Link>
+                  <a
+                    href={`tel:${tollFree}`}
+                    className="rounded-lg border border-white/15 bg-white/10 p-4 text-left transition hover:bg-white/20"
+                  >
+                    <div className="text-xs font-bold">Toll-Free Call</div>
+                    <div className="mt-1 text-[11px] text-indigo-100/80">{tollFree}</div>
+                  </a>
+                  <Link
+                    to="/help"
+                    className="rounded-lg border border-white/15 bg-white/10 p-4 text-left transition hover:bg-white/20"
+                  >
+                    <div className="text-xs font-bold">Campus Helpdesk</div>
+                    <div className="mt-1 text-[11px] text-indigo-100/80">Address &amp; email support</div>
+                  </Link>
+                </>
+              )}
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* ── 5. STUDENT SUPPORT CHANNELS ──────────────────────────────────── */}
-      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+      {/* ── 5. "FIND YOUR WAY" STUDENT CHANNELS (MATCHING REFERENCE UI) ──────── */}
+      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-[#C2410C]">
-              Student Channels
-            </span>
-            <h2 className="mt-1 font-display text-2xl font-bold text-ink sm:text-3xl">
-              Connect With {college.shortName || "HITM"} Anywhere
+            <h2 className="font-display text-2xl font-extrabold text-ink sm:text-3xl">
+              Find your way
             </h2>
+            <div className="mt-2.5 flex gap-2">
+              <button
+                type="button"
+                onClick={() => setWayTab("channels")}
+                className={`rounded-full px-3.5 py-1 text-xs font-semibold transition ${
+                  wayTab === "channels"
+                    ? "bg-[#F06A2E] text-white"
+                    : "border border-line bg-white text-ink-2"
+                }`}
+              >
+                AI Channels
+              </button>
+              <button
+                type="button"
+                onClick={() => setWayTab("schools")}
+                className={`rounded-full px-3.5 py-1 text-xs font-semibold transition ${
+                  wayTab === "schools"
+                    ? "bg-[#F06A2E] text-white"
+                    : "border border-line bg-white text-ink-2"
+                }`}
+              >
+                Academic Schools
+              </button>
+            </div>
           </div>
-          <p className="max-w-md text-xs text-ink-3 sm:text-sm">
+          <p className="max-w-sm text-xs text-ink-3">
             Consistent program, fee, and scholarship information across every channel.
           </p>
         </div>
 
-        <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <button
-            type="button"
-            onClick={() => openChat()}
-            className="group rounded-md border border-line bg-white p-5 text-left transition hover:border-[#123163] hover:shadow-sm"
-          >
-            <div className="flex h-10 w-10 items-center justify-center rounded-md bg-[#EEF4FF] text-[#123163]">
-              <MessageSquare className="h-5 w-5" />
-            </div>
-            <h3 className="mt-4 font-display text-base font-bold text-ink group-hover:text-[#123163]">
-              Web Chat Assistant
-            </h3>
-            <p className="mt-1 text-xs leading-relaxed text-ink-2">
-              Instant Q&amp;A, fee breakdowns, scholarship matching, and admission checklists.
-            </p>
-            <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#123163]">
-              Open Chat <ArrowRight className="h-3.5 w-3.5" />
-            </span>
-          </button>
+        {wayTab === "channels" ? (
+          <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <button
+              type="button"
+              onClick={() => openChat()}
+              className="group rounded-lg border border-line bg-white p-5 text-left shadow-2xs transition hover:-translate-y-0.5 hover:border-[#F06A2E] hover:shadow-md"
+            >
+              <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-[#FAF0EA] text-[#F06A2E]">
+                <MessageSquare className="h-5 w-5" />
+              </div>
+              <h3 className="mt-4 font-display text-base font-bold text-ink">
+                Web Chat Assistant
+              </h3>
+              <p className="mt-1 text-xs text-ink-2">
+                Instant Q&amp;A, fee breakdowns, and admission checklists.
+              </p>
+              <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#F06A2E]">
+                Open Chat <ArrowRight className="h-3.5 w-3.5" />
+              </span>
+            </button>
 
-          <Link
-            to="/voice"
-            className="group rounded-md border border-line bg-white p-5 transition hover:border-[#C2410C] hover:shadow-sm"
-          >
-            <div className="flex h-10 w-10 items-center justify-center rounded-md bg-orange-50 text-[#C2410C]">
-              <Mic className="h-5 w-5" />
-            </div>
-            <h3 className="mt-4 font-display text-base font-bold text-ink group-hover:text-[#C2410C]">
-              Voice Helpdesk
-            </h3>
-            <p className="mt-1 text-xs leading-relaxed text-ink-2">
-              Speak naturally in English, Hindi, or 10+ regional Indian languages.
-            </p>
-            <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#C2410C]">
-              Start Voice <ArrowRight className="h-3.5 w-3.5" />
-            </span>
-          </Link>
+            <Link
+              to="/voice"
+              className="group rounded-lg border border-line bg-white p-5 shadow-2xs transition hover:-translate-y-0.5 hover:border-[#0D7A6F] hover:shadow-md"
+            >
+              <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-[#ECFDF5] text-[#0D7A6F]">
+                <Mic className="h-5 w-5" />
+              </div>
+              <h3 className="mt-4 font-display text-base font-bold text-ink">
+                Voice Helpdesk
+              </h3>
+              <p className="mt-1 text-xs text-ink-2">
+                Speak naturally in English, Hindi, or 10+ regional languages.
+              </p>
+              <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#0D7A6F]">
+                Start Voice <ArrowRight className="h-3.5 w-3.5" />
+              </span>
+            </Link>
 
-          <Link
-            to="/whatsapp"
-            className="group rounded-md border border-line bg-white p-5 transition hover:border-teal-700 hover:shadow-sm"
-          >
-            <div className="flex h-10 w-10 items-center justify-center rounded-md bg-emerald-50 text-emerald-700">
-              <MessageCircle className="h-5 w-5" />
-            </div>
-            <h3 className="mt-4 font-display text-base font-bold text-ink group-hover:text-emerald-700">
-              WhatsApp Desk
-            </h3>
-            <p className="mt-1 text-xs leading-relaxed text-ink-2">
-              Scan the QR code to ask about fees, brochures, and admission status on WhatsApp.
-            </p>
-            <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
-              Connect WhatsApp <ArrowRight className="h-3.5 w-3.5" />
-            </span>
-          </Link>
+            <Link
+              to="/whatsapp"
+              className="group rounded-lg border border-line bg-white p-5 shadow-2xs transition hover:-translate-y-0.5 hover:border-[#3B43C6] hover:shadow-md"
+            >
+              <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-[#F1F0FA] text-[#3B43C6]">
+                <MessageCircle className="h-5 w-5" />
+              </div>
+              <h3 className="mt-4 font-display text-base font-bold text-ink">
+                WhatsApp Desk
+              </h3>
+              <p className="mt-1 text-xs text-ink-2">
+                Scan QR to ask about fees, brochures, and admission status.
+              </p>
+              <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#3B43C6]">
+                Connect WhatsApp <ArrowRight className="h-3.5 w-3.5" />
+              </span>
+            </Link>
 
-          <a
-            href={`tel:${tollFree}`}
-            className="group rounded-md border border-line bg-white p-5 transition hover:border-amber-600 hover:shadow-sm"
-          >
-            <div className="flex h-10 w-10 items-center justify-center rounded-md bg-amber-50 text-amber-700">
-              <PhoneCall className="h-5 w-5" />
-            </div>
-            <h3 className="mt-4 font-display text-base font-bold text-ink group-hover:text-amber-700">
-              Toll-Free Helpline
-            </h3>
-            <p className="mt-1 text-xs leading-relaxed text-ink-2">
-              Dial {tollFree} anytime for 24x7 phone guidance or counselor transfer.
-            </p>
-            <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-amber-700">
-              Call {tollFree} <ArrowRight className="h-3.5 w-3.5" />
-            </span>
-          </a>
-        </div>
+            <a
+              href={`tel:${tollFree}`}
+              className="group rounded-lg border border-line bg-white p-5 shadow-2xs transition hover:-translate-y-0.5 hover:border-[#F06A2E] hover:shadow-md"
+            >
+              <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
+                <PhoneCall className="h-5 w-5" />
+              </div>
+              <h3 className="mt-4 font-display text-base font-bold text-ink">
+                Toll-Free Helpline
+              </h3>
+              <p className="mt-1 text-xs text-ink-2">
+                Dial {tollFree} anytime for 24x7 phone guidance.
+              </p>
+              <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-amber-700">
+                Call {tollFree} <ArrowRight className="h-3.5 w-3.5" />
+              </span>
+            </a>
+          </div>
+        ) : (
+          <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {departments.slice(0, 4).map((d) => (
+              <button
+                key={d.name}
+                type="button"
+                onClick={() => openChat({ prompt: `Tell me about courses in ${d.name}` })}
+                className="rounded-lg border border-line bg-white p-5 text-left transition hover:border-[#3B43C6] hover:shadow-md"
+              >
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#F1F0FA] text-[#3B43C6]">
+                  <Layers className="h-5 w-5" />
+                </div>
+                <div className="mt-3 font-display text-sm font-bold text-ink">{d.name}</div>
+                <div className="mt-1 text-xs text-[#F06A2E] font-semibold">
+                  {d.programs.length} Programs · {d.seats} Seats
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
       </section>
 
-      {/* ── 6. PROGRAMS & COURSES CATALOG ────────────────────────────────── */}
+      {/* ── 6. "SEARCH FOR A COURSE" PROGRAMS GRID (MATCHING REFERENCE UI) ───── */}
       <section id="programs" className="border-t border-line bg-white py-14">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-[#C2410C]">
-                Courses &amp; Admissions
-              </span>
-              <h2 className="mt-1 font-display text-2xl font-bold text-ink sm:text-3xl">
-                Programs &amp; Fee Overview
-              </h2>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="text-center">
+            <h2 className="font-display text-2xl font-extrabold text-ink sm:text-3xl">
+              Search for a course
+            </h2>
+            <div className="mx-auto mt-5 flex max-w-3xl flex-wrap items-center justify-center gap-2 rounded-lg border border-line bg-[#FAF9F6] p-2">
+              <div className="relative flex-1 min-w-[200px]">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-4" />
+                <input
+                  type="search"
+                  value={programSearch}
+                  onChange={(e) => setProgramSearch(e.target.value)}
+                  placeholder="Search for a course or department…"
+                  className="w-full rounded-lg bg-white py-2 pl-9 pr-3 text-xs text-ink focus:outline-none"
+                />
+              </div>
               {["ALL", "UG", "PG"].map((lvl) => (
                 <button
                   key={lvl}
                   type="button"
                   onClick={() => setDegreeFilter(lvl)}
-                  className={`rounded-md px-4 py-1.5 text-xs font-semibold transition ${
+                  className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
                     degreeFilter === lvl
-                      ? "bg-[#123163] text-white"
-                      : "border border-line bg-paper text-ink-2 hover:bg-paper-2"
+                      ? "bg-[#3B43C6] text-white"
+                      : "bg-white text-ink-2 hover:bg-paper-2"
                   }`}
                 >
-                  {lvl === "ALL" ? "All Programs" : `${lvl} Programs`}
+                  {lvl === "ALL" ? "All" : lvl}
                 </button>
               ))}
-              <input
-                type="search"
-                value={programSearch}
-                onChange={(e) => setProgramSearch(e.target.value)}
-                placeholder="Search course or dept…"
-                className="rounded-md border border-line bg-paper px-3.5 py-1.5 text-xs text-ink focus:border-[#123163] focus:outline-none"
-              />
+              <button
+                type="button"
+                onClick={() => openChat({ prompt: "Recommend the best course for my career goals" })}
+                className="rounded-lg bg-[#F06A2E] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#D9551C]"
+              >
+                Find a Course →
+              </button>
             </div>
           </div>
 
-          <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-9 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {filteredPrograms.map((prog) => (
               <div
                 key={prog.slug}
-                className="flex flex-col justify-between rounded-md border border-line bg-paper/50 p-6 transition hover:border-[#94A3B8] hover:bg-white hover:shadow-sm"
+                className="flex flex-col justify-between rounded-lg border border-line bg-[#FAF9F6] p-5 transition hover:border-[#F06A2E]/50 hover:bg-white hover:shadow-md"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-md bg-[#EEF4FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#123163]">
-                      {prog.degreeLevel} · {prog.duration}
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#3B43C6]">
+                      • {prog.degreeLevel} · {prog.duration}
                     </span>
                     {prog.seats && (
-                      <span className="inline-flex items-center gap-1 text-xs font-medium text-ink-3">
-                        <Users className="h-3.5 w-3.5" />
+                      <span className="text-[11px] font-medium text-ink-3">
                         {prog.seats} Seats
                       </span>
                     )}
                   </div>
-                  <h3 className="mt-3 font-display text-lg font-bold text-ink">{prog.name}</h3>
-                  <p className="mt-1 text-xs font-semibold text-[#C2410C]">{prog.department}</p>
-                  <p className="mt-2 text-sm text-ink-2 line-clamp-2">{prog.description}</p>
+                  <h3 className="mt-2 font-display text-base font-bold text-ink">{prog.name}</h3>
+                  <p className="mt-0.5 text-xs font-medium text-[#F06A2E]">{prog.department}</p>
+                  <p className="mt-2 text-xs text-ink-2 line-clamp-2">{prog.description}</p>
 
-                  <div className="mt-4 space-y-1.5 rounded-md border border-line bg-white p-3.5 text-xs">
+                  <div className="mt-4 space-y-1.5 rounded-lg border border-line bg-white p-3 text-xs">
                     <div className="flex justify-between">
                       <span className="text-ink-3">Annual Tuition</span>
                       <span className="font-bold text-ink tabular-nums">{formatINR(prog.annualTuitionFee)}</span>
                     </div>
-                    <div className="flex justify-between gap-2">
-                      <span className="text-ink-3">Eligibility</span>
-                      <span
-                        className="max-w-[60%] text-right text-ink-2 truncate"
-                        title={prog.eligibilitySummary}
-                      >
-                        {prog.eligibilitySummary}
-                      </span>
-                    </div>
                     {prog.avgPackage && (
                       <div className="flex justify-between">
                         <span className="text-ink-3">Placements ({prog.placementRate})</span>
-                        <span className="font-semibold text-teal-700">Avg {prog.avgPackage}</span>
+                        <span className="font-semibold text-[#0D7A6F]">Avg {prog.avgPackage}</span>
                       </div>
                     )}
                   </div>
                 </div>
 
-                <div className="mt-5 flex gap-2">
+                <div className="mt-4 flex gap-2">
                   <button
                     type="button"
                     onClick={() => {
                       setCalcSlug(prog.slug);
+                      setNotebookTab("calculator");
                       document.getElementById("fee-calculator")?.scrollIntoView({ behavior: "smooth" });
                     }}
-                    className="flex-1 rounded-md border border-line bg-white px-3 py-2 text-xs font-semibold text-ink transition hover:border-[#123163] hover:text-[#123163]"
+                    className="flex-1 rounded-lg border border-line bg-white px-3 py-2 text-xs font-semibold text-ink transition hover:border-[#F06A2E] hover:text-[#F06A2E]"
                   >
                     Calculate Fee
                   </button>
@@ -616,9 +992,9 @@ export default function HomePage() {
                         prompt: `Tell me admission details, eligibility, and fees for ${prog.name}`,
                       })
                     }
-                    className="flex-1 rounded-md bg-[#123163] px-3 py-2 text-center text-xs font-semibold text-white transition hover:bg-[#1B458B]"
+                    className="flex-1 rounded-lg bg-[#3B43C6] px-3 py-2 text-center text-xs font-semibold text-white transition hover:bg-[#2E35A8]"
                   >
-                    Ask Helpdesk
+                    Ask AI
                   </button>
                 </div>
               </div>
@@ -627,235 +1003,247 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── 7. DEPARTMENTS & GUIDED WORKFLOWS BAND ───────────────────────── */}
-      <section className="bg-[#0D2349] py-14 text-white">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
-            <div className="lg:col-span-5">
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-300">
-                <Layers className="h-3.5 w-3.5" />
-                Schools &amp; Guided Workflows
+      {/* ── 7. SCHOLARSHIPS GUIDE BENTO (MATCHING RESEARCH & PUBLICATION) ────── */}
+      <section id="scholarships" className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+        <div className="text-center">
+          <h2 className="font-display text-2xl font-extrabold text-ink sm:text-3xl">
+            Scholarships Guide
+          </h2>
+          <p className="mt-1.5 text-xs text-ink-3">
+            Merit, EWS, and government waivers up to 100% of annual tuition
+          </p>
+        </div>
+
+        <div className="mt-8 grid gap-5 lg:grid-cols-12">
+          {/* Left Featured Peach Card */}
+          {scholarships[0] && (
+            <div className="flex flex-col justify-between rounded-lg bg-[#FAF0EA] p-6 lg:col-span-6">
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#F06A2E]">
+                  FEATURED {scholarships[0].providerType} SCHOLARSHIP
+                </span>
+                <h3 className="mt-2 font-display text-xl font-extrabold text-ink">
+                  {scholarships[0].name}
+                </h3>
+                <p className="mt-1 text-sm font-bold text-[#3B43C6]">
+                  {scholarships[0].benefitAmount}
+                </p>
+                <p className="mt-2 text-xs leading-relaxed text-ink-2">
+                  {scholarships[0].description}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => openChat({ prompt: `Check if I qualify for ${scholarships[0].name}` })}
+                className="mt-5 inline-flex w-fit items-center gap-1.5 rounded-lg bg-[#F06A2E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#D9551C]"
+              >
+                Check Eligibility <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
+
+          {/* Right Stacked List + Dark CTA */}
+          <div className="flex flex-col gap-4 lg:col-span-6">
+            {scholarships.slice(1, 3).map((s) => (
+              <div
+                key={s.slug}
+                className="flex items-center justify-between gap-4 rounded-lg border border-line bg-white p-5"
+              >
+                <div className="min-w-0">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#0D7A6F]">
+                    {s.providerType} · {s.benefitAmount}
+                  </span>
+                  <h3 className="mt-1 font-display text-sm font-bold text-ink truncate">{s.name}</h3>
+                  <p className="mt-0.5 text-xs text-ink-3 line-clamp-1">{s.description}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => openChat({ prompt: `Check if I qualify for ${s.name}` })}
+                  className="shrink-0 rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-ink hover:border-[#3B43C6] hover:text-[#3B43C6]"
+                >
+                  Ask AI
+                </button>
+              </div>
+            ))}
+
+            <button
+              type="button"
+              onClick={() => openChat({ flow: "scholarship-finder" })}
+              className="flex items-center justify-between rounded-lg bg-[#0F1423] p-5 text-left text-white transition hover:bg-[#192038]"
+            >
+              <div>
+                <div className="font-display text-base font-bold">
+                  Explore more Scholarships &amp; Waivers
+                </div>
+                <div className="mt-0.5 text-xs text-slate-400">
+                  Run the interactive AI eligibility matcher in 30 seconds
+                </div>
+              </div>
+              <span className="rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold">
+                Check Now →
               </span>
-              <h2 className="mt-3 font-display text-2xl font-bold text-white sm:text-3xl">
-                Academic Schools &amp; Step-by-Step Guidance
-              </h2>
-              <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
-                Select a school or start a guided workflow to get personalized admission steps, fee calculations, or scholarship matches.
-              </p>
-
-              <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                {departments.map((d) => (
-                  <button
-                    key={d.name}
-                    type="button"
-                    onClick={() =>
-                      openChat({ prompt: `Tell me about courses and placements in ${d.name}` })
-                    }
-                    className="rounded-md border border-white/10 bg-[#143061] p-3.5 text-left transition hover:border-amber-400/50"
-                  >
-                    <div className="text-xs font-bold text-white">{d.name}</div>
-                    <div className="mt-1 text-[11px] text-amber-300">
-                      {d.programs.length} Program{d.programs.length > 1 ? "s" : ""} · {d.seats} Seats
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="lg:col-span-7">
-              <div className="grid gap-3.5 sm:grid-cols-2">
-                {displayFlows.map((flow, i) => (
-                  <button
-                    key={flow.slug}
-                    type="button"
-                    onClick={() => openChat({ flow: flow.slug })}
-                    className={`group flex flex-col justify-between rounded-md border p-5 text-left transition ${
-                      i === 0
-                        ? "border-[#C2410C] bg-[#C2410C] text-white"
-                        : "border-white/10 bg-[#143061] text-white hover:border-white/30"
-                    }`}
-                  >
-                    <div>
-                      <div className="flex items-center justify-between">
-                        <span
-                          className={`rounded px-2 py-0.5 text-[10px] font-bold uppercase ${
-                            i === 0 ? "bg-white/20 text-white" : "bg-white/10 text-amber-300"
-                          }`}
-                        >
-                          {flow.category || "Guided"}
-                        </span>
-                        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                      </div>
-                      <h3 className="mt-3 font-display text-base font-bold">{flow.name}</h3>
-                      <p className={`mt-1 text-xs ${i === 0 ? "text-orange-50" : "text-slate-300"}`}>
-                        {flow.description}
-                      </p>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </div>
+            </button>
           </div>
         </div>
       </section>
 
-      {/* ── 8. INTERACTIVE FEE CALCULATOR ────────────────────────────────── */}
-      <section id="fee-calculator" className="border-t border-line bg-paper py-14">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
-            <div className="lg:col-span-6">
-              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#C2410C]">
-                <Calculator className="h-4 w-4" />
-                <span>Transparent Fee Estimator</span>
+      {/* ── 8. ARCHITECTURAL NOTEBOOK FEE CALCULATOR & FAQS (MATCHING MORE ABOUT) */}
+      <section
+        id="fee-calculator"
+        className="relative overflow-hidden border-y border-line bg-[#0F1423] py-14"
+      >
+        <img
+          src="/assets/corosol/silver-jublee-01.jpg"
+          alt="Campus Architecture"
+          className="absolute inset-0 h-full w-full object-cover opacity-25"
+        />
+
+        <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="max-w-3xl rounded-lg border border-line bg-white p-6 shadow-2xl sm:p-8">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#F06A2E]">
+                  ESTD. 2001 · TRANSPARENT FINANCES
+                </span>
+                <h2 className="mt-1 font-display text-2xl font-extrabold text-ink">
+                  Interactive College Fee Calculator
+                </h2>
               </div>
-              <h2 className="mt-1 font-display text-2xl font-bold text-ink sm:text-3xl">
-                Interactive College Fee Calculator
-              </h2>
-              <p className="mt-2 text-sm text-ink-2">
-                Customize tuition, hostel, mess, transport, and see instant merit scholarship
-                deductions. Or run the guided{" "}
+              <div className="flex gap-1.5 rounded-lg bg-paper-2 p-1 text-xs font-semibold">
                 <button
                   type="button"
-                  onClick={() => openChat({ flow: "fee-calculator" })}
-                  className="font-semibold text-[#123163] underline hover:text-[#C2410C]"
+                  onClick={() => setNotebookTab("calculator")}
+                  className={`rounded-md px-3 py-1.5 transition ${
+                    notebookTab === "calculator" ? "bg-[#3B43C6] text-white" : "text-ink-2"
+                  }`}
                 >
-                  Fee Calculator Flow
+                  Fee Calculator
                 </button>
-                .
-              </p>
-
-              <div className="mt-6 space-y-4 rounded-md border border-line bg-white p-6 shadow-xs">
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-ink-3">
-                    Select Program
-                  </label>
-                  <select
-                    value={calcSlug}
-                    onChange={(e) => setCalcSlug(e.target.value)}
-                    className="mt-1.5 w-full rounded-md border border-line bg-paper px-3.5 py-2.5 text-sm font-medium text-ink focus:border-[#123163] focus:outline-none"
-                  >
-                    {programs.map((p) => (
-                      <option key={p.slug} value={p.slug}>
-                        {p.name} ({p.degreeLevel} · {formatINR(p.annualTuitionFee)}/yr)
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="grid gap-3 sm:grid-cols-3">
-                  <label className="flex cursor-pointer items-center gap-2 rounded-md border border-line bg-paper/60 p-3 text-xs font-semibold text-ink transition hover:border-[#123163]">
-                    <input
-                      type="checkbox"
-                      checked={calcHostel}
-                      onChange={(e) => setCalcHostel(e.target.checked)}
-                      className="accent-[#123163]"
-                    />
-                    <span>Hostel ({formatINR(calcProgram?.hostelFee)})</span>
-                  </label>
-                  <label className="flex cursor-pointer items-center gap-2 rounded-md border border-line bg-paper/60 p-3 text-xs font-semibold text-ink transition hover:border-[#123163]">
-                    <input
-                      type="checkbox"
-                      checked={calcMess}
-                      onChange={(e) => setCalcMess(e.target.checked)}
-                      className="accent-[#123163]"
-                    />
-                    <span>Mess ({formatINR(calcProgram?.messFee)})</span>
-                  </label>
-                  <label className="flex cursor-pointer items-center gap-2 rounded-md border border-line bg-paper/60 p-3 text-xs font-semibold text-ink transition hover:border-[#123163]">
-                    <input
-                      type="checkbox"
-                      checked={calcTransport}
-                      onChange={(e) => setCalcTransport(e.target.checked)}
-                      className="accent-[#123163]"
-                    />
-                    <span>Bus ({formatINR(calcProgram?.transportFee)})</span>
-                  </label>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-ink-3">
-                    Qualifying Marks % (Checks instant merit waiver)
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    max="100"
-                    placeholder="e.g. 88"
-                    value={calcMarks}
-                    onChange={(e) => setCalcMarks(e.target.value)}
-                    className="mt-1.5 w-full rounded-md border border-line bg-paper px-3.5 py-2.5 text-sm text-ink focus:border-[#123163] focus:outline-none"
-                  />
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setNotebookTab("faqs")}
+                  className={`rounded-md px-3 py-1.5 transition ${
+                    notebookTab === "faqs" ? "bg-[#3B43C6] text-white" : "text-ink-2"
+                  }`}
+                >
+                  Campus FAQs
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setNotebookTab("inquiry")}
+                  className={`rounded-md px-3 py-1.5 transition ${
+                    notebookTab === "inquiry" ? "bg-[#3B43C6] text-white" : "text-ink-2"
+                  }`}
+                >
+                  Callback
+                </button>
               </div>
             </div>
 
-            <div className="lg:col-span-6">
-              {feeSummary && (
-                <div className="overflow-hidden rounded-md border border-line bg-white shadow-sm">
-                  <div className="bg-[#123163] px-6 py-5 text-white">
-                    <div className="flex items-center justify-between gap-2">
-                      <div>
-                        <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
-                          Estimated Breakdown
-                        </div>
-                        <h3 className="mt-0.5 font-display text-lg font-bold text-white">
-                          {calcProgram.name}
-                        </h3>
-                      </div>
-                      <span className="rounded-md border border-white/20 bg-white/10 px-2.5 py-1 text-xs font-semibold text-white">
-                        {calcProgram.duration}
-                      </span>
-                    </div>
+            {notebookTab === "calculator" && (
+              <div className="mt-6 grid gap-6 md:grid-cols-2">
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-ink-3">
+                      Select Program
+                    </label>
+                    <select
+                      value={calcSlug}
+                      onChange={(e) => setCalcSlug(e.target.value)}
+                      className="mt-1.5 w-full rounded-lg border border-line bg-[#FAF9F6] px-3 py-2.5 text-sm font-medium text-ink focus:border-[#3B43C6] focus:outline-none"
+                    >
+                      {programs.map((p) => (
+                        <option key={p.slug} value={p.slug}>
+                          {p.name} ({formatINR(p.annualTuitionFee)}/yr)
+                        </option>
+                      ))}
+                    </select>
                   </div>
 
-                  <dl className="space-y-3 p-6 text-sm">
-                    <div className="flex justify-between">
-                      <dt className="text-ink-2">Annual Tuition Fee</dt>
-                      <dd className="font-semibold text-ink tabular-nums">
-                        {formatINR(feeSummary.tuition)}
-                      </dd>
-                    </div>
-                    {feeSummary.discount > 0 && (
-                      <div className="flex justify-between rounded-md border border-teal-200 bg-teal-50 px-3 py-2 text-teal-900">
-                        <dt className="font-medium">
-                          Waiver ({feeSummary.waiverPct}% — {feeSummary.waiverName})
-                        </dt>
-                        <dd className="font-bold tabular-nums">- {formatINR(feeSummary.discount)}</dd>
-                      </div>
-                    )}
-                    {feeSummary.hostel > 0 && (
+                  <div className="grid grid-cols-3 gap-2">
+                    <label className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-line bg-[#FAF9F6] p-2.5 text-xs font-semibold">
+                      <input
+                        type="checkbox"
+                        checked={calcHostel}
+                        onChange={(e) => setCalcHostel(e.target.checked)}
+                        className="accent-[#3B43C6]"
+                      />
+                      <span>Hostel</span>
+                    </label>
+                    <label className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-line bg-[#FAF9F6] p-2.5 text-xs font-semibold">
+                      <input
+                        type="checkbox"
+                        checked={calcMess}
+                        onChange={(e) => setCalcMess(e.target.checked)}
+                        className="accent-[#3B43C6]"
+                      />
+                      <span>Mess</span>
+                    </label>
+                    <label className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-line bg-[#FAF9F6] p-2.5 text-xs font-semibold">
+                      <input
+                        type="checkbox"
+                        checked={calcTransport}
+                        onChange={(e) => setCalcTransport(e.target.checked)}
+                        className="accent-[#3B43C6]"
+                      />
+                      <span>Bus</span>
+                    </label>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-ink-3">
+                      Qualifying Marks % (Instant Merit Waiver)
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      max="100"
+                      placeholder="e.g. 88"
+                      value={calcMarks}
+                      onChange={(e) => setCalcMarks(e.target.value)}
+                      className="mt-1.5 w-full rounded-lg border border-line bg-[#FAF9F6] px-3 py-2 text-sm text-ink focus:border-[#3B43C6] focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                {feeSummary && (
+                  <div className="flex flex-col justify-between rounded-lg border border-line bg-[#FAF9F6] p-5">
+                    <dl className="space-y-2 text-xs">
                       <div className="flex justify-between">
-                        <dt className="text-ink-2">Annual Hostel Fee</dt>
-                        <dd className="font-medium tabular-nums">{formatINR(feeSummary.hostel)}</dd>
+                        <dt className="text-ink-3">Annual Tuition</dt>
+                        <dd className="font-semibold tabular-nums">{formatINR(feeSummary.tuition)}</dd>
                       </div>
-                    )}
-                    {feeSummary.mess > 0 && (
-                      <div className="flex justify-between">
-                        <dt className="text-ink-2">Annual Mess Dining Fee</dt>
-                        <dd className="font-medium tabular-nums">{formatINR(feeSummary.mess)}</dd>
-                      </div>
-                    )}
-                    {feeSummary.transport > 0 && (
-                      <div className="flex justify-between">
-                        <dt className="text-ink-2">Annual Bus Transport</dt>
-                        <dd className="font-medium tabular-nums">
-                          {formatINR(feeSummary.transport)}
+                      {feeSummary.discount > 0 && (
+                        <div className="flex justify-between text-[#0D7A6F] font-semibold">
+                          <dt>Merit Waiver ({feeSummary.waiverPct}%)</dt>
+                          <dd className="tabular-nums">- {formatINR(feeSummary.discount)}</dd>
+                        </div>
+                      )}
+                      {feeSummary.hostel > 0 && (
+                        <div className="flex justify-between">
+                          <dt className="text-ink-3">Hostel Fee</dt>
+                          <dd className="tabular-nums">{formatINR(feeSummary.hostel)}</dd>
+                        </div>
+                      )}
+                      {feeSummary.mess > 0 && (
+                        <div className="flex justify-between">
+                          <dt className="text-ink-3">Mess Fee</dt>
+                          <dd className="tabular-nums">{formatINR(feeSummary.mess)}</dd>
+                        </div>
+                      )}
+                      {feeSummary.transport > 0 && (
+                        <div className="flex justify-between">
+                          <dt className="text-ink-3">Transport Fee</dt>
+                          <dd className="tabular-nums">{formatINR(feeSummary.transport)}</dd>
+                        </div>
+                      )}
+                      <div className="flex justify-between border-t border-line pt-2 font-bold text-ink">
+                        <dt>Estimated Year 1 Total</dt>
+                        <dd className="text-base text-[#3B43C6] tabular-nums">
+                          {formatINR(feeSummary.firstYearTotal)}
                         </dd>
                       </div>
-                    )}
-                    <div className="flex justify-between border-t border-line pt-3 font-bold text-ink">
-                      <dt>Annual Recurring Total</dt>
-                      <dd className="tabular-nums">{formatINR(feeSummary.annualTotal)}</dd>
-                    </div>
-                    <div className="flex justify-between text-xs text-ink-3">
-                      <dt>One-Time Admission &amp; Caution Deposit</dt>
-                      <dd className="tabular-nums">{formatINR(feeSummary.otherTotal)}</dd>
-                    </div>
-                    <div className="flex items-center justify-between rounded-md border border-line bg-[#EEF4FF] p-4 text-base font-bold text-[#123163]">
-                      <dt>Estimated Year 1 Total</dt>
-                      <dd className="text-xl tabular-nums">{formatINR(feeSummary.firstYearTotal)}</dd>
-                    </div>
-
+                    </dl>
                     <button
                       type="button"
                       onClick={() =>
@@ -863,246 +1251,54 @@ export default function HomePage() {
                           prompt: `Calculate fees and installment plan for ${calcProgram.name}${calcMarks ? ` with ${calcMarks}% marks` : ""}`,
                         })
                       }
-                      className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#123163] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1B458B]"
+                      className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#F06A2E] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#D9551C]"
                     >
-                      <MessageSquare className="h-4 w-4" />
-                      Discuss Fee Plan &amp; Loans in Chat
+                      <MessageSquare className="h-3.5 w-3.5" />
+                      Discuss Installments in Chat
                     </button>
-                  </dl>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── 9. TOP RECRUITERS STRIP ──────────────────────────────────────── */}
-      <section className="border-y border-line bg-[#F1F5F9] py-6">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
-            <div className="text-center sm:text-left">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-[#C2410C]">
-                240+ Career Partners
-              </div>
-              <div className="font-display text-lg font-bold text-ink">Top Campus Recruiters</div>
-            </div>
-            <div className="flex flex-wrap justify-center gap-2">
-              {recruiters.slice(0, 10).map((company) => (
-                <span
-                  key={company}
-                  className="rounded-md border border-line bg-white px-3.5 py-1.5 text-xs font-semibold text-ink-2"
-                >
-                  {company}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── 10. SCHOLARSHIPS DIRECTORY ───────────────────────────────────── */}
-      <section id="scholarships" className="bg-white py-14">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#C2410C]">
-                <Award className="h-4 w-4" />
-                <span>Financial Aid &amp; Waivers</span>
-              </div>
-              <h2 className="mt-1 font-display text-2xl font-bold text-ink sm:text-3xl">
-                Scholarships Guide
-              </h2>
-            </div>
-            <button
-              type="button"
-              onClick={() => openChat({ flow: "scholarship-finder" })}
-              className="inline-flex items-center gap-2 rounded-md bg-[#123163] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1B458B]"
-            >
-              Check Scholarship Eligibility
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          </div>
-
-          <div className="mt-8 grid gap-5 md:grid-cols-2">
-            {scholarships.map((s) => (
-              <div
-                key={s.slug}
-                className="flex flex-col justify-between rounded-md border border-line bg-paper/50 p-6 transition hover:border-[#94A3B8] hover:bg-white hover:shadow-sm"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-md bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold uppercase text-amber-900">
-                      {s.providerType} Scholarship
-                    </span>
-                    {s.deadline && (
-                      <span className="text-xs font-medium text-ink-3">Deadline: {s.deadline}</span>
-                    )}
                   </div>
-                  <h3 className="mt-3 font-display text-lg font-bold text-ink">{s.name}</h3>
-                  <p className="mt-1 text-sm font-semibold text-[#123163]">{s.benefitAmount}</p>
-                  <p className="mt-2 text-sm text-ink-2">{s.description}</p>
-                  {s.requiredDocuments && (
-                    <p className="mt-3 rounded-md border border-line bg-white p-3 text-xs text-ink-3">
-                      <strong className="text-ink">Documents:</strong> {s.requiredDocuments}
-                    </p>
-                  )}
-                </div>
-                <div className="mt-4">
-                  <button
-                    type="button"
-                    onClick={() => openChat({ prompt: `Check if I qualify for ${s.name}` })}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#123163] hover:text-[#C2410C]"
-                  >
-                    Ask about eligibility <ArrowRight className="h-3.5 w-3.5" />
-                  </button>
-                </div>
+                )}
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
+            )}
 
-      {/* ── 11. ADMISSIONS PROCESS, HOSTEL & PLACEMENTS ──────────────────── */}
-      <section id="admissions-timeline" className="border-t border-line bg-paper py-14">
-        <div className="mx-auto grid max-w-6xl gap-6 px-4 sm:px-6 lg:grid-cols-3">
-          <div className="rounded-md border border-line bg-white p-6">
-            <div className="flex h-10 w-10 items-center justify-center rounded-md bg-[#EEF4FF] text-[#123163]">
-              <GraduationCap className="h-5 w-5" />
-            </div>
-            <h3 className="mt-4 font-display text-lg font-bold text-ink">
-              4-Step Admissions Process
-            </h3>
-            <ol className="mt-4 space-y-2.5 text-sm text-ink-2">
-              <li className="flex gap-2">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#123163]" />
-                Online registration &amp; academic upload
-              </li>
-              <li className="flex gap-2">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#123163]" />
-                JEE / CUET / CAT / HITM-ET screening
-              </li>
-              <li className="flex gap-2">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#123163]" />
-                Counseling &amp; scholarship tier lock
-              </li>
-              <li className="flex gap-2">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#123163]" />
-                ₹25,000 seat-blocking confirmation
-              </li>
-            </ol>
-          </div>
-
-          <div className="flex flex-col justify-between rounded-md border border-line bg-white p-6">
-            <div>
-              <div className="flex h-10 w-10 items-center justify-center rounded-md bg-orange-50 text-[#C2410C]">
-                <Building2 className="h-5 w-5" />
+            {notebookTab === "faqs" && (
+              <div id="faqs" className="mt-5 space-y-2.5">
+                {faqs.map((faq, idx) => {
+                  const isOpen = openFaq === idx;
+                  return (
+                    <div key={idx} className="rounded-lg border border-line bg-[#FAF9F6]">
+                      <button
+                        type="button"
+                        onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                        className="flex w-full items-center justify-between px-4 py-3 text-left text-xs font-bold text-ink"
+                      >
+                        <span>{faq.question}</span>
+                        <ChevronDown
+                          className={`h-4 w-4 text-[#3B43C6] transition-transform ${
+                            isOpen ? "rotate-180" : ""
+                          }`}
+                        />
+                      </button>
+                      {isOpen && (
+                        <div className="border-t border-line px-4 py-2.5 text-xs text-ink-2">
+                          {faq.answer}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
-              <h3 className="mt-4 font-display text-lg font-bold text-ink">
-                Hostel, Mess &amp; Transport
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-ink-2">
-                24x7 biometric campus hostels (AC &amp; Non-AC twin-sharing), 100 Mbps Wi-Fi, 4-meal
-                hygienic dining, and AC bus connectivity across NCR.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => openChat({ prompt: "Tell me about hostel rules and mess facilities" })}
-              className="mt-5 inline-flex items-center gap-1 text-xs font-semibold text-[#123163] hover:text-[#C2410C]"
-            >
-              Ask about Hostel &amp; Mess <ArrowRight className="h-3.5 w-3.5" />
-            </button>
-          </div>
+            )}
 
-          <div className="flex flex-col justify-between rounded-md border border-line bg-white p-6">
-            <div>
-              <div className="flex h-10 w-10 items-center justify-center rounded-md bg-teal-50 text-teal-700">
-                <Briefcase className="h-5 w-5" />
-              </div>
-              <h3 className="mt-4 font-display text-lg font-bold text-ink">
-                Placements &amp; Career Cell
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-ink-2">
-                94% placement rate across 240+ recruiters including Microsoft, Amazon, Qualcomm,
-                Deloitte, and Oracle, with packages up to ₹32 LPA.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => openChat({ prompt: "Share placement report and top recruiters" })}
-              className="mt-5 inline-flex items-center gap-1 text-xs font-semibold text-[#123163] hover:text-[#C2410C]"
-            >
-              Ask about Placements <ArrowRight className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* ── 12. FAQS & QUICK ADMISSION INQUIRY ───────────────────────────── */}
-      <section id="faqs" className="border-t border-line bg-white py-14">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-12">
-          <div className="lg:col-span-7">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#C2410C]">
-              Quick Answers
-            </span>
-            <h2 className="mt-1 font-display text-2xl font-bold text-ink sm:text-3xl">
-              Frequently Asked Questions
-            </h2>
-            <div className="mt-6 space-y-3">
-              {faqs.map((faq, idx) => {
-                const isOpen = openFaq === idx;
-                return (
-                  <div
-                    key={idx}
-                    className={`rounded-md border transition ${
-                      isOpen ? "border-[#123163] bg-paper" : "border-line bg-paper/40"
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setOpenFaq(isOpen ? -1 : idx)}
-                      className="flex w-full items-center justify-between px-5 py-4 text-left text-sm font-semibold text-ink"
-                    >
-                      <span>{faq.question}</span>
-                      <ChevronDown
-                        className={`h-4 w-4 shrink-0 text-[#123163] transition-transform ${
-                          isOpen ? "rotate-180" : ""
-                        }`}
-                      />
-                    </button>
-                    {isOpen && (
-                      <div className="border-t border-line px-5 py-3.5 text-sm leading-relaxed text-ink-2">
-                        {faq.answer}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="lg:col-span-5">
-            <form
-              onSubmit={handleInquirySubmit}
-              className="rounded-md border border-line bg-paper p-6 shadow-xs"
-            >
-              <div className="inline-flex items-center gap-1.5 rounded-md bg-[#EEF4FF] px-2.5 py-1 text-[11px] font-semibold text-[#123163]">
-                <BookOpen className="h-3.5 w-3.5" />
-                Direct Counselor Callback
-              </div>
-              <h3 className="mt-3 font-display text-xl font-bold text-ink">
-                Request Admissions Callback
-              </h3>
-              <p className="mt-1 text-xs text-ink-3">Or speak right now on {tollFree}.</p>
-
-              <div className="mt-5 space-y-3">
+            {notebookTab === "inquiry" && (
+              <form onSubmit={handleInquirySubmit} className="mt-5 grid gap-3 sm:grid-cols-2">
                 <input
                   required
                   type="text"
                   placeholder="Student Full Name"
                   value={inquiryForm.studentName}
                   onChange={(e) => setInquiryForm({ ...inquiryForm, studentName: e.target.value })}
-                  className="w-full rounded-md border border-line bg-white px-3.5 py-2.5 text-sm focus:border-[#123163] focus:outline-none"
+                  className="rounded-lg border border-line bg-[#FAF9F6] px-3.5 py-2.5 text-xs focus:border-[#3B43C6] focus:outline-none"
                 />
                 <input
                   required
@@ -1110,21 +1306,19 @@ export default function HomePage() {
                   placeholder="Phone / WhatsApp Number"
                   value={inquiryForm.phone}
                   onChange={(e) => setInquiryForm({ ...inquiryForm, phone: e.target.value })}
-                  className="w-full rounded-md border border-line bg-white px-3.5 py-2.5 text-sm focus:border-[#123163] focus:outline-none"
+                  className="rounded-lg border border-line bg-[#FAF9F6] px-3.5 py-2.5 text-xs focus:border-[#3B43C6] focus:outline-none"
                 />
                 <input
                   type="email"
                   placeholder="Email Address (optional)"
                   value={inquiryForm.email}
                   onChange={(e) => setInquiryForm({ ...inquiryForm, email: e.target.value })}
-                  className="w-full rounded-md border border-line bg-white px-3.5 py-2.5 text-sm focus:border-[#123163] focus:outline-none"
+                  className="rounded-lg border border-line bg-[#FAF9F6] px-3.5 py-2.5 text-xs focus:border-[#3B43C6] focus:outline-none"
                 />
                 <select
                   value={inquiryForm.programInterest}
-                  onChange={(e) =>
-                    setInquiryForm({ ...inquiryForm, programInterest: e.target.value })
-                  }
-                  className="w-full rounded-md border border-line bg-white px-3.5 py-2.5 text-sm focus:border-[#123163] focus:outline-none"
+                  onChange={(e) => setInquiryForm({ ...inquiryForm, programInterest: e.target.value })}
+                  className="rounded-lg border border-line bg-[#FAF9F6] px-3.5 py-2.5 text-xs focus:border-[#3B43C6] focus:outline-none"
                 >
                   {programs.map((p) => (
                     <option key={p.slug} value={p.name}>
@@ -1132,66 +1326,64 @@ export default function HomePage() {
                     </option>
                   ))}
                 </select>
-                <textarea
-                  rows={2}
-                  placeholder="Questions about fees, scholarship, or hostel?"
-                  value={inquiryForm.notes}
-                  onChange={(e) => setInquiryForm({ ...inquiryForm, notes: e.target.value })}
-                  className="w-full rounded-md border border-line bg-white px-3.5 py-2.5 text-sm focus:border-[#123163] focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  disabled={inquiryStatus === "submitting"}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#123163] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#1B458B] disabled:opacity-60"
-                >
-                  <Send className="h-4 w-4" />
-                  {inquiryStatus === "submitting" ? "Submitting…" : "Submit Inquiry"}
-                </button>
-                {inquiryStatus === "success" && (
-                  <p className="text-xs font-semibold text-teal-700">
-                    Inquiry submitted! Our admissions team will reach out shortly.
-                  </p>
-                )}
-                {inquiryStatus === "error" && (
-                  <p className="text-xs font-semibold text-danger">
-                    Could not submit right now. Please try Admissions Chat or call {tollFree}.
-                  </p>
-                )}
-              </div>
-            </form>
+                <div className="sm:col-span-2 flex items-center justify-between gap-3">
+                  <button
+                    type="submit"
+                    disabled={inquiryStatus === "submitting"}
+                    className="inline-flex items-center gap-2 rounded-lg bg-[#F06A2E] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#D9551C] disabled:opacity-60"
+                  >
+                    <Send className="h-3.5 w-3.5" />
+                    {inquiryStatus === "submitting" ? "Sending…" : "Request Callback"}
+                  </button>
+                  {inquiryStatus === "success" && (
+                    <span className="text-xs font-semibold text-[#0D7A6F]">
+                      Callback requested! An advisor will reach out shortly.
+                    </span>
+                  )}
+                  {inquiryStatus === "error" && (
+                    <span className="text-xs font-semibold text-danger">
+                      Could not submit. Please call {tollFree}.
+                    </span>
+                  )}
+                </div>
+              </form>
+            )}
           </div>
         </div>
       </section>
 
-      {/* ── 13. CLOSING CTA BANNER ───────────────────────────────────────── */}
-      <section className="bg-[#0D2349] py-14 text-white">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-4 text-center sm:flex-row sm:px-6 sm:text-left">
-          <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
-              24x7 Student Support
-            </span>
-            <h2 className="mt-1 font-display text-2xl font-bold sm:text-3xl">
-              Begin Your Journey at {college.shortName || "HITM"}
-            </h2>
-            <p className="mt-1.5 max-w-xl text-sm text-slate-300">
-              Start an instant conversation with our Admissions Helpdesk or schedule a campus visit.
-            </p>
+      {/* ── 9. TOP RECRUITERS & GRADUATE OUTCOMES (MATCHING REFERENCE BOTTOM) ─ */}
+      <section id="admissions-timeline" className="bg-white py-14 text-center">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6">
+          <div className="flex flex-wrap justify-center gap-2 mb-6">
+            {recruiters.slice(0, 8).map((company) => (
+              <span
+                key={company}
+                className="rounded-lg border border-line bg-[#FAF9F6] px-3.5 py-1.5 text-xs font-semibold text-ink-2"
+              >
+                {company}
+              </span>
+            ))}
           </div>
-          <div className="flex flex-wrap justify-center gap-3">
-            <button
-              type="button"
-              onClick={() => openChat()}
-              className="inline-flex items-center gap-2 rounded-md bg-[#C2410C] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#9A3412]"
+          <h2 className="font-display text-2xl font-extrabold text-ink sm:text-3xl">
+            Introducing Our Graduates &amp; Career Outcomes
+          </h2>
+          <p className="mx-auto mt-2.5 max-w-xl text-xs leading-relaxed text-ink-2 sm:text-sm">
+            94% placement rate across 240+ recruiting partners with packages up to ₹32 LPA.
+            Ready to start your journey with {college.shortName || "HITM"}?
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Link
+              to="/chat"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#F06A2E] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#D9551C]"
             >
-              <MessageSquare className="h-4 w-4" />
-              Open Chat
-            </button>
+              Start Guided Admission →
+            </Link>
             <Link
               to="/voice"
-              className="inline-flex items-center gap-2 rounded-md border border-white/25 bg-white/10 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/20"
+              className="inline-flex items-center gap-2 rounded-lg border border-line bg-[#FAF9F6] px-5 py-2.5 text-xs font-semibold text-ink transition hover:border-[#3B43C6] hover:text-[#3B43C6]"
             >
-              <Mic className="h-4 w-4 text-amber-300" />
-              Voice Helpdesk
+              Talk to Voice Desk
             </Link>
           </div>
         </div>

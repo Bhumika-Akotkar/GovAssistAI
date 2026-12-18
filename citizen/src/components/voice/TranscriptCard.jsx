@@ -77,7 +77,7 @@ export function TranscriptCard({ entries = [], languageCode = "en" }) {
 
   if (entries.length === 0) {
     return (
-      <div className="flex h-full min-h-32 items-center justify-center rounded-xl border border-dashed border-line bg-white/70 px-5 py-8 text-center text-sm text-ink-3">
+      <div className="flex h-full min-h-32 items-center justify-center rounded-lg border border-dashed border-line bg-white/70 px-5 py-8 text-center text-sm text-ink-3">
         {copy.empty}
       </div>
     );
@@ -85,7 +85,7 @@ export function TranscriptCard({ entries = [], languageCode = "en" }) {
 
   return (
     <div
-      className="h-full min-h-0 overflow-y-auto overscroll-contain rounded-xl bg-white/80 p-3 shadow-inner shadow-ink/5"
+      className="h-full min-h-0 overflow-y-auto overscroll-contain rounded-lg bg-white/80 p-3 shadow-inner shadow-ink/5"
       role="log"
       aria-label="Conversation transcript"
       aria-live="polite"
@@ -120,7 +120,7 @@ export function TranscriptCard({ entries = [], languageCode = "en" }) {
               className={`flex w-full ${isUser ? "justify-end" : "justify-start"}`}
             >
               <article
-                className={`max-w-[92%] rounded-2xl border px-3.5 py-2.5 shadow-sm sm:max-w-[84%] ${
+                className={`max-w-[92%] rounded-lg border px-3.5 py-2.5 shadow-sm sm:max-w-[84%] ${
                   isUser
                     ? "rounded-br-md border-[#0C357A] bg-gradient-to-br from-[#0C357A] to-[#164BAE] text-white"
                     : "rounded-bl-md border-line bg-white text-ink"
